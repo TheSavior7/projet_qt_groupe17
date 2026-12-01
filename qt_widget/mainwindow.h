@@ -15,6 +15,20 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+/*private slots:
+    void afficherComptes();*/
+private slots:
+
+    void on_btnComptes_clicked();
+
+    void on_btnTableauBord_clicked();
+
+    void on_btnTransactions_clicked();
+
+    void on_btnBudgets_clicked();
+
+    void on_btnCategories_clicked();
+
 private:
     Ui::MainWindow *ui;
 };
