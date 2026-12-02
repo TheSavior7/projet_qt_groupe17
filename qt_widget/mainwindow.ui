@@ -187,7 +187,7 @@
        <string>Modifier</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="btnSuprimerComptes">
+     <widget class="QPushButton" name="btnSuprimerCompte">
       <property name="geometry">
        <rect>
         <x>150</x>

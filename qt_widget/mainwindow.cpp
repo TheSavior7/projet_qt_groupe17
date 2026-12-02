@@ -2,6 +2,7 @@
 #include "ui_mainwindow.h"
 #include "dialogajoutercompte.h"
 #include <QMessageBox>
+#include <QInputDialog>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -48,6 +49,57 @@ MainWindow::MainWindow(QWidget *parent)
          }
      });
 
+     connect(ui->btnSuprimerCompte,&QPushButton::clicked,this, [this](){
+         int ligne = ui->tableComptes->currentRow();
+         if(ligne == -1){
+             QMessageBox::warning(this,"Attention","Veuillez sélectionner un compte.");
+             return;
+         }
+         QString nom = ui->tableComptes->item(ligne,0)->text();
+         QMessageBox::StandardButton reponse = QMessageBox::question(this,"Confirmation","Voulez-vous vraiment supprimer le compte " + nom + "?", QMessageBox::Yes | QMessageBox::No);
+         if(reponse == QMessageBox::Yes){
+             ui->tableComptes->removeRow(ligne);
+         }
+     });
+
+
+     connect(ui->btnReorganiserComptes,&QPushButton::clicked,this, [this](){
+         int ligne = ui->tableComptes->currentRow();
+         if(ligne == -1){
+             QMessageBox::warning(this,"Attention","Veuillez sélectionner un compte.");
+             return;
+         }
+         QStringList choix;
+         choix << "Déplacer vers le haut" << "Déplacer vers le bas";
+
+         QInputDialog boite(this);
+         boite.setWindowTitle("REORGANISEZ LES COMPTES");
+         boite.setLabelText("Choisissez une action :");
+         boite.setComboBoxItems(choix);
+         boite.setComboBoxEditable(false);
+         boite.setOkButtonText("Valider");
+         boite.setCancelButtonText("Annuler");
+         boite.resize(350,160);
+
+         if(boite.exec()!= QDialog::Accepted) return ;
+         QString action =boite.textValue();
+
+         int nouvelleLigne = ligne;
+         if (action == "Déplacer vers le haut" && ligne > 0)
+             nouvelleLigne = ligne - 1;
+         else if (action == "Déplacer vers le bas" && ligne < ui->tableComptes->rowCount() - 1)
+             nouvelleLigne = ligne + 1;
+            if (nouvelleLigne != ligne) {
+                for (int col = 0; col < ui->tableComptes->columnCount(); col++){
+                    QTableWidgetItem *itemSelectionne = ui->tableComptes->takeItem(ligne,col);
+                    QTableWidgetItem *itemAutre = ui->tableComptes->takeItem(nouvelleLigne,col);
+                    ui->tableComptes->setItem(ligne,col,itemAutre);
+                    ui->tableComptes->setItem(nouvelleLigne,col,itemSelectionne);
+                }
+                ui->tableComptes->selectRow(nouvelleLigne);
+             }
+
+         });
 
 }
 
