@@ -3,28 +3,51 @@
 #include "dialogajoutercompte.h"
 #include <QMessageBox>
 #include <QInputDialog>
+#include "gestioncompte.h"
+#include "compte.h"
+
+TypeCompte convertirTypeCompte(QString type)
+{
+    if (type == "Mobile Money")
+        return TypeCompte::MobileMoney;
+
+    if (type == "Espèces")
+        return TypeCompte::Especes;
+
+    if (type == "Epargne")
+        return TypeCompte::Epargne;
+
+    if (type == "Banque")
+        return TypeCompte::Banque;
+
+    return TypeCompte::Autre;
+}
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    connect(ui->btnAjouterCompte,&QPushButton::clicked,this, [this](){
+    gestionCompte = new GestionCompte();
+
+    connect(ui->btnAjouterCompte, &QPushButton::clicked, this, [this](){
         DialogAjouterCompte formulaire(this);
         if(formulaire.exec() == QDialog::Accepted){
-            QString nom = formulaire.nomCompte();
-            QString type = formulaire.typeCompte();
-            double solde = formulaire.soldeInitial();
-            int ligne = ui->tableComptes->rowCount();
-            ui->tableComptes->insertRow(ligne);
-            ui->tableComptes->setItem(ligne,0,new QTableWidgetItem(nom));
-            ui->tableComptes->setItem(ligne,1,new QTableWidgetItem(type));
-            ui->tableComptes->setItem(ligne,2,new QTableWidgetItem(QString::number(solde,'f',2)));
-            ui->tableComptes->setItem(ligne,3,new QTableWidgetItem(QString::number(solde,'f',2)));
-            ui->tableComptes->setItem(ligne,4,new QTableWidgetItem("_"));
-
+            Compte nouveauCompte;
+            nouveauCompte.setNom(formulaire.nomCompte());
+            nouveauCompte.setType(convertirTypeCompte(formulaire.typeCompte()));
+            nouveauCompte.setSoldeInitial(formulaire.soldeInitial());
+            nouveauCompte.setPosition(gestionCompte->consulterComptes().size());
+            if(gestionCompte->ajouterCompte(nouveauCompte)){
+                afficherComptes();
+                QMessageBox::information(this, "Succès", "Le compte a été ajouté.");
+            }
+            else{
+                QMessageBox::warning(this, "Erreur","Impossible d'ajouter ce compte.");
+            }
         }
     });
+
 
      connect(ui->btnModifierCompte,&QPushButton::clicked,this, [this](){
          int ligne = ui->tableComptes->currentRow();
@@ -38,16 +61,22 @@ MainWindow::MainWindow(QWidget *parent)
          DialogAjouterCompte formulaire(this);
          formulaire.remplirFormulaire(nom,type,solde_initial);
          if(formulaire.exec() == QDialog::Accepted){
-             QString nouveauNom = formulaire.nomCompte();
-             QString nouveauType = formulaire.typeCompte();
-             double nouveauSolde_initial = formulaire.soldeInitial();
-             ui->tableComptes->setItem(ligne,0,new QTableWidgetItem(nouveauNom));
-             ui->tableComptes->setItem(ligne,1,new QTableWidgetItem(nouveauType));
-             ui->tableComptes->setItem(ligne,2,new QTableWidgetItem(QString::number(nouveauSolde_initial,'f',2)));
-             ui->tableComptes->setItem(ligne,3,new QTableWidgetItem(QString::number(nouveauSolde_initial,'f',2)));
-
+             Compte compteModifie;
+             compteModifie.setNom(formulaire.nomCompte());
+             compteModifie.setType(convertirTypeCompte(formulaire.typeCompte()));
+             compteModifie.setSoldeInitial(formulaire.soldeInitial());
+             compteModifie.setPosition(ligne);
+             if (gestionCompte->modifierCompteParPosition(ligne, compteModifie)){
+                 afficherComptes();
+                 QMessageBox::information(this,"Succès", "Le compte a été modifié.");
+             }
+             else
+             {
+                 QMessageBox::warning(this,"Erreur", "Impossible de modifier ce compte.");
+             }
          }
      });
+
 
      connect(ui->btnSuprimerCompte,&QPushButton::clicked,this, [this](){
          int ligne = ui->tableComptes->currentRow();
@@ -58,7 +87,12 @@ MainWindow::MainWindow(QWidget *parent)
          QString nom = ui->tableComptes->item(ligne,0)->text();
          QMessageBox::StandardButton reponse = QMessageBox::question(this,"Confirmation","Voulez-vous vraiment supprimer le compte " + nom + "?", QMessageBox::Yes | QMessageBox::No);
          if(reponse == QMessageBox::Yes){
-             ui->tableComptes->removeRow(ligne);
+             if (gestionCompte->supprimerCompteParPosition(ligne)) {
+                         afficherComptes();
+                         QMessageBox::information(this, "Succès", "Le compte a été supprimé.");
+             } else {
+                         QMessageBox::warning(this, "Erreur","Impossible de supprimer ce compte.");
+             }
          }
      });
 
@@ -90,21 +124,73 @@ MainWindow::MainWindow(QWidget *parent)
          else if (action == "Déplacer vers le bas" && ligne < ui->tableComptes->rowCount() - 1)
              nouvelleLigne = ligne + 1;
             if (nouvelleLigne != ligne) {
-                for (int col = 0; col < ui->tableComptes->columnCount(); col++){
-                    QTableWidgetItem *itemSelectionne = ui->tableComptes->takeItem(ligne,col);
-                    QTableWidgetItem *itemAutre = ui->tableComptes->takeItem(nouvelleLigne,col);
-                    ui->tableComptes->setItem(ligne,col,itemAutre);
-                    ui->tableComptes->setItem(nouvelleLigne,col,itemSelectionne);
+                if (gestionCompte->echangerPositions(ligne, nouvelleLigne)) {
+                    afficherComptes();
+                    ui->tableComptes->selectRow(nouvelleLigne);
                 }
-                ui->tableComptes->selectRow(nouvelleLigne);
-             }
-
+                else {
+                    QMessageBox::warning(this, "Erreur","Impossible de réorganiser les comptes.");
+                }
+            }
          });
-
 }
+
+
+void MainWindow::afficherComptes()
+{
+    // Récupérer les comptes du gestionnaire
+    QList<Compte> comptes = gestionCompte->consulterComptes();
+
+    // Vider le tableau
+    ui->tableComptes->setRowCount(0);
+
+    // Parcourir tous les comptes
+    for (int i = 0; i < comptes.size(); i++)
+    {
+        int ligne = ui->tableComptes->rowCount();
+
+        ui->tableComptes->insertRow(ligne);
+
+        QString nom = comptes[i].getNom();
+        QString type;
+
+        switch (comptes[i].getType())
+        {
+            case TypeCompte::MobileMoney:
+                type = "Mobile Money";
+                break;
+
+            case TypeCompte::Especes:
+                type = "Espèces";
+                break;
+
+            case TypeCompte::Epargne:
+                type = "Epargne";
+                break;
+
+            case TypeCompte::Banque:
+                type = "Banque";
+                break;
+
+            case TypeCompte::Autre:
+                type = "Autre";
+                break;
+        }
+
+        double solde = comptes[i].getSoldeInitial();
+
+        ui->tableComptes->setItem(ligne, 0, new QTableWidgetItem(nom));
+        ui->tableComptes->setItem(ligne, 1, new QTableWidgetItem(type));
+        ui->tableComptes->setItem(ligne, 2, new QTableWidgetItem(QString::number(solde, 'f', 2)));
+        ui->tableComptes->setItem(ligne, 3, new QTableWidgetItem(QString::number(solde, 'f', 2)));
+        ui->tableComptes->setItem(ligne, 4, new QTableWidgetItem("_"));
+    }
+}
+
 
 MainWindow::~MainWindow()
 {
+    delete gestionCompte;
     delete ui;
 }
 
