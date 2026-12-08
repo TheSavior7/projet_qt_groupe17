@@ -11,7 +11,7 @@ private:
     int categorieId;
     double montant;
     TypeTransaction type;
-    QString libelle;
+    QString description;
     QDate date;
 
 public:
@@ -20,17 +20,17 @@ public:
         this->compteId = 0;
         this->categorieId  = 0;
         this->montant = 0;
-        this->libelle ="";
+        this->description ="";
         this->type = TypeTransaction::Depense;
     }
 
-    Transaction(int id, int compteId, int categorieId, double montant,  TypeTransaction type, QString libelle, QDate date){
+    Transaction(int id, int compteId, int categorieId, double montant,  TypeTransaction type, QString description, QDate date){
         this->id = id;
         this->compteId = compteId;
         this->categorieId = categorieId;
         this->montant = montant;
         this->type = type;
-        this->libelle = libelle;
+        this->description = description;
         this->date = date;
     }
     int getId() const;
@@ -43,7 +43,7 @@ public:
 
     TypeTransaction getType() const;
 
-    QString getLibelle() const;
+    QString getDescription() const;
 
     QDate getDate() const;
 
@@ -55,7 +55,7 @@ public:
 
     bool changerCompte(int);
 
-    bool changerLibelle(QString);
+    bool changerDescription(QString);
 
 };
 
