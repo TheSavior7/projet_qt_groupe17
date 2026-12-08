@@ -17,7 +17,7 @@ public:
     explicit CategoriesWidget(GestionnaireCategories *gestion, QWidget *parent = nullptr);
 
 signals:
-    void categoriesChanged();   // à relier à BudgetsWidget::rafraichirCategories
+    void categoriesChanged();   // relié à BudgetsWidget::rafraichirCategories
 
 public slots:
     void rafraichir();

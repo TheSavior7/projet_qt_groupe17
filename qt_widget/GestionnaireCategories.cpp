@@ -1,14 +1,9 @@
 #include "GestionnaireCategories.h"
-#include <QColor>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QVariant>
 
 namespace {
-// Table et colonne des transactions.
-const char *TABLE_TRANSACTIONS = "transaction_";
-const char *COL_CATEGORIE      = "categorie_id";
-
 QString messageSql(const QSqlQuery &q)
 {
     const QString texte = q.lastError().text();
@@ -39,8 +34,8 @@ bool GestionnaireCategories::valider(const Categorie &c) const
         m_erreur = "Le nom de la catégorie est obligatoire.";
         return false;
     }
-    if (!QColor::isValidColor(c.getCouleur())) {
-        m_erreur = "La couleur n'est pas valide.";
+    if (!c.estValide()) {
+        m_erreur = "La couleur doit être au format #RRGGBB.";
         return false;
     }
     return true;
@@ -84,10 +79,8 @@ bool GestionnaireCategories::modifier(const Categorie &c)
     return true;
 }
 
-// K3 : RÈGLE PROVISOIRE en attendant la décision de groupe.
-// On refuse de supprimer une catégorie encore utilisée. Quand le groupe aura
-// tranché (réaffecter à "Sans catégorie", supprimer en cascade...), c'est ici
-// qu'on le code.
+// K3 : une catégorie utilisée par une transaction ou un budget ne se supprime pas
+// (décision 6). La base refuse aussi côté transactions (ON DELETE RESTRICT).
 bool GestionnaireCategories::supprimer(int id)
 {
     const int nbTransactions = nombreTransactions(id);
@@ -146,10 +139,8 @@ double GestionnaireCategories::totalParCategorie(int id, const QDate &debut, con
 int GestionnaireCategories::nombreTransactions(int id) const
 {
     QSqlQuery q;
-    q.prepare(QString("SELECT COUNT(*) FROM %1 WHERE %2 = ?")
-                  .arg(TABLE_TRANSACTIONS, COL_CATEGORIE));
+    q.prepare("SELECT COUNT(*) FROM transaction_ WHERE categorie_id = ?");
     q.addBindValue(id);
-    // Si la table n'existe pas encore (test autonome), on considère 0.
     if (q.exec() && q.next())
         return q.value(0).toInt();
     return 0;

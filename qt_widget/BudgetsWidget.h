@@ -18,8 +18,8 @@ public:
                   QWidget *parent = nullptr);
 
 public slots:
-    void rafraichir();             // à rappeler quand une transaction change (Lot 2)
-    void rafraichirCategories();   // à relier à CategoriesWidget::categoriesChanged
+    void rafraichir();             // à rappeler quand une transaction change
+    void rafraichirCategories();   // relié à CategoriesWidget::categoriesChanged
 
 private slots:
     void creer();

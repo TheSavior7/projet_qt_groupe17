@@ -32,7 +32,7 @@ CategoriesWidget::CategoriesWidget(GestionnaireCategories *gestion, QWidget *par
     m_type = new QComboBox(this);
     m_type->addItem("Dépense", static_cast<int>(TypeTransaction::Depense));
     m_type->addItem("Revenu", static_cast<int>(TypeTransaction::Revenu));
-    m_boutonCouleur = new QPushButton("Choisir…", this);
+    m_boutonCouleur = new QPushButton("Choisir...", this);
     majBoutonCouleur();
 
     auto *formulaire = new QFormLayout;
@@ -58,7 +58,7 @@ CategoriesWidget::CategoriesWidget(GestionnaireCategories *gestion, QWidget *par
         d->setDisplayFormat("dd/MM/yyyy");
     }
     auto *boutonTotal = new QPushButton("Calculer", this);
-    m_total = new QLabel("—", this);
+    m_total = new QLabel("-", this);
     auto *ligneTotal = new QHBoxLayout(groupeTotal);
     ligneTotal->addWidget(new QLabel("Du"));
     ligneTotal->addWidget(m_debut);
@@ -135,7 +135,7 @@ void CategoriesWidget::rafraichir()
         m_table->setItem(ligne, 2, itemCouleur);
     }
     m_table->blockSignals(false);
-    m_total->setText("—");
+    m_total->setText("-");
 }
 
 void CategoriesWidget::surSelection()
@@ -149,7 +149,7 @@ void CategoriesWidget::surSelection()
         m_couleur = c->getCouleur();
         majBoutonCouleur();
     }
-    m_total->setText("—");
+    m_total->setText("-");
 }
 
 void CategoriesWidget::ajouter()
@@ -168,7 +168,7 @@ void CategoriesWidget::ajouter()
 void CategoriesWidget::modifier()
 {
     if (idSelectionne() < 0) {
-        QMessageBox::information(this, "Catégorie", "Sélectionne d'abord une catégorie dans la liste.");
+        QMessageBox::information(this, "Catégorie", "Sélectionnez d'abord une catégorie dans la liste.");
         return;
     }
     if (!m_gestion->modifier(depuisFormulaire())) {
@@ -183,7 +183,7 @@ void CategoriesWidget::supprimer()
 {
     const int id = idSelectionne();
     if (id < 0) {
-        QMessageBox::information(this, "Catégorie", "Sélectionne d'abord une catégorie dans la liste.");
+        QMessageBox::information(this, "Catégorie", "Sélectionnez d'abord une catégorie dans la liste.");
         return;
     }
     if (QMessageBox::question(this, "Supprimer", "Supprimer cette catégorie ?") != QMessageBox::Yes)
@@ -201,7 +201,7 @@ void CategoriesWidget::calculerTotal()
 {
     const int id = idSelectionne();
     if (id < 0) {
-        QMessageBox::information(this, "Total", "Sélectionne d'abord une catégorie dans la liste.");
+        QMessageBox::information(this, "Total", "Sélectionnez d'abord une catégorie dans la liste.");
         return;
     }
     if (m_debut->date() > m_fin->date()) {
@@ -209,5 +209,5 @@ void CategoriesWidget::calculerTotal()
         return;
     }
     const double total = m_gestion->totalParCategorie(id, m_debut->date(), m_fin->date());
-    m_total->setText(QLocale().toString(total, 'f', 0) + " F");
+    m_total->setText(QLocale().toString(total, 'f', 0) + " F CFA");
 }

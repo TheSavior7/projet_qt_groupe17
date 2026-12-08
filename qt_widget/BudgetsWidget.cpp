@@ -17,7 +17,7 @@
 #include <QVBoxLayout>
 
 namespace {
-QString montant(double v) { return QLocale().toString(v, 'f', 0) + " F"; }
+QString montant(double v) { return QLocale().toString(v, 'f', 0) + " F CFA"; }
 }
 
 BudgetsWidget::BudgetsWidget(GestionnaireBudgets *budgets, GestionnaireCategories *categories,
@@ -107,7 +107,7 @@ Budget BudgetsWidget::depuisFormulaire() const
     return b;
 }
 
-// Seules les catégories de type « dépense » peuvent être visées par un budget.
+// Seules les catégories de type Dépense peuvent être visées par un budget.
 void BudgetsWidget::rafraichirCategories()
 {
     const Budget courant = depuisFormulaire();
@@ -206,7 +206,7 @@ void BudgetsWidget::creer()
 void BudgetsWidget::modifier()
 {
     if (idSelectionne() < 0) {
-        QMessageBox::information(this, "Budget", "Sélectionne d'abord un budget dans la liste.");
+        QMessageBox::information(this, "Budget", "Sélectionnez d'abord un budget dans la liste.");
         return;
     }
     if (!m_budgets->modifier(depuisFormulaire())) {
@@ -220,7 +220,7 @@ void BudgetsWidget::supprimer()
 {
     const int id = idSelectionne();
     if (id < 0) {
-        QMessageBox::information(this, "Budget", "Sélectionne d'abord un budget dans la liste.");
+        QMessageBox::information(this, "Budget", "Sélectionnez d'abord un budget dans la liste.");
         return;
     }
     if (QMessageBox::question(this, "Supprimer", "Supprimer ce budget ?") != QMessageBox::Yes)

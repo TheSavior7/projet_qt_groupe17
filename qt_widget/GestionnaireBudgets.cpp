@@ -33,7 +33,7 @@ bool GestionnaireBudgets::valider(const Budget &b) const
         return false;
     }
     if (b.getCategorieIds().isEmpty()) {
-        m_erreur = "Choisis au moins une catégorie.";
+        m_erreur = "Choisissez au moins une catégorie.";
         return false;
     }
     return true;
@@ -147,25 +147,15 @@ bool GestionnaireBudgets::modifier(const Budget &b)
 
 bool GestionnaireBudgets::supprimer(int id)
 {
-    // budget_categorie est nettoyée par ON DELETE CASCADE
-    // (nécessite PRAGMA foreign_keys = ON). On la vide aussi explicitement par sécurité.
-    QSqlDatabase db = QSqlDatabase::database();
-    if (!db.transaction()) {
-        m_erreur = db.lastError().text();
-        return false;
-    }
-    QSqlQuery liens;
-    liens.prepare("DELETE FROM budget_categorie WHERE budget_id = ?");
-    liens.addBindValue(id);
+    // Les liens de budget_categorie partent avec le budget (ON DELETE CASCADE).
     QSqlQuery q;
     q.prepare("DELETE FROM budget WHERE id = ?");
     q.addBindValue(id);
-    if (!liens.exec() || !q.exec()) {
-        m_erreur = liens.lastError().isValid() ? liens.lastError().text() : q.lastError().text();
-        db.rollback();
+    if (!q.exec()) {
+        m_erreur = q.lastError().text();
         return false;
     }
-    return db.commit();
+    return true;
 }
 
 QList<Budget> GestionnaireBudgets::tous() const
@@ -198,7 +188,9 @@ double GestionnaireBudgets::consommation(const Budget &b, int mois, int annee) c
 {
     if (!m_agregateur)
         return 0.0;
-    QDate debut(annee, mois, 1);
+    const QDate debut(annee, mois, 1);
+    if (!debut.isValid())
+        return 0.0;
     FiltreTransaction f;
     f.dateDebut    = debut;
     f.dateFin      = debut.addMonths(1).addDays(-1);
