@@ -1,4 +1,3 @@
-
 #include "GestionnaireTransaction.h"
 #include "gestioncompte.h"
 #include <QDate>
