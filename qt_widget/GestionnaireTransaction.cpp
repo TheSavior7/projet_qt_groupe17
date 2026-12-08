@@ -92,14 +92,14 @@ QList<Transaction> GestionnaireTransaction::consulterTransactions(int compteId) 
 QList<Transaction> GestionnaireTransaction::filtreTransaction(
     int compteId,
     int categorieId,
-    QString libelle,
+    QString description,
     QDate date,
     double montant,
     TypeTransaction type,
     bool filtrerType) const
 {
     QList<Transaction> resultat;
-    QString recherche = libelle.trimmed();
+    QString recherche = description.trimmed();
 
     for (int i = 0; i < transactions.size(); i++)
     {
