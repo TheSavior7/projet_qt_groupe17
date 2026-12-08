@@ -26,7 +26,7 @@ public:
 
     QList<Transaction> consulterTransactions(int compteId) const;
 
-    QList<Transaction> filtreTransaction(int compteId, int categorieId, QString libelle, QDate date, double montant, TypeTransaction type, bool filtrerType = true) const;
+    QList<Transaction> filtreTransaction(int compteId, int categorieId, QString description, QDate date, double montant, TypeTransaction type, bool filtrerType = true) const;
     bool modifierTransaction(Transaction transaction);
 };
 
