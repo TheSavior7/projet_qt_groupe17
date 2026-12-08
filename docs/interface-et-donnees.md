@@ -116,6 +116,6 @@ deux listes.
 ## Reste à faire
 
 1. Rejouer `docs/tests-manuels.md` et corriger ce qui en sort.
-2. Compléter les noms des membres dans le rapport (`docs/rapport/rapport.html`)
-   et réimprimer le PDF.
+2. Compléter l'encadrant et l'établissement dans le rapport
+   (`docs/rapport/rapport.html`) et réimprimer le PDF.
 3. Fusionner `integration` dans `main` une fois le groupe d'accord.
