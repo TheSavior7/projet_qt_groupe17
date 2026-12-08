@@ -1,10 +1,29 @@
-#pragma once
+#ifndef CATEGORIE_H
+#define CATEGORIE_H
 #include <QString>
+#include "TypeTransaction.h"
 
-// Modèle d'une catégorie (Lot 4, cas K1 à K5)
-struct Categorie {
-    int     id      = -1;
+class Categorie
+{
+private:
+    int id;
     QString nom;
-    QString type;                 // "revenu" ou "depense"
-    QString couleur = "#888888";  // format #RRGGBB
+    TypeTransaction type;
+    QString couleur;
+
+public:
+    Categorie();
+
+    bool estValide() const;
+    int getId() const;
+    QString getNom() const;
+    TypeTransaction getType() const;
+    QString getCouleur() const;
+
+    void setId(int id);
+    void setNom(QString nom);
+    void setType(TypeTransaction type);
+    void setCouleur(QString couleur);
 };
+
+#endif // CATEGORIE_H

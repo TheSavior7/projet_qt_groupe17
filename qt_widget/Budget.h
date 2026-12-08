@@ -1,15 +1,29 @@
-#pragma once
-#include <QDate>
-#include <QList>
+#ifndef BUDGET_H
+#define BUDGET_H
 #include <QString>
+#include <QList>
 
-// Modèle d'un budget (Lot 4, cas B1 à B5)
-// Un budget vise UNE OU PLUSIEURS catégories (relation plusieurs-à-plusieurs).
-struct Budget {
-    int         id      = -1;
-    QString     nom;
-    double      plafond = 0.0;
-    QDate       dateDebut;
-    QDate       dateFin;
-    QList<int>  categorieIds;
+class Budget
+{
+private:
+    int id;
+    QString nom;
+    double plafond;
+    QList<int> categorieIds;
+
+public:
+    Budget();
+
+    bool estValide() const;
+    int getId() const;
+    QString getNom() const;
+    double getPlafond() const;
+    QList<int> getCategorieIds() const;
+
+    void setId(int id);
+    void setNom(QString nom);
+    void setPlafond(double plafond);
+    void setCategorieIds(QList<int> categorieIds);
 };
+
+#endif // BUDGET_H

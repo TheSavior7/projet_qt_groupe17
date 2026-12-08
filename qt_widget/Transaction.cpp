@@ -1,66 +1,122 @@
 #include "Transaction.h"
 
-int Transaction::getCategorieId() const{
-    return categorieId;
+Transaction::Transaction()
+{
+    id = -1;
+    compteId = -1;
+    categorieId = -1;
+    montant = 0.0;
+    date = QDate::currentDate();
+    description = "";
+    type = TypeTransaction::Depense;
 }
 
-int Transaction::getCompteId() const{
-    return compteId;
+Transaction::Transaction(int compteId, int categorieId, double montant, QDate date,
+                         QString description, TypeTransaction type)
+{
+    this->id = -1;
+    this->compteId = compteId;
+    this->categorieId = categorieId;
+    this->montant = montant;
+    this->date = date;
+    this->description = description;
+    this->type = type;
 }
 
-int Transaction::getId() const{
+// La description est facultative
+bool Transaction::estValide() const
+{
+    return compteId > 0
+        && categorieId > 0
+        && montant > 0
+        && date.isValid();
+}
+
+double Transaction::montantSigne() const
+{
+    if (type == TypeTransaction::Revenu)
+        return montant;
+    return -montant;
+}
+
+int Transaction::getId() const
+{
     return id;
 }
 
-double Transaction::getMontant() const{
+int Transaction::getCompteId() const
+{
+    return compteId;
+}
+
+int Transaction::getCategorieId() const
+{
+    return categorieId;
+}
+
+double Transaction::getMontant() const
+{
     return montant;
 }
 
-QDate Transaction::getDate() const{
+QDate Transaction::getDate() const
+{
     return date;
 }
 
-QString Transaction::getLibelle() const{
-    return libelle;
+QString Transaction::getDescription() const
+{
+    return description;
 }
 
-
-TypeTransaction Transaction::getType() const{
+TypeTransaction Transaction::getType() const
+{
     return type;
 }
 
-bool Transaction::modifierMontant(double new_montant){
-    if(new_montant<=0)
+void Transaction::setId(int newid)
+{
+    this->id = newid;
+}
+
+bool Transaction::modifierMontant(double nouveauMontant)
+{
+    if (nouveauMontant <= 0)
         return false;
-    this->montant = new_montant;
+    this->montant = nouveauMontant;
     return true;
 }
 
-bool Transaction::modifierDate(QDate new_date){
-    if(!new_date.isValid() || new_date > QDate::currentDate())
+bool Transaction::modifierDate(QDate nouvelleDate)
+{
+    if (!nouvelleDate.isValid())
         return false;
-    this->date = new_date;
+    this->date = nouvelleDate;
     return true;
 }
 
-bool Transaction::changerCategorie(int new_categorieId){
-    if(new_categorieId<=0)
+bool Transaction::changerCategorie(int nouvelleCategorie)
+{
+    if (nouvelleCategorie <= 0)
         return false;
-    this->categorieId = new_categorieId;
+    this->categorieId = nouvelleCategorie;
     return true;
 }
 
-bool Transaction::changerCompte(int new_compteId){
-    if(new_compteId<=0)
+bool Transaction::changerCompte(int nouveauCompte)
+{
+    if (nouveauCompte <= 0)
         return false;
-    this->compteId = new_compteId;
+    this->compteId = nouveauCompte;
     return true;
 }
 
-bool Transaction::changerLibelle(QString new_libelle){
-    if(new_libelle.trimmed().isEmpty())
-        return false;
-    this->libelle = new_libelle;
-    return true;
+void Transaction::changerDescription(QString nouvelleDescription)
+{
+    this->description = nouvelleDescription.trimmed();
 }
 
+void Transaction::changerType(TypeTransaction nouveauType)
+{
+    this->type = nouveauType;
+}
