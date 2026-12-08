@@ -36,7 +36,6 @@ private:
     QTableWidget   *m_table;
     QLineEdit      *m_nom;
     QDoubleSpinBox *m_plafond;
-    QDateEdit      *m_debut;
-    QDateEdit      *m_fin;
+    QDateEdit      *m_mois;
     QListWidget    *m_listeCategories;
 };

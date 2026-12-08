@@ -5,8 +5,8 @@
 #include <QVariant>
 
 namespace {
-// À ADAPTER avec les Lots 1 et 2 : table et colonne des transactions.
-const char *TABLE_TRANSACTIONS = "transactions";
+// Table et colonne des transactions.
+const char *TABLE_TRANSACTIONS = "transaction_";
 const char *COL_CATEGORIE      = "categorie_id";
 
 QString messageSql(const QSqlQuery &q)
@@ -20,10 +20,10 @@ QString messageSql(const QSqlQuery &q)
 Categorie depuisRequete(const QSqlQuery &q)
 {
     Categorie c;
-    c.id      = q.value(0).toInt();
-    c.nom     = q.value(1).toString();
-    c.type    = q.value(2).toString();
-    c.couleur = q.value(3).toString();
+    c.setId(q.value(0).toInt());
+    c.setNom(q.value(1).toString());
+    c.setType(static_cast<TypeTransaction>(q.value(2).toInt()));
+    c.setCouleur(q.value(3).toString());
     return c;
 }
 } // namespace
@@ -35,15 +35,11 @@ GestionnaireCategories::GestionnaireCategories(const IAgregateurTransactions *ag
 
 bool GestionnaireCategories::valider(const Categorie &c) const
 {
-    if (c.nom.trimmed().isEmpty()) {
+    if (c.getNom().trimmed().isEmpty()) {
         m_erreur = "Le nom de la catégorie est obligatoire.";
         return false;
     }
-    if (c.type != "revenu" && c.type != "depense") {
-        m_erreur = "Le type doit être « revenu » ou « dépense ».";
-        return false;
-    }
-    if (!QColor::isValidColor(c.couleur)) {
+    if (!QColor::isValidColor(c.getCouleur())) {
         m_erreur = "La couleur n'est pas valide.";
         return false;
     }
@@ -56,20 +52,20 @@ bool GestionnaireCategories::creer(Categorie &c)
         return false;
     QSqlQuery q;
     q.prepare("INSERT INTO categorie (nom, type, couleur) VALUES (?, ?, ?)");
-    q.addBindValue(c.nom.trimmed());
-    q.addBindValue(c.type);
-    q.addBindValue(c.couleur);
+    q.addBindValue(c.getNom().trimmed());
+    q.addBindValue(static_cast<int>(c.getType()));
+    q.addBindValue(c.getCouleur());
     if (!q.exec()) {
         m_erreur = messageSql(q);
         return false;
     }
-    c.id = q.lastInsertId().toInt();
+    c.setId(q.lastInsertId().toInt());
     return true;
 }
 
 bool GestionnaireCategories::modifier(const Categorie &c)
 {
-    if (c.id < 0) {
+    if (c.getId() < 0) {
         m_erreur = "Catégorie inconnue.";
         return false;
     }
@@ -77,10 +73,10 @@ bool GestionnaireCategories::modifier(const Categorie &c)
         return false;
     QSqlQuery q;
     q.prepare("UPDATE categorie SET nom = ?, type = ?, couleur = ? WHERE id = ?");
-    q.addBindValue(c.nom.trimmed());
-    q.addBindValue(c.type);
-    q.addBindValue(c.couleur);
-    q.addBindValue(c.id);
+    q.addBindValue(c.getNom().trimmed());
+    q.addBindValue(static_cast<int>(c.getType()));
+    q.addBindValue(c.getCouleur());
+    q.addBindValue(c.getId());
     if (!q.exec()) {
         m_erreur = messageSql(q);
         return false;
@@ -142,7 +138,7 @@ double GestionnaireCategories::totalParCategorie(int id, const QDate &debut, con
     FiltreTransaction f;
     f.dateDebut    = debut;
     f.dateFin      = fin;
-    f.type         = cat->type;
+    f.type         = static_cast<int>(cat->getType());
     f.categorieIds = {id};
     return m_agregateur->somme(f);
 }

@@ -30,8 +30,8 @@ CategoriesWidget::CategoriesWidget(GestionnaireCategories *gestion, QWidget *par
     m_nom = new QLineEdit(this);
     m_nom->setPlaceholderText("Ex. : Alimentation");
     m_type = new QComboBox(this);
-    m_type->addItem("Dépense", "depense");
-    m_type->addItem("Revenu", "revenu");
+    m_type->addItem("Dépense", static_cast<int>(TypeTransaction::Depense));
+    m_type->addItem("Revenu", static_cast<int>(TypeTransaction::Revenu));
     m_boutonCouleur = new QPushButton("Choisir…", this);
     majBoutonCouleur();
 
@@ -100,10 +100,10 @@ void CategoriesWidget::choisirCouleur()
 Categorie CategoriesWidget::depuisFormulaire() const
 {
     Categorie c;
-    c.id      = idSelectionne();
-    c.nom     = m_nom->text().trimmed();
-    c.type    = m_type->currentData().toString();
-    c.couleur = m_couleur;
+    c.setId(idSelectionne());
+    c.setNom(m_nom->text().trimmed());
+    c.setType(static_cast<TypeTransaction>(m_type->currentData().toInt()));
+    c.setCouleur(m_couleur);
     return c;
 }
 
@@ -123,12 +123,12 @@ void CategoriesWidget::rafraichir()
         const int ligne = m_table->rowCount();
         m_table->insertRow(ligne);
 
-        auto *itemNom = new QTableWidgetItem(c.nom);
-        itemNom->setData(Qt::UserRole, c.id);
-        auto *itemType = new QTableWidgetItem(c.type == "revenu" ? "Revenu" : "Dépense");
-        auto *itemCouleur = new QTableWidgetItem(c.couleur);
-        itemCouleur->setBackground(QColor(c.couleur));
-        itemCouleur->setForeground(QColor(c.couleur).lightness() < 128 ? Qt::white : Qt::black);
+        auto *itemNom = new QTableWidgetItem(c.getNom());
+        itemNom->setData(Qt::UserRole, c.getId());
+        auto *itemType = new QTableWidgetItem(c.getType() == TypeTransaction::Revenu ? "Revenu" : "Dépense");
+        auto *itemCouleur = new QTableWidgetItem(c.getCouleur());
+        itemCouleur->setBackground(QColor(c.getCouleur()));
+        itemCouleur->setForeground(QColor(c.getCouleur()).lightness() < 128 ? Qt::white : Qt::black);
 
         m_table->setItem(ligne, 0, itemNom);
         m_table->setItem(ligne, 1, itemType);
@@ -144,9 +144,9 @@ void CategoriesWidget::surSelection()
     if (id < 0)
         return;
     if (const auto c = m_gestion->trouver(id)) {
-        m_nom->setText(c->nom);
-        m_type->setCurrentIndex(m_type->findData(c->type));
-        m_couleur = c->couleur;
+        m_nom->setText(c->getNom());
+        m_type->setCurrentIndex(m_type->findData(static_cast<int>(c->getType())));
+        m_couleur = c->getCouleur();
         majBoutonCouleur();
     }
     m_total->setText("—");
@@ -155,7 +155,7 @@ void CategoriesWidget::surSelection()
 void CategoriesWidget::ajouter()
 {
     Categorie c = depuisFormulaire();
-    c.id = -1;
+    c.setId(-1);
     if (!m_gestion->creer(c)) {
         QMessageBox::warning(this, "Catégorie", m_gestion->derniereErreur());
         return;

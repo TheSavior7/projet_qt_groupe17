@@ -1,4 +1,5 @@
 #include "GestionnaireBudgets.h"
+#include "TypeTransaction.h"
 #include <QSet>
 #include <QSqlDatabase>
 #include <QSqlError>
@@ -9,11 +10,9 @@ namespace {
 Budget depuisRequete(const QSqlQuery &q)
 {
     Budget b;
-    b.id        = q.value(0).toInt();
-    b.nom       = q.value(1).toString();
-    b.plafond   = q.value(2).toDouble();
-    b.dateDebut = QDate::fromString(q.value(3).toString(), Qt::ISODate);
-    b.dateFin   = QDate::fromString(q.value(4).toString(), Qt::ISODate);
+    b.setId(q.value(0).toInt());
+    b.setNom(q.value(1).toString());
+    b.setPlafond(q.value(2).toDouble());
     return b;
 }
 } // namespace
@@ -25,19 +24,15 @@ GestionnaireBudgets::GestionnaireBudgets(const IAgregateurTransactions *agregate
 
 bool GestionnaireBudgets::valider(const Budget &b) const
 {
-    if (b.nom.trimmed().isEmpty()) {
+    if (b.getNom().trimmed().isEmpty()) {
         m_erreur = "Le nom du budget est obligatoire.";
         return false;
     }
-    if (b.plafond <= 0.0) {
+    if (b.getPlafond() <= 0.0) {
         m_erreur = "Le plafond doit être strictement positif.";
         return false;
     }
-    if (!b.dateDebut.isValid() || !b.dateFin.isValid() || b.dateDebut > b.dateFin) {
-        m_erreur = "La période est invalide (la date de début doit précéder la date de fin).";
-        return false;
-    }
-    if (b.categorieIds.isEmpty()) {
+    if (b.getCategorieIds().isEmpty()) {
         m_erreur = "Choisis au moins une catégorie.";
         return false;
     }
@@ -93,11 +88,9 @@ bool GestionnaireBudgets::creer(Budget &b)
     }
 
     QSqlQuery q;
-    q.prepare("INSERT INTO budget (nom, plafond, date_debut, date_fin) VALUES (?, ?, ?, ?)");
-    q.addBindValue(b.nom.trimmed());
-    q.addBindValue(b.plafond);
-    q.addBindValue(b.dateDebut.toString(Qt::ISODate));
-    q.addBindValue(b.dateFin.toString(Qt::ISODate));
+    q.prepare("INSERT INTO budget (nom, plafond) VALUES (?, ?)");
+    q.addBindValue(b.getNom().trimmed());
+    q.addBindValue(b.getPlafond());
     if (!q.exec()) {
         m_erreur = q.lastError().text();
         db.rollback();
@@ -105,7 +98,7 @@ bool GestionnaireBudgets::creer(Budget &b)
     }
     const int nouvelId = q.lastInsertId().toInt();
 
-    if (!enregistrerLiens(nouvelId, b.categorieIds)) {
+    if (!enregistrerLiens(nouvelId, b.getCategorieIds())) {
         db.rollback();
         return false;
     }
@@ -114,13 +107,13 @@ bool GestionnaireBudgets::creer(Budget &b)
         db.rollback();
         return false;
     }
-    b.id = nouvelId;
+    b.setId(nouvelId);
     return true;
 }
 
 bool GestionnaireBudgets::modifier(const Budget &b)
 {
-    if (b.id < 0) {
+    if (b.getId() < 0) {
         m_erreur = "Budget inconnu.";
         return false;
     }
@@ -134,13 +127,11 @@ bool GestionnaireBudgets::modifier(const Budget &b)
     }
 
     QSqlQuery q;
-    q.prepare("UPDATE budget SET nom = ?, plafond = ?, date_debut = ?, date_fin = ? WHERE id = ?");
-    q.addBindValue(b.nom.trimmed());
-    q.addBindValue(b.plafond);
-    q.addBindValue(b.dateDebut.toString(Qt::ISODate));
-    q.addBindValue(b.dateFin.toString(Qt::ISODate));
-    q.addBindValue(b.id);
-    if (!q.exec() || !enregistrerLiens(b.id, b.categorieIds)) {
+    q.prepare("UPDATE budget SET nom = ?, plafond = ? WHERE id = ?");
+    q.addBindValue(b.getNom().trimmed());
+    q.addBindValue(b.getPlafond());
+    q.addBindValue(b.getId());
+    if (!q.exec() || !enregistrerLiens(b.getId(), b.getCategorieIds())) {
         if (q.lastError().isValid())
             m_erreur = q.lastError().text();
         db.rollback();
@@ -180,49 +171,49 @@ bool GestionnaireBudgets::supprimer(int id)
 QList<Budget> GestionnaireBudgets::tous() const
 {
     QList<Budget> liste;
-    QSqlQuery q("SELECT id, nom, plafond, date_debut, date_fin FROM budget "
-                "ORDER BY date_debut DESC, nom COLLATE NOCASE");
+    QSqlQuery q("SELECT id, nom, plafond FROM budget ORDER BY nom COLLATE NOCASE");
     while (q.next())
         liste.append(depuisRequete(q));
     for (Budget &b : liste)               // après la boucle : pas de curseurs imbriqués
-        b.categorieIds = chargerLiens(b.id);
+        b.setCategorieIds(chargerLiens(b.getId()));
     return liste;
 }
 
 std::optional<Budget> GestionnaireBudgets::trouver(int id) const
 {
     QSqlQuery q;
-    q.prepare("SELECT id, nom, plafond, date_debut, date_fin FROM budget WHERE id = ?");
+    q.prepare("SELECT id, nom, plafond FROM budget WHERE id = ?");
     q.addBindValue(id);
     if (q.exec() && q.next()) {
         Budget b = depuisRequete(q);
-        b.categorieIds = chargerLiens(b.id);
+        b.setCategorieIds(chargerLiens(b.getId()));
         return b;
     }
     return std::nullopt;
 }
 
-// B4 : lecture des transactions via les catégories visées, sur la période du budget.
+// B4 : lecture des transactions via les catégories visées, sur le mois demandé.
 // Seules les dépenses comptent dans la consommation.
-double GestionnaireBudgets::consommation(const Budget &b) const
+double GestionnaireBudgets::consommation(const Budget &b, int mois, int annee) const
 {
     if (!m_agregateur)
         return 0.0;
+    QDate debut(annee, mois, 1);
     FiltreTransaction f;
-    f.dateDebut    = b.dateDebut;
-    f.dateFin      = b.dateFin;
-    f.type         = "depense";
-    f.categorieIds = b.categorieIds;
+    f.dateDebut    = debut;
+    f.dateFin      = debut.addMonths(1).addDays(-1);
+    f.type         = static_cast<int>(TypeTransaction::Depense);
+    f.categorieIds = b.getCategorieIds();
     return m_agregateur->somme(f);
 }
 
-double GestionnaireBudgets::pourcentage(const Budget &b) const
+double GestionnaireBudgets::pourcentage(const Budget &b, int mois, int annee) const
 {
-    return b.plafond > 0.0 ? consommation(b) / b.plafond * 100.0 : 0.0;
+    return b.getPlafond() > 0.0 ? consommation(b, mois, annee) / b.getPlafond() * 100.0 : 0.0;
 }
 
 // B5 : même lecture que B4, avec un seuil.
-bool GestionnaireBudgets::plafondDepasse(const Budget &b) const
+bool GestionnaireBudgets::plafondDepasse(const Budget &b, int mois, int annee) const
 {
-    return consommation(b) > b.plafond;
+    return consommation(b, mois, annee) > b.getPlafond();
 }

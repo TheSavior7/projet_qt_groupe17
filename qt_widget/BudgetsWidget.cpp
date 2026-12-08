@@ -24,8 +24,8 @@ BudgetsWidget::BudgetsWidget(GestionnaireBudgets *budgets, GestionnaireCategorie
                              QWidget *parent)
     : QWidget(parent), m_budgets(budgets), m_categories(categories)
 {
-    m_table = new QTableWidget(0, 6, this);
-    m_table->setHorizontalHeaderLabels({"Nom", "Catégories", "Période", "Plafond", "Consommé", "Progression"});
+    m_table = new QTableWidget(0, 5, this);
+    m_table->setHorizontalHeaderLabels({"Nom", "Catégories", "Plafond", "Consommé", "Progression"});
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -42,12 +42,14 @@ BudgetsWidget::BudgetsWidget(GestionnaireBudgets *budgets, GestionnaireCategorie
     m_plafond->setGroupSeparatorShown(true);
 
     const QDate aujourdhui = QDate::currentDate();
-    m_debut = new QDateEdit(QDate(aujourdhui.year(), aujourdhui.month(), 1), this);
-    m_fin   = new QDateEdit(QDate(aujourdhui.year(), aujourdhui.month(), aujourdhui.daysInMonth()), this);
-    for (QDateEdit *d : {m_debut, m_fin}) {
-        d->setCalendarPopup(true);
-        d->setDisplayFormat("dd/MM/yyyy");
-    }
+    m_mois = new QDateEdit(QDate(aujourdhui.year(), aujourdhui.month(), 1), this);
+    m_mois->setCalendarPopup(true);
+    m_mois->setDisplayFormat("MM/yyyy");
+
+    auto *ligneMois = new QHBoxLayout;
+    ligneMois->addWidget(new QLabel("Mois :", this));
+    ligneMois->addWidget(m_mois);
+    ligneMois->addStretch(1);
 
     m_listeCategories = new QListWidget(this);
     m_listeCategories->setMaximumHeight(110);
@@ -55,8 +57,6 @@ BudgetsWidget::BudgetsWidget(GestionnaireBudgets *budgets, GestionnaireCategorie
     auto *formulaire = new QFormLayout;
     formulaire->addRow("Nom", m_nom);
     formulaire->addRow("Plafond", m_plafond);
-    formulaire->addRow("Début", m_debut);
-    formulaire->addRow("Fin", m_fin);
     formulaire->addRow("Catégories visées", m_listeCategories);
 
     auto *boutonCreer     = new QPushButton("Créer", this);
@@ -68,6 +68,7 @@ BudgetsWidget::BudgetsWidget(GestionnaireBudgets *budgets, GestionnaireCategorie
     ligneBoutons->addWidget(boutonSupprimer);
 
     auto *principal = new QVBoxLayout(this);
+    principal->addLayout(ligneMois);
     principal->addWidget(m_table, 1);
     principal->addLayout(formulaire);
     principal->addLayout(ligneBoutons);
@@ -76,6 +77,7 @@ BudgetsWidget::BudgetsWidget(GestionnaireBudgets *budgets, GestionnaireCategorie
     connect(boutonModifier,  &QPushButton::clicked, this, &BudgetsWidget::modifier);
     connect(boutonSupprimer, &QPushButton::clicked, this, &BudgetsWidget::supprimer);
     connect(m_table, &QTableWidget::itemSelectionChanged, this, &BudgetsWidget::surSelection);
+    connect(m_mois, &QDateEdit::dateChanged, this, &BudgetsWidget::rafraichir);
 
     rafraichirCategories();
     rafraichir();
@@ -92,16 +94,16 @@ int BudgetsWidget::idSelectionne() const
 Budget BudgetsWidget::depuisFormulaire() const
 {
     Budget b;
-    b.id        = idSelectionne();
-    b.nom       = m_nom->text().trimmed();
-    b.plafond   = m_plafond->value();
-    b.dateDebut = m_debut->date();
-    b.dateFin   = m_fin->date();
+    b.setId(idSelectionne());
+    b.setNom(m_nom->text().trimmed());
+    b.setPlafond(m_plafond->value());
+    QList<int> categorieIds;
     for (int i = 0; i < m_listeCategories->count(); ++i) {
         const QListWidgetItem *it = m_listeCategories->item(i);
         if (it->checkState() == Qt::Checked)
-            b.categorieIds.append(it->data(Qt::UserRole).toInt());
+            categorieIds.append(it->data(Qt::UserRole).toInt());
     }
+    b.setCategorieIds(categorieIds);
     return b;
 }
 
@@ -110,18 +112,18 @@ void BudgetsWidget::rafraichirCategories()
 {
     const Budget courant = depuisFormulaire();
     QSet<int> cochees;
-    for (int id : courant.categorieIds)
+    for (int id : courant.getCategorieIds())
         cochees.insert(id);
 
     m_listeCategories->clear();
     for (const Categorie &c : m_categories->toutes()) {
-        if (c.type != "depense")
+        if (c.getType() != TypeTransaction::Depense)
             continue;
-        auto *item = new QListWidgetItem(c.nom, m_listeCategories);
-        item->setData(Qt::UserRole, c.id);
+        auto *item = new QListWidgetItem(c.getNom(), m_listeCategories);
+        item->setData(Qt::UserRole, c.getId());
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-        item->setCheckState(cochees.contains(c.id) ? Qt::Checked : Qt::Unchecked);
-        item->setForeground(QColor(c.couleur));
+        item->setCheckState(cochees.contains(c.getId()) ? Qt::Checked : Qt::Unchecked);
+        item->setForeground(QColor(c.getCouleur()));
     }
     rafraichir();   // les noms de catégories affichés dans la table ont pu changer
 }
@@ -130,7 +132,7 @@ void BudgetsWidget::rafraichir()
 {
     QMap<int, QString> noms;
     for (const Categorie &c : m_categories->toutes())
-        noms.insert(c.id, c.nom);
+        noms.insert(c.getId(), c.getNom());
 
     m_table->blockSignals(true);
     m_table->setRowCount(0);
@@ -139,27 +141,25 @@ void BudgetsWidget::rafraichir()
         m_table->insertRow(ligne);
 
         QStringList nomsCategories;
-        for (int id : b.categorieIds)
+        for (int id : b.getCategorieIds())
             nomsCategories << noms.value(id, "?");
 
-        const double conso = m_budgets->consommation(b);          // B4
-        const bool depasse = conso > b.plafond;                   // B5
-        const double pct   = b.plafond > 0.0 ? conso / b.plafond * 100.0 : 0.0;
+        const double conso = m_budgets->consommation(b, m_mois->date().month(), m_mois->date().year());   // B4
+        const bool depasse = conso > b.getPlafond();                                                     // B5
+        const double pct   = b.getPlafond() > 0.0 ? conso / b.getPlafond() * 100.0 : 0.0;
 
-        auto *itemNom = new QTableWidgetItem(b.nom);
-        itemNom->setData(Qt::UserRole, b.id);
+        auto *itemNom = new QTableWidgetItem(b.getNom());
+        itemNom->setData(Qt::UserRole, b.getId());
         auto *itemConso = new QTableWidgetItem(
-            depasse ? QString("%1  (dépassé de %2)").arg(montant(conso), montant(conso - b.plafond))
+            depasse ? QString("%1  (dépassé de %2)").arg(montant(conso), montant(conso - b.getPlafond()))
                     : montant(conso));
         if (depasse)
             itemConso->setForeground(QColor("#c0392b"));
 
         m_table->setItem(ligne, 0, itemNom);
         m_table->setItem(ligne, 1, new QTableWidgetItem(nomsCategories.join(", ")));
-        m_table->setItem(ligne, 2, new QTableWidgetItem(
-            b.dateDebut.toString("dd/MM/yyyy") + " → " + b.dateFin.toString("dd/MM/yyyy")));
-        m_table->setItem(ligne, 3, new QTableWidgetItem(montant(b.plafond)));
-        m_table->setItem(ligne, 4, itemConso);
+        m_table->setItem(ligne, 2, new QTableWidgetItem(montant(b.getPlafond())));
+        m_table->setItem(ligne, 3, itemConso);
 
         auto *barre = new QProgressBar;
         barre->setRange(0, 100);
@@ -167,7 +167,7 @@ void BudgetsWidget::rafraichir()
         barre->setFormat(QString::number(int(pct)) + " %");
         barre->setStyleSheet(QString("QProgressBar::chunk { background: %1; }")
                                  .arg(depasse ? "#c0392b" : (pct >= 80 ? "#e67e22" : "#27ae60")));
-        m_table->setCellWidget(ligne, 5, barre);
+        m_table->setCellWidget(ligne, 4, barre);
     }
     m_table->blockSignals(false);
 }
@@ -180,12 +180,10 @@ void BudgetsWidget::surSelection()
     const auto b = m_budgets->trouver(id);
     if (!b)
         return;
-    m_nom->setText(b->nom);
-    m_plafond->setValue(b->plafond);
-    m_debut->setDate(b->dateDebut);
-    m_fin->setDate(b->dateFin);
+    m_nom->setText(b->getNom());
+    m_plafond->setValue(b->getPlafond());
     QSet<int> ids;
-    for (int id : b->categorieIds)
+    for (int id : b->getCategorieIds())
         ids.insert(id);
     for (int i = 0; i < m_listeCategories->count(); ++i) {
         QListWidgetItem *it = m_listeCategories->item(i);
@@ -196,7 +194,7 @@ void BudgetsWidget::surSelection()
 void BudgetsWidget::creer()
 {
     Budget b = depuisFormulaire();
-    b.id = -1;
+    b.setId(-1);
     if (!m_budgets->creer(b)) {
         QMessageBox::warning(this, "Budget", m_budgets->derniereErreur());
         return;

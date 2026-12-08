@@ -2,6 +2,8 @@
 #include "GestionnaireTransaction.h"
 #include "gestioncompte.h"
 #include <QDate>
+#include <QSqlQuery>
+#include <QVariant>
 
 GestionnaireTransaction::GestionnaireTransaction()
 {
@@ -113,7 +115,7 @@ QList<Transaction> GestionnaireTransaction::filtreTransaction(
             correspond = false;
 
         if (correspond && !recherche.isEmpty() &&
-            !t.getLibelle().contains(recherche, Qt::CaseInsensitive))
+            !t.getDescription().contains(recherche, Qt::CaseInsensitive))
             correspond = false;
 
         if (correspond && date.isValid() && t.getDate() != date)
@@ -159,4 +161,19 @@ bool GestionnaireTransaction::modifierTransaction(Transaction transaction)
     }
 
     return false;
+}
+
+double GestionnaireTransaction::total(const FiltreTransaction &filtre) const
+{
+    QSqlQuery requete;
+    requete.prepare("SELECT COALESCE(SUM(montant), 0) FROM transaction_" + filtre.clauseWhere());
+    filtre.lierValeurs(requete);
+    if (!requete.exec() || !requete.next())
+        return 0.0;
+    return requete.value(0).toDouble();
+}
+
+double GestionnaireTransaction::somme(const FiltreTransaction &filtre) const
+{
+    return total(filtre);
 }

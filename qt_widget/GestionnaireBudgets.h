@@ -15,9 +15,9 @@ public:
     QList<Budget> tous() const;
     std::optional<Budget> trouver(int id) const;
 
-    double consommation(const Budget &b) const;   // B4
-    double pourcentage(const Budget &b) const;    // consommation / plafond * 100
-    bool   plafondDepasse(const Budget &b) const; // B5 : même lecture, avec un seuil
+    double consommation(const Budget &b, int mois, int annee) const;   // B4
+    double pourcentage(const Budget &b, int mois, int annee) const;    // consommation / plafond * 100
+    bool   plafondDepasse(const Budget &b, int mois, int annee) const; // B5 : même lecture, avec un seuil
 
     QString derniereErreur() const { return m_erreur; }
 
