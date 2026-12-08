@@ -1,26 +1,40 @@
+
 #ifndef GESTIONNAIRETRANSACTION_H
 #define GESTIONNAIRETRANSACTION_H
-#include <QString>
+
 #include <QList>
-#include <QDate>
 #include "Transaction.h"
 
-class GestionnaireTransaction{
+class GestionCompte;
 
+class GestionnaireTransaction
+{
 private:
-    QList <Transaction> transactions;
-    bool actualiserSolde(Transaction);
-    bool actualiserBudget(Transaction);
+    QList<Transaction> transactions;
+    GestionCompte *gestionnaireComptes;
 
+    bool compteExiste(int compteId) const;
 
 public:
-    bool enregistrerTransaction(Transaction);
+    GestionnaireTransaction();
 
-    bool supprimerTransaction(Transaction);
+    void definirGestionCompte(GestionCompte *gestionnaire);
 
-    QList<Transaction> consulterTransactions(int) const;
+    bool enregistrerTransaction(Transaction transaction);
 
-    QList<Transaction> filtreTransaction(int, int, QString, QDate, double, TypeTransaction) const;
+    bool supprimerTransaction(Transaction transaction);
+
+    QList<Transaction> consulterTransactions(int compteId) const;
+
+    QList<Transaction> filtreTransaction(
+        int compteId,
+        int categorieId,
+        QString libelle,
+        QDate date,
+        double montant,
+        TypeTransaction type,
+        bool filtrerType = true
+    ) const;
 };
 
-#endif // GESTIONNAIRETRANSACTION_H
+#endif
