@@ -1,0 +1,19 @@
+# Fichiers propres a chaque machine
+*.pro.user
+*.pro.user.*
+
+# Compilation
+build*/
+debug/
+release/
+*.o
+*.obj
+moc_*
+ui_*.h
+qrc_*
+Makefile*
+.qmake.stash
+*.exe
+
+# Base de donnees locale
+*.db
