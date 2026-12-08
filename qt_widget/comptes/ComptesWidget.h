@@ -1,5 +1,5 @@
 #pragma once
-#include "gestioncompte.h"
+#include "GestionCompte.h"
 #include <QWidget>
 
 class QLabel;

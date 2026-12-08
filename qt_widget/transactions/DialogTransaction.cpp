@@ -1,6 +1,6 @@
 #include "DialogTransaction.h"
 #include "Categorie.h"
-#include "gestioncompte.h"
+#include "GestionCompte.h"
 #include "GestionnaireCategories.h"
 #include "GestionnaireTransaction.h"
 #include "Theme.h"

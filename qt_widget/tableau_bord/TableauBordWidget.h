@@ -6,7 +6,7 @@
 #include "GestionnaireBudgets.h"
 #include "GestionnaireCategories.h"
 #include "GestionnaireTransaction.h"
-#include "gestioncompte.h"
+#include "GestionCompte.h"
 
 class QLabel;
 class QStackedWidget;

@@ -4,7 +4,7 @@
 #include <QDate>
 #include <QList>
 #include <QString>
-#include "typecompte.h"
+#include "TypeCompte.h"
 #include "TypeTransaction.h"
 
 // Mise en forme des valeurs affichées, la même partout dans l'application

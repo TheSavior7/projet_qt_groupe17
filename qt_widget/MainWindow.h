@@ -3,7 +3,7 @@
 
 #include <QList>
 #include <QMainWindow>
-#include "gestioncompte.h"
+#include "GestionCompte.h"
 #include "GestionnaireTransaction.h"
 #include "GestionnaireCategories.h"
 #include "GestionnaireBudgets.h"

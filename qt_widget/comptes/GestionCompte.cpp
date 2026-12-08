@@ -1,4 +1,4 @@
-#include "gestioncompte.h"
+#include "GestionCompte.h"
 #include "TypeTransaction.h"
 #include <QSqlDatabase>
 #include <QSqlError>

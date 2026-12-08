@@ -4,6 +4,27 @@ Ce document décrit ce qui a été ajouté sur la branche `integration` après l
 lot 1 : les comptes et les transactions passent par SQLite, et la fenêtre
 principale réunit les cinq écrans.
 
+## Organisation des fichiers
+
+Un dossier par fonctionnalité dans `qt_widget/`. Chaque dossier déclare ses
+fichiers dans un `.pri` que `qt_widget.pro` inclut : Qt Creator affiche ainsi
+un nœud par dossier. Un fichier porte le nom de sa classe.
+
+| Dossier | Contenu |
+|---|---|
+| `donnees/` | `BaseDeDonnees` (ouverture, tables, réinitialisation), `FiltreTransaction`, `IAgregateurTransactions` |
+| `comptes/` | `Compte`, `TypeCompte`, `GestionCompte`, `ComptesWidget`, `DialogAjouterCompte` |
+| `transactions/` | `Transaction`, `TypeTransaction`, `GestionnaireTransaction`, `TransactionsWidget`, `DialogTransaction` |
+| `categories/` | `Categorie`, `GestionnaireCategories`, `CategoriesWidget` |
+| `budgets/` | `Budget`, `GestionnaireBudgets`, `BudgetsWidget` |
+| `tableau_bord/` | `TableauBordWidget` |
+| `interface/` | `Theme` (couleurs, feuille de style, icônes), `Format` (montants et dates) |
+| `ressources/` | Icônes et police |
+
+À la racine restent `main.cpp`, `MainWindow` et le `.pro`. Dans chaque
+dossier on retrouve la même suite : l'entité, son gestionnaire (accès à la
+base), puis son écran.
+
 ## Données
 
 - **Comptes (lot 3).** `GestionCompte` lit et écrit la table `compte`. Les
@@ -23,7 +44,7 @@ principale réunit les cinq écrans.
 | Écran | Fichier | Contenu |
 |---|---|---|
 | Tableau de bord | `TableauBordWidget` | Patrimoine total, revenus et dépenses du mois, budgets en dépassement, six derniers mois, dépenses par catégorie, dernières transactions, budgets du mois. Navigation de mois en mois. |
-| Comptes | `ComptesWidget`, `dialogajoutercompte` | Liste avec solde initial, solde actuel et nombre de transactions. Ajout, modification, ordre, suppression. |
+| Comptes | `ComptesWidget`, `DialogAjouterCompte` | Liste avec solde initial, solde actuel et nombre de transactions. Ajout, modification, ordre, suppression. |
 | Transactions | `TransactionsWidget`, `DialogTransaction` | Recherche dans les descriptions, type, période, compte, catégorie, montant minimum et maximum. Totaux de la sélection en bas de page. |
 | Budgets | `BudgetsWidget` | Plafond, consommé et progression pour le mois choisi. La barre passe à l'orange à 80 %, au rouge au-delà du plafond. |
 | Catégories | `CategoriesWidget` | Nom, type, couleur, nombre de transactions et total sur une période. |

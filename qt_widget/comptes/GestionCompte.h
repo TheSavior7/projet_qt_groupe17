@@ -3,7 +3,7 @@
 #include <QList>
 #include <QString>
 #include <optional>
-#include "compte.h"
+#include "Compte.h"
 
 // Comptes lus et écrits dans la table compte.
 // Utilise la connexion par défaut ouverte par BaseDeDonnees.

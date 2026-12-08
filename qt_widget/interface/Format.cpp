@@ -16,6 +16,8 @@ QString Format::montant(double valeur)
 
 QString Format::montantSigne(double valeur, TypeTransaction type)
 {
+    if (qFuzzyIsNull(valeur))
+        return montant(0);   // ni +0 ni -0
     const QString signe = (type == TypeTransaction::Revenu) ? "+" : "-";
     return signe + montant(qAbs(valeur));
 }

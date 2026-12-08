@@ -39,6 +39,15 @@ BudgetsWidget::BudgetsWidget(GestionnaireBudgets *budgets, GestionnaireCategorie
     m_table->setColumnWidth(2, 120);
     m_table->setColumnWidth(3, 150);
 
+    // Message posé dans la zone de la table tant qu'aucun budget n'existe pour ce mois
+    m_vide = Theme::texte("Aucun budget pour l'instant.\n"
+                          "Donnez-lui un nom, un plafond et ses catégories dans le formulaire.",
+                          "vide", m_table->viewport());
+    m_vide->setAlignment(Qt::AlignCenter);
+    m_vide->setWordWrap(true);
+    auto *zoneVide = new QVBoxLayout(m_table->viewport());
+    zoneVide->addWidget(m_vide);
+
     // Le mois étudié, à droite du titre (B4 et B5 se lisent mois par mois)
     const QDate aujourdhui = QDate::currentDate();
     m_mois = new QDateEdit(QDate(aujourdhui.year(), aujourdhui.month(), 1), this);
@@ -250,6 +259,7 @@ void BudgetsWidget::rafraichir()
             m_table->selectRow(ligne);
     }
     m_table->blockSignals(false);
+    m_vide->setVisible(m_table->rowCount() == 0);
     majBoutons();
 }
 

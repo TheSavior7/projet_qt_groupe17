@@ -1,5 +1,5 @@
 #include "ComptesWidget.h"
-#include "dialogajoutercompte.h"
+#include "DialogAjouterCompte.h"
 #include "Format.h"
 #include "Theme.h"
 #include <QFont>

@@ -8,14 +8,14 @@ autres lots utilisent.
 
 | Fichier | Rôle |
 |---|---|
-| TypeTransaction.h | enum Revenu / Depense (repris du lot 2, inchangé) |
-| typecompte.h | enum MobileMoney, Especes, Epargne, Banque, Autre (repris du lot 3, inchangé) |
-| compte.h / .cpp | entité Compte (reprise du lot 3, inchangée) |
-| Transaction.h / .cpp | entité Transaction (reprise du lot 2, complétée) |
-| Categorie.h / .cpp | entité Categorie (réécrite) |
-| Budget.h / .cpp | entité Budget (réécrite) |
-| FiltreTransaction.h / .cpp | critères de recherche, réécrit |
-| BaseDeDonnees.h / .cpp | ouverture, schéma, catégories par défaut, réinitialisation |
+| transactions/TypeTransaction.h | enum Revenu / Depense (repris du lot 2, inchangé) |
+| comptes/TypeCompte.h | enum MobileMoney, Especes, Epargne, Banque, Autre (repris du lot 3, inchangé) |
+| comptes/Compte.h / .cpp | entité Compte (reprise du lot 3, inchangée) |
+| transactions/Transaction.h / .cpp | entité Transaction (reprise du lot 2, complétée) |
+| categories/Categorie.h / .cpp | entité Categorie (réécrite) |
+| budgets/Budget.h / .cpp | entité Budget (réécrite) |
+| donnees/FiltreTransaction.h / .cpp | critères de recherche, réécrit |
+| donnees/BaseDeDonnees.h / .cpp | ouverture, schéma, catégories par défaut, réinitialisation |
 | main.cpp | ouvre la base avant d'afficher la fenêtre |
 | .gitignore | fichiers de compilation, .pro.user, base locale |
 

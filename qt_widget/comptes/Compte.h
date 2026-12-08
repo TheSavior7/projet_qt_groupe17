@@ -1,7 +1,7 @@
 #ifndef COMPTE_H
 #define COMPTE_H
 #include <QString>
-#include "typecompte.h"
+#include "TypeCompte.h"
 
 class Compte
 {

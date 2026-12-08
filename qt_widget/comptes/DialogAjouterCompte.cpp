@@ -1,6 +1,6 @@
-#include "dialogajoutercompte.h"
+#include "DialogAjouterCompte.h"
 #include "Format.h"
-#include "ui_dialogAjouterCompte.h"
+#include "ui_DialogAjouterCompte.h"
 #include <QMessageBox>
 
 namespace {
@@ -20,7 +20,7 @@ double lireMontant(const QString &texte, bool *ok)
 } // namespace
 
 DialogAjouterCompte::DialogAjouterCompte(QWidget *parent)
-    : QDialog(parent) , ui(new Ui::Dialog)
+    : QDialog(parent) , ui(new Ui::DialogAjouterCompte)
 {
     ui->setupUi(this);
     setWindowTitle("Compte");

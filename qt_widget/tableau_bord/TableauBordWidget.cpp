@@ -107,7 +107,7 @@ QWidget *TableauBordWidget::construireVide()
     colonne->addStretch(1);
 
     QFrame *accueil = carte();
-    accueil->setMaximumWidth(520);
+    accueil->setFixedWidth(520);   // largeur fixe : le texte à la ligne connaît sa hauteur
     auto *contenu = new QVBoxLayout(accueil);
     contenu->setContentsMargins(32, 30, 32, 30);
     contenu->setSpacing(10);
@@ -116,6 +116,9 @@ QWidget *TableauBordWidget::construireVide()
                                 "votre caisse d'espèces ou votre compte en banque. Le tableau de bord "
                                 "se remplira avec vos premières transactions.", "sousTitre", accueil);
     phrase->setWordWrap(true);
+    // Centrée, la carte reçoit sa hauteur conseillée : on réserve celle du texte une fois la police appliquée
+    phrase->ensurePolished();
+    phrase->setMinimumHeight(phrase->heightForWidth(520 - 64));
     contenu->addWidget(phrase);
     contenu->addSpacing(8);
     auto *bouton = new QPushButton("Créer un compte", accueil);

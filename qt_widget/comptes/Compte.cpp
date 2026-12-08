@@ -1,4 +1,4 @@
-#include "compte.h"
+#include "Compte.h"
 
 Compte::Compte()
 {

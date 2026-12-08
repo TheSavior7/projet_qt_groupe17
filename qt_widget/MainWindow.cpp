@@ -1,4 +1,4 @@
-#include "mainwindow.h"
+#include "MainWindow.h"
 #include "BaseDeDonnees.h"
 #include "BudgetsWidget.h"
 #include "CategoriesWidget.h"

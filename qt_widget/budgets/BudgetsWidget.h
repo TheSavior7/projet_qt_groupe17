@@ -40,6 +40,7 @@ private:
     GestionnaireBudgets    *m_budgets;
     GestionnaireCategories *m_categories;
     QTableWidget   *m_table;
+    QLabel         *m_vide;
     QLineEdit      *m_nom;
     QDoubleSpinBox *m_plafond;
     QDateEdit      *m_mois;

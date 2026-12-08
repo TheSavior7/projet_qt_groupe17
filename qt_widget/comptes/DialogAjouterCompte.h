@@ -2,11 +2,11 @@
 #define DIALOGAJOUTERCOMPTE_H
 
 #include <QDialog>
-#include "compte.h"
-#include "typecompte.h"
+#include "Compte.h"
+#include "TypeCompte.h"
 
 namespace Ui {
-    class Dialog;
+    class DialogAjouterCompte;
 }
 
 class DialogAjouterCompte : public QDialog
@@ -23,7 +23,7 @@ public:
     void remplirFormulaire(const Compte &compte);
 
 private:
-    Ui::Dialog *ui;
+    Ui::DialogAjouterCompte *ui;
 };
 
 #endif // DIALOGAJOUTERCOMPTE_H
