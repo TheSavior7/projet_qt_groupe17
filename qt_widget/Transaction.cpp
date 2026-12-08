@@ -20,7 +20,7 @@ QDate Transaction::getDate() const{
     return date;
 }
 
-QString Transaction::getLibelle() const{
+QString Transaction::getDescription() const{
     return libelle;
 }
 
@@ -57,10 +57,10 @@ bool Transaction::changerCompte(int new_compteId){
     return true;
 }
 
-bool Transaction::changerLibelle(QString new_libelle){
-    if(new_libelle.trimmed().isEmpty())
+bool Transaction::changerDescription(QString new_description){
+    if(new_description.trimmed().isEmpty())
         return false;
-    this->libelle = new_libelle;
+    this->description = new_description;
     return true;
 }
 
