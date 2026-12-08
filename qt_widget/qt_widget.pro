@@ -9,8 +9,12 @@ CONFIG += c++17
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    BaseDeDonnees.cpp \
+    Budget.cpp \
     BudgetsWidget.cpp \
+    Categorie.cpp \
     CategoriesWidget.cpp \
+    FiltreTransaction.cpp \
     GestionnaireBudgets.cpp \
     GestionnaireCategories.cpp \
     GestionnaireTransaction.cpp \
@@ -22,6 +26,7 @@ SOURCES += \
     mainwindow.cpp
 
 HEADERS += \
+    BaseDeDonnees.h \
     Budget.h \
     BudgetsWidget.h \
     Categorie.h \
