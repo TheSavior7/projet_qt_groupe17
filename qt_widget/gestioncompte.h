@@ -1,40 +1,32 @@
 #ifndef GESTIONCOMPTE_H
 #define GESTIONCOMPTE_H
 #include <QList>
+#include <QString>
+#include <optional>
 #include "compte.h"
 
-class GestionnaireTransaction;
-
+// Comptes lus et écrits dans la table compte.
+// Utilise la connexion par défaut ouverte par BaseDeDonnees.
 class GestionCompte
 {
-private:
-    QList<Compte> comptes;
-    GestionnaireTransaction *gestionnaireTransactions;
-
 public:
     GestionCompte();
-    void definirGestionnaireTransactions(GestionnaireTransaction *gestionnaire);
 
-    bool ajouterCompte(Compte compte);
+    bool ajouterCompte(Compte &compte);          // la position enregistrée est la place en fin de liste
+    QList<Compte> consulterComptes() const;      // ordre d'affichage
+    std::optional<Compte> trouver(int id) const;
+    bool modifierCompte(const Compte &compte);   // la position n'est pas modifiée ici
+    bool supprimerCompte(int id);                // refusé si le compte porte des transactions
+    bool deplacerCompte(int id, int sens);       // sens -1 : monter, +1 : descendre
 
-    QList<Compte> consulterComptes() const;
+    int nombreTransactions(int compteId) const;
+    double solde(int compteId) const;            // solde initial plus mouvements du compte
+    double totalActifs() const;                  // somme des soldes de tous les comptes
 
-    bool modifierCompte(Compte compte);
+    QString derniereErreur() const { return m_erreur; }
 
-    bool modifierCompteParPosition(int position, Compte compte);
-
-    bool supprimerCompte(int id);
-
-    bool supprimerCompteParPosition(int position);
-
-    bool reorganiserCompte(int id, int nouvellePosition);
-
-    bool echangerPositions(int position1, int position2);
-
-    double solde(int compteId) const;
-
-    double totalActifs() const;
-
+private:
+    mutable QString m_erreur;
 };
 
 #endif // GESTIONCOMPTE_H

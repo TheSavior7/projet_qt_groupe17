@@ -4,6 +4,8 @@
 #include <QWidget>
 
 class QDateEdit;
+class QLabel;
+class QPushButton;
 class QDoubleSpinBox;
 class QLineEdit;
 class QListWidget;
@@ -16,6 +18,9 @@ class BudgetsWidget : public QWidget {
 public:
     BudgetsWidget(GestionnaireBudgets *budgets, GestionnaireCategories *categories,
                   QWidget *parent = nullptr);
+
+signals:
+    void donneesModifiees();   // un budget a changé : le tableau de bord se met à jour
 
 public slots:
     void rafraichir();             // à rappeler quand une transaction change
@@ -30,6 +35,7 @@ private slots:
 private:
     Budget depuisFormulaire() const;
     int idSelectionne() const;
+    void majBoutons();
 
     GestionnaireBudgets    *m_budgets;
     GestionnaireCategories *m_categories;
@@ -38,4 +44,7 @@ private:
     QDoubleSpinBox *m_plafond;
     QDateEdit      *m_mois;
     QListWidget    *m_listeCategories;
+    QLabel         *m_titreFormulaire;
+    QPushButton    *m_boutonModifier;
+    QPushButton    *m_boutonSupprimer;
 };

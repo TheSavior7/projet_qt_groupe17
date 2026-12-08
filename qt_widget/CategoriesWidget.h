@@ -34,14 +34,19 @@ private:
     Categorie depuisFormulaire() const;
     int idSelectionne() const;
     void majBoutonCouleur();
+    void majBoutons();
 
     GestionnaireCategories *m_gestion;
     QTableWidget *m_table;
     QLineEdit    *m_nom;
     QComboBox    *m_type;
     QPushButton  *m_boutonCouleur;
-    QString       m_couleur = "#3498db";
+    QString       m_couleur = "#0F3EFA";
     QDateEdit    *m_debut;
     QDateEdit    *m_fin;
     QLabel       *m_total;
+    QLabel       *m_titreFormulaire;
+    QPushButton  *m_boutonModifier;
+    QPushButton  *m_boutonSupprimer;
+    QPushButton  *m_boutonTotal;
 };

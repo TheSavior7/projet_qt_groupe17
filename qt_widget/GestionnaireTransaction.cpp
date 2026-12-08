@@ -1,166 +1,167 @@
-
 #include "GestionnaireTransaction.h"
-#include "gestioncompte.h"
 #include <QDate>
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QVariant>
 
+namespace {
+Transaction depuisRequete(const QSqlQuery &q)
+{
+    Transaction t(q.value(1).toInt(),                  // compte_id
+                  q.value(2).toInt(),                  // categorie_id
+                  q.value(3).toDouble(),               // montant
+                  QDate::fromString(q.value(4).toString(), Qt::ISODate),
+                  q.value(5).toString(),               // description, vide si NULL
+                  static_cast<TypeTransaction>(q.value(6).toInt()));
+    t.setId(q.value(0).toInt());
+    return t;
+}
+} // namespace
+
 GestionnaireTransaction::GestionnaireTransaction()
 {
-    gestionnaireComptes = nullptr;
 }
 
-void GestionnaireTransaction::definirGestionCompte(GestionCompte *gestionnaire)
+// Le compte doit exister, et la catégorie doit exister et correspondre au type :
+// la base ne sait pas vérifier cette seconde règle, elle est donc contrôlée ici.
+bool GestionnaireTransaction::valider(const Transaction &t) const
 {
-    gestionnaireComptes = gestionnaire;
-}
-
-bool GestionnaireTransaction::compteExiste(int compteId) const
-{
-    if (gestionnaireComptes == nullptr || compteId <= 0)
+    if (!t.estValide()) {
+        m_erreur = "Renseignez un compte, une catégorie, un montant positif et une date valide.";
         return false;
-
-    QList<Compte> comptes = gestionnaireComptes->consulterComptes();
-
-    for (int i = 0; i < comptes.size(); i++)
-    {
-        if (comptes[i].getId() == compteId)
-            return true;
     }
 
-    return false;
-}
-
-bool GestionnaireTransaction::enregistrerTransaction(Transaction transaction)
-{
-    if (transaction.getId() <= 0 ||
-        transaction.getCompteId() <= 0 ||
-        transaction.getCategorieId() <= 0 ||
-        transaction.getMontant() <= 0 ||
-        !transaction.getDate().isValid() ||
-        transaction.getDate() > QDate::currentDate())
+    QSqlQuery compte;
+    compte.prepare("SELECT COUNT(*) FROM compte WHERE id = ?");
+    compte.addBindValue(t.getCompteId());
+    if (!compte.exec() || !compte.next()) {
+        m_erreur = "Impossible de vérifier le compte dans la base.";
         return false;
-
-    if (transaction.getType() != TypeTransaction::Revenu &&
-        transaction.getType() != TypeTransaction::Depense)
+    }
+    if (compte.value(0).toInt() == 0) {
+        m_erreur = "Le compte choisi n'existe pas.";
         return false;
-
-    if (!compteExiste(transaction.getCompteId()))
-        return false;
-
-    for (int i = 0; i < transactions.size(); i++)
-    {
-        if (transactions[i].getId() == transaction.getId())
-            return false;
     }
 
-    transactions.append(transaction);
+    QSqlQuery categorie;
+    categorie.prepare("SELECT type FROM categorie WHERE id = ?");
+    categorie.addBindValue(t.getCategorieId());
+    if (!categorie.exec()) {
+        m_erreur = "Impossible de vérifier la catégorie dans la base.";
+        return false;
+    }
+    if (!categorie.next()) {
+        m_erreur = "La catégorie choisie n'existe pas.";
+        return false;
+    }
+    if (categorie.value(0).toInt() != static_cast<int>(t.getType())) {
+        m_erreur = "Cette catégorie ne correspond pas au type de la transaction (revenu ou dépense).";
+        return false;
+    }
+
     return true;
 }
 
-bool GestionnaireTransaction::supprimerTransaction(Transaction transaction)
+bool GestionnaireTransaction::enregistrerTransaction(Transaction &transaction)
 {
-    if (transaction.getId() <= 0)
+    if (!valider(transaction))
         return false;
 
-    for (int i = 0; i < transactions.size(); i++)
-    {
-        if (transactions[i].getId() == transaction.getId())
-        {
-            transactions.removeAt(i);
-            return true;
-        }
+    QSqlQuery q;
+    q.prepare("INSERT INTO transaction_ (compte_id, categorie_id, montant, date, description, type)"
+              " VALUES (?, ?, ?, ?, ?, ?)");
+    q.addBindValue(transaction.getCompteId());
+    q.addBindValue(transaction.getCategorieId());
+    q.addBindValue(transaction.getMontant());
+    q.addBindValue(transaction.getDate().toString(Qt::ISODate));
+    q.addBindValue(transaction.getDescription().trimmed());
+    q.addBindValue(static_cast<int>(transaction.getType()));
+    if (!q.exec()) {
+        m_erreur = "Enregistrement de la transaction impossible : " + q.lastError().text();
+        return false;
     }
 
-    return false;
+    transaction.setId(q.lastInsertId().toInt());
+    return true;
+}
+
+bool GestionnaireTransaction::modifierTransaction(const Transaction &transaction)
+{
+    if (transaction.getId() <= 0) {
+        m_erreur = "Transaction inconnue.";
+        return false;
+    }
+    if (!valider(transaction))
+        return false;
+
+    QSqlQuery q;
+    q.prepare("UPDATE transaction_ SET compte_id = ?, categorie_id = ?, montant = ?, date = ?,"
+              " description = ?, type = ? WHERE id = ?");
+    q.addBindValue(transaction.getCompteId());
+    q.addBindValue(transaction.getCategorieId());
+    q.addBindValue(transaction.getMontant());
+    q.addBindValue(transaction.getDate().toString(Qt::ISODate));
+    q.addBindValue(transaction.getDescription().trimmed());
+    q.addBindValue(static_cast<int>(transaction.getType()));
+    q.addBindValue(transaction.getId());
+    if (!q.exec()) {
+        m_erreur = "Modification de la transaction impossible : " + q.lastError().text();
+        return false;
+    }
+    return true;
+}
+
+bool GestionnaireTransaction::supprimerTransaction(int id)
+{
+    if (id <= 0) {
+        m_erreur = "Transaction inconnue.";
+        return false;
+    }
+
+    QSqlQuery q;
+    q.prepare("DELETE FROM transaction_ WHERE id = ?");
+    q.addBindValue(id);
+    if (!q.exec()) {
+        m_erreur = "Suppression de la transaction impossible : " + q.lastError().text();
+        return false;
+    }
+    return true;
+}
+
+std::optional<Transaction> GestionnaireTransaction::trouver(int id) const
+{
+    QSqlQuery q;
+    q.prepare("SELECT id, compte_id, categorie_id, montant, date, description, type"
+              " FROM transaction_ WHERE id = ?");
+    q.addBindValue(id);
+    if (q.exec() && q.next())
+        return depuisRequete(q);
+    return std::nullopt;
+}
+
+QList<Transaction> GestionnaireTransaction::rechercher(const FiltreTransaction &filtre) const
+{
+    QList<Transaction> liste;
+
+    QSqlQuery q;
+    q.prepare("SELECT id, compte_id, categorie_id, montant, date, description, type"
+              " FROM transaction_" + filtre.clauseWhere() + " ORDER BY date DESC, id DESC");
+    filtre.lierValeurs(q);
+    if (!q.exec()) {
+        m_erreur = "Recherche des transactions impossible : " + q.lastError().text();
+        return liste;
+    }
+
+    while (q.next())
+        liste.append(depuisRequete(q));
+    return liste;
 }
 
 QList<Transaction> GestionnaireTransaction::consulterTransactions(int compteId) const
 {
-    QList<Transaction> resultat;
-
-    if (compteId <= 0)
-        return resultat;
-
-    for (int i = 0; i < transactions.size(); i++)
-    {
-        if (transactions[i].getCompteId() == compteId)
-            resultat.append(transactions[i]);
-    }
-
-    return resultat;
-}
-
-QList<Transaction> GestionnaireTransaction::filtreTransaction(
-    int compteId,
-    int categorieId,
-    QString libelle,
-    QDate date,
-    double montant,
-    TypeTransaction type,
-    bool filtrerType) const
-{
-    QList<Transaction> resultat;
-    QString recherche = libelle.trimmed();
-
-    for (int i = 0; i < transactions.size(); i++)
-    {
-        const Transaction &t = transactions[i];
-        bool correspond = true;
-
-        if (compteId > 0 && t.getCompteId() != compteId)
-            correspond = false;
-
-        if (correspond && categorieId > 0 && t.getCategorieId() != categorieId)
-            correspond = false;
-
-        if (correspond && !recherche.isEmpty() &&
-            !t.getDescription().contains(recherche, Qt::CaseInsensitive))
-            correspond = false;
-
-        if (correspond && date.isValid() && t.getDate() != date)
-            correspond = false;
-
-        if (correspond && montant > 0 && t.getMontant() != montant)
-            correspond = false;
-
-        if (correspond && filtrerType && t.getType() != type)
-            correspond = false;
-
-        if (correspond)
-            resultat.append(t);
-    }
-
-    return resultat;
-}
-
-bool GestionnaireTransaction::modifierTransaction(Transaction transaction)
-{
-    if (transaction.getId() <= 0 ||
-        transaction.getCompteId() <= 0 ||
-        transaction.getCategorieId() <= 0 ||
-        transaction.getMontant() <= 0 ||
-        !transaction.getDate().isValid() ||
-        transaction.getDate() > QDate::currentDate())
-        return false;
-
-    if (transaction.getType() != TypeTransaction::Revenu &&
-        transaction.getType() != TypeTransaction::Depense)
-        return false;
-
-    if (!compteExiste(transaction.getCompteId()))
-        return false;
-
-    for (int i = 0; i < transactions.size(); i++)
-    {
-        if (transactions[i].getId() == transaction.getId())
-        {
-            transactions[i] = transaction;
-            return true;
-        }
-    }
-
-    return false;
+    FiltreTransaction filtre;
+    filtre.compteId = compteId;
+    return rechercher(filtre);
 }
 
 double GestionnaireTransaction::total(const FiltreTransaction &filtre) const

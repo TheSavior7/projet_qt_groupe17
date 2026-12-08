@@ -1,230 +1,264 @@
 #include "mainwindow.h"
-#include "ui_mainwindow.h"
-#include "dialogajoutercompte.h"
+#include "BaseDeDonnees.h"
+#include "BudgetsWidget.h"
+#include "CategoriesWidget.h"
+#include "ComptesWidget.h"
+#include "TableauBordWidget.h"
+#include "Theme.h"
+#include "TransactionsWidget.h"
+
+#include <QApplication>
+#include <QButtonGroup>
+#include <QGraphicsOpacityEffect>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QMessageBox>
-#include <QInputDialog>
-#include "gestioncompte.h"
-#include "compte.h"
-
-TypeCompte convertirTypeCompte(QString type)
-{
-    if (type == "Mobile Money")
-        return TypeCompte::MobileMoney;
-
-    if (type == "Espèces")
-        return TypeCompte::Especes;
-
-    if (type == "Epargne")
-        return TypeCompte::Epargne;
-
-    if (type == "Banque")
-        return TypeCompte::Banque;
-
-    return TypeCompte::Autre;
-}
+#include <QPropertyAnimation>
+#include <QPushButton>
+#include <QShortcut>
+#include <QStackedWidget>
+#include <QTimer>
+#include <QVBoxLayout>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
+    , gestionCategories(&gestionTransactions)
+    , gestionBudgets(&gestionTransactions)
 {
-    ui->setupUi(this);
-    gestionCompte = new GestionCompte();
+    setWindowTitle("Ca$hfl00d");
+    resize(1280, 820);
+    setMinimumSize(1080, 700);
 
-    connect(ui->btnAjouterCompte, &QPushButton::clicked, this, [this](){
-        DialogAjouterCompte formulaire(this);
-        if(formulaire.exec() == QDialog::Accepted){
-            Compte nouveauCompte;
-            nouveauCompte.setNom(formulaire.nomCompte());
-            nouveauCompte.setType(convertirTypeCompte(formulaire.typeCompte()));
-            nouveauCompte.setSoldeInitial(formulaire.soldeInitial());
-            nouveauCompte.setPosition(gestionCompte->consulterComptes().size());
-            if(gestionCompte->ajouterCompte(nouveauCompte)){
-                afficherComptes();
-                QMessageBox::information(this, "Succès", "Le compte a été ajouté.");
-            }
-            else{
-                QMessageBox::warning(this, "Erreur","Impossible d'ajouter ce compte.");
-            }
-        }
-    });
+    auto *centre = new QWidget(this);
+    auto *disposition = new QHBoxLayout(centre);
+    disposition->setContentsMargins(0, 0, 0, 0);
+    disposition->setSpacing(0);
 
+    pile = new QStackedWidget(centre);
+    pageTableau = new TableauBordWidget(&gestionCompte, &gestionTransactions,
+                                        &gestionCategories, &gestionBudgets, pile);
+    pageComptes = new ComptesWidget(&gestionCompte, pile);
+    pageTransactions = new TransactionsWidget(&gestionTransactions, &gestionCompte,
+                                              &gestionCategories, pile);
+    pageBudgets = new BudgetsWidget(&gestionBudgets, &gestionCategories, pile);
+    pageCategories = new CategoriesWidget(&gestionCategories, pile);
 
-     connect(ui->btnModifierCompte,&QPushButton::clicked,this, [this](){
-         int ligne = ui->tableComptes->currentRow();
-         if (ligne == -1){
-             QMessageBox::warning(this,"Attention","Veuillez sélectionner un compte.");
-             return;
-         }
-         QString nom = ui->tableComptes->item(ligne,0)->text();
-         QString type = ui->tableComptes->item(ligne,1)->text();
-         double solde_initial = ui->tableComptes->item(ligne,2)->text().toDouble();
-         DialogAjouterCompte formulaire(this);
-         formulaire.remplirFormulaire(nom,type,solde_initial);
-         if(formulaire.exec() == QDialog::Accepted){
-             Compte compteModifie;
-             compteModifie.setNom(formulaire.nomCompte());
-             compteModifie.setType(convertirTypeCompte(formulaire.typeCompte()));
-             compteModifie.setSoldeInitial(formulaire.soldeInitial());
-             compteModifie.setPosition(ligne);
-             if (gestionCompte->modifierCompteParPosition(ligne, compteModifie)){
-                 afficherComptes();
-                 QMessageBox::information(this,"Succès", "Le compte a été modifié.");
-             }
-             else
-             {
-                 QMessageBox::warning(this,"Erreur", "Impossible de modifier ce compte.");
-             }
-         }
-     });
+    pile->addWidget(pageTableau);
+    pile->addWidget(pageComptes);
+    pile->addWidget(pageTransactions);
+    pile->addWidget(pageBudgets);
+    pile->addWidget(pageCategories);
 
+    disposition->addWidget(construireBarreLaterale());
+    disposition->addWidget(pile, 1);
+    setCentralWidget(centre);
 
-     connect(ui->btnSuprimerCompte,&QPushButton::clicked,this, [this](){
-         int ligne = ui->tableComptes->currentRow();
-         if(ligne == -1){
-             QMessageBox::warning(this,"Attention","Veuillez sélectionner un compte.");
-             return;
-         }
-         QString nom = ui->tableComptes->item(ligne,0)->text();
-         QMessageBox::StandardButton reponse = QMessageBox::question(this,"Confirmation","Voulez-vous vraiment supprimer le compte " + nom + "?", QMessageBox::Yes | QMessageBox::No);
-         if(reponse == QMessageBox::Yes){
-             if (gestionCompte->supprimerCompteParPosition(ligne)) {
-                         afficherComptes();
-                         QMessageBox::information(this, "Succès", "Le compte a été supprimé.");
-             } else {
-                         QMessageBox::warning(this, "Erreur","Impossible de supprimer ce compte.");
-             }
-         }
-     });
+    // Petite bulle en bas de la fenêtre pour confirmer une action
+    bulle = new QLabel(centre);
+    bulle->setObjectName("bulle");
+    bulle->hide();
+    minuterieBulle = new QTimer(this);
+    minuterieBulle->setSingleShot(true);
+    connect(minuterieBulle, &QTimer::timeout, bulle, &QLabel::hide);
 
+    // Une modification sur un écran peut changer les chiffres des autres
+    connect(pageComptes, &ComptesWidget::donneesModifiees, this, &MainWindow::rafraichirTout);
+    connect(pageTransactions, &TransactionsWidget::donneesModifiees, this, &MainWindow::rafraichirTout);
+    connect(pageBudgets, &BudgetsWidget::donneesModifiees, pageTableau, &TableauBordWidget::rafraichir);
+    connect(pageCategories, &CategoriesWidget::categoriesChanged, pageBudgets, &BudgetsWidget::rafraichirCategories);
+    connect(pageCategories, &CategoriesWidget::categoriesChanged, pageTransactions, &TransactionsWidget::rafraichirListes);
+    connect(pageCategories, &CategoriesWidget::categoriesChanged, pageTableau, &TableauBordWidget::rafraichir);
 
-     connect(ui->btnReorganiserComptes,&QPushButton::clicked,this, [this](){
-         int ligne = ui->tableComptes->currentRow();
-         if(ligne == -1){
-             QMessageBox::warning(this,"Attention","Veuillez sélectionner un compte.");
-             return;
-         }
-         QStringList choix;
-         choix << "Déplacer vers le haut" << "Déplacer vers le bas";
+    connect(pageComptes, &ComptesWidget::message, this, &MainWindow::afficherMessage);
+    connect(pageTransactions, &TransactionsWidget::message, this, &MainWindow::afficherMessage);
+    connect(pageTableau, &TableauBordWidget::demanderPage, this, &MainWindow::afficherPage);
 
-         QInputDialog boite(this);
-         boite.setWindowTitle("REORGANISEZ LES COMPTES");
-         boite.setLabelText("Choisissez une action :");
-         boite.setComboBoxItems(choix);
-         boite.setComboBoxEditable(false);
-         boite.setOkButtonText("Valider");
-         boite.setCancelButtonText("Annuler");
-         boite.resize(350,160);
-
-         if(boite.exec()!= QDialog::Accepted) return ;
-         QString action =boite.textValue();
-
-         int nouvelleLigne = ligne;
-         if (action == "Déplacer vers le haut" && ligne > 0)
-             nouvelleLigne = ligne - 1;
-         else if (action == "Déplacer vers le bas" && ligne < ui->tableComptes->rowCount() - 1)
-             nouvelleLigne = ligne + 1;
-            if (nouvelleLigne != ligne) {
-                if (gestionCompte->echangerPositions(ligne, nouvelleLigne)) {
-                    afficherComptes();
-                    ui->tableComptes->selectRow(nouvelleLigne);
-                }
-                else {
-                    QMessageBox::warning(this, "Erreur","Impossible de réorganiser les comptes.");
-                }
-            }
-         });
-}
-
-
-void MainWindow::afficherComptes()
-{
-    // Récupérer les comptes du gestionnaire
-    QList<Compte> comptes = gestionCompte->consulterComptes();
-
-    // Vider le tableau
-    ui->tableComptes->setRowCount(0);
-
-    // Parcourir tous les comptes
-    for (int i = 0; i < comptes.size(); i++)
-    {
-        int ligne = ui->tableComptes->rowCount();
-
-        ui->tableComptes->insertRow(ligne);
-
-        QString nom = comptes[i].getNom();
-        QString type;
-
-        switch (comptes[i].getType())
-        {
-            case TypeCompte::MobileMoney:
-                type = "Mobile Money";
-                break;
-
-            case TypeCompte::Especes:
-                type = "Espèces";
-                break;
-
-            case TypeCompte::Epargne:
-                type = "Epargne";
-                break;
-
-            case TypeCompte::Banque:
-                type = "Banque";
-                break;
-
-            case TypeCompte::Autre:
-                type = "Autre";
-                break;
-        }
-
-        double solde = comptes[i].getSoldeInitial();
-
-        ui->tableComptes->setItem(ligne, 0, new QTableWidgetItem(nom));
-        ui->tableComptes->setItem(ligne, 1, new QTableWidgetItem(type));
-        ui->tableComptes->setItem(ligne, 2, new QTableWidgetItem(QString::number(solde, 'f', 2)));
-        ui->tableComptes->setItem(ligne, 3, new QTableWidgetItem(QString::number(solde, 'f', 2)));
-        ui->tableComptes->setItem(ligne, 4, new QTableWidgetItem("_"));
+    // Ctrl+1 à Ctrl+5 pour passer d'un écran à l'autre
+    for (int i = 0; i < pile->count(); i++) {
+        auto *raccourci = new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_1 + i), this);
+        connect(raccourci, &QShortcut::activated, this, [this, i]() { afficherPage(i); });
     }
+
+    majIcones();
+    afficherPage(0);
 }
 
-
-MainWindow::~MainWindow()
+QWidget *MainWindow::construireBarreLaterale()
 {
-    delete gestionCompte;
-    delete ui;
+    auto *barre = new QWidget(this);
+    barre->setObjectName("barreLaterale");
+    barre->setAttribute(Qt::WA_StyledBackground);
+    barre->setFixedWidth(236);
+
+    auto *colonne = new QVBoxLayout(barre);
+    colonne->setContentsMargins(16, 24, 16, 18);
+    colonne->setSpacing(4);
+
+    auto *marque = new QLabel("Ca$hfl00d", barre);
+    marque->setObjectName("marque");
+    auto *marqueSous = new QLabel("Budget personnel", barre);
+    marqueSous->setObjectName("marqueSous");
+    colonne->addWidget(marque);
+    colonne->addWidget(marqueSous);
+    colonne->addSpacing(28);
+
+    groupeNav = new QButtonGroup(this);
+    groupeNav->setExclusive(true);
+    colonne->addWidget(ajouterBoutonNav("Tableau de bord", "tableau", 0));
+    colonne->addWidget(ajouterBoutonNav("Comptes", "comptes", 1));
+    colonne->addWidget(ajouterBoutonNav("Transactions", "transactions", 2));
+    colonne->addWidget(ajouterBoutonNav("Budgets", "budgets", 3));
+    colonne->addWidget(ajouterBoutonNav("Catégories", "categories", 4));
+    connect(groupeNav, QOverload<int>::of(&QButtonGroup::buttonClicked), this, &MainWindow::afficherPage);
+
+    colonne->addStretch(1);
+
+    boutonTheme = new QPushButton(barre);
+    boutonTheme->setProperty("role", "discret");
+    boutonTheme->setCursor(Qt::PointingHandCursor);
+    boutonTheme->setIconSize(QSize(18, 18));
+    connect(boutonTheme, &QPushButton::clicked, this, &MainWindow::basculerTheme);
+    colonne->addWidget(boutonTheme);
+
+    boutonReinitialiser = new QPushButton("Réinitialiser les données", barre);
+    boutonReinitialiser->setProperty("role", "discretDanger");
+    boutonReinitialiser->setCursor(Qt::PointingHandCursor);
+    boutonReinitialiser->setIconSize(QSize(18, 18));
+    boutonReinitialiser->setToolTip("Efface les comptes, les transactions et les budgets");
+    connect(boutonReinitialiser, &QPushButton::clicked, this, &MainWindow::reinitialiser);
+    colonne->addWidget(boutonReinitialiser);
+
+    return barre;
 }
 
-
-
-void MainWindow::on_btnComptes_clicked()
+QPushButton *MainWindow::ajouterBoutonNav(const QString &texte, const QString &icone, int index)
 {
-    ui->stackedWidget->setCurrentWidget(ui->pageComptes);
+    auto *bouton = new QPushButton("  " + texte);
+    bouton->setProperty("role", "nav");
+    bouton->setCheckable(true);
+    bouton->setCursor(Qt::PointingHandCursor);
+    bouton->setIconSize(QSize(20, 20));
+    bouton->setToolTip(QString("Ctrl+%1").arg(index + 1));
+    groupeNav->addButton(bouton, index);
+    boutonsNav.append(bouton);
+    iconesNav.append(icone);
+    return bouton;
 }
 
-
-void MainWindow::on_btnTableauBord_clicked()
+void MainWindow::majIcones()
 {
-    ui->stackedWidget->setCurrentWidget(ui->pageTableauBord);
+    const Couleurs &c = Theme::couleurs();
+
+    // Gris au repos, bleu sur l'écran affiché
+    for (int i = 0; i < boutonsNav.size(); i++) {
+        QIcon icone;
+        icone.addPixmap(Theme::icone(iconesNav[i], c.gris).pixmap(20, 20), QIcon::Normal, QIcon::Off);
+        icone.addPixmap(Theme::icone(iconesNav[i], c.bleu).pixmap(20, 20), QIcon::Normal, QIcon::On);
+        boutonsNav[i]->setIcon(icone);
+    }
+
+    if (Theme::estSombre()) {
+        boutonTheme->setText("  Thème clair");
+        boutonTheme->setIcon(Theme::icone("soleil", c.gris));
+    } else {
+        boutonTheme->setText("  Thème sombre");
+        boutonTheme->setIcon(Theme::icone("lune", c.gris));
+    }
+    boutonReinitialiser->setIcon(Theme::icone("reinitialiser", c.gris));
 }
 
-
-void MainWindow::on_btnTransactions_clicked()
+void MainWindow::afficherPage(int index)
 {
-    ui->stackedWidget->setCurrentWidget(ui->pageTransactions);
+    if (index < 0 || index >= pile->count())
+        return;
+    boutonsNav[index]->setChecked(true);
+    if (pile->currentIndex() == index && pile->currentWidget()->isVisible())
+        return;
 
+    pile->setCurrentIndex(index);
+
+    // Fondu court : on voit que l'écran a changé, sans attendre
+    QWidget *page = pile->currentWidget();
+    auto *effet = new QGraphicsOpacityEffect(page);
+    page->setGraphicsEffect(effet);
+    auto *animation = new QPropertyAnimation(effet, "opacity", page);
+    animation->setDuration(180);
+    animation->setStartValue(0.0);
+    animation->setEndValue(1.0);
+    animation->setEasingCurve(QEasingCurve::OutCubic);
+    // L'effet est retiré à la fin, sinon il ralentit le dessin des graphiques
+    connect(animation, &QPropertyAnimation::finished, page, [page]() { page->setGraphicsEffect(nullptr); });
+    animation->start(QAbstractAnimation::DeleteWhenStopped);
 }
 
-
-void MainWindow::on_btnBudgets_clicked()
+void MainWindow::rafraichirTout()
 {
-    ui->stackedWidget->setCurrentWidget(ui->pageBudgets);
-
+    pageTableau->rafraichir();
+    pageComptes->rafraichir();
+    pageTransactions->rafraichirListes();
+    pageTransactions->rafraichir();
+    pageBudgets->rafraichirCategories();
+    pageBudgets->rafraichir();
+    pageCategories->rafraichir();
 }
 
-
-void MainWindow::on_btnCategories_clicked()
+void MainWindow::basculerTheme()
 {
-    ui->stackedWidget->setCurrentWidget(ui->pageCategories);
-
+    Theme::basculer(*qApp);
+    majIcones();
+    // Les graphiques et les pastilles de couleur sont dessinés en code : on les refait
+    rafraichirTout();
 }
 
+void MainWindow::reinitialiser()
+{
+    QMessageBox boite(this);
+    boite.setIcon(QMessageBox::Warning);
+    boite.setWindowTitle("Réinitialiser les données");
+    boite.setText("Effacer toutes les données ?");
+    boite.setInformativeText("Les comptes, les transactions, les budgets et les catégories créées "
+                             "seront supprimés. Les catégories par défaut seront remises. "
+                             "Cette action est définitive.");
+    QPushButton *effacer = boite.addButton("Tout effacer", QMessageBox::DestructiveRole);
+    effacer->setProperty("role", "danger");
+    QPushButton *annuler = boite.addButton("Annuler", QMessageBox::RejectRole);
+    boite.setDefaultButton(annuler);
+    boite.exec();
+
+    if (boite.clickedButton() != effacer)
+        return;
+
+    BaseDeDonnees &base = BaseDeDonnees::instance();
+    if (!base.reinitialiser()) {
+        QMessageBox::critical(this, "Réinitialisation impossible", base.derniereErreur());
+        return;
+    }
+    rafraichirTout();
+    afficherPage(0);
+    afficherMessage("Les données ont été effacées");
+}
+
+void MainWindow::afficherMessage(const QString &texte)
+{
+    bulle->setText(texte);
+    bulle->adjustSize();
+    placerBulle();
+    bulle->show();
+    bulle->raise();
+    minuterieBulle->start(2600);
+}
+
+void MainWindow::placerBulle()
+{
+    // Centrée sous la zone des pages, pas sous la barre latérale
+    const QRect zone = pile->geometry();
+    bulle->move(zone.x() + (zone.width() - bulle->width()) / 2,
+                zone.bottom() - bulle->height() - 28);
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    if (bulle->isVisible())
+        placerBulle();
+}

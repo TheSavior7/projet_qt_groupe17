@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "BaseDeDonnees.h"
+#include "Theme.h"
 #include <QApplication>
 #include <QDir>
 #include <QMessageBox>
@@ -20,6 +21,9 @@ int main(int argc, char *argv[])
                               "Impossible d'ouvrir la base de données :\n" + base.derniereErreur());
         return 1;
     }
+
+    // Polices, couleurs et feuille de style, avant de créer le premier écran
+    Theme::charger(a);
 
     MainWindow w;
     w.show();

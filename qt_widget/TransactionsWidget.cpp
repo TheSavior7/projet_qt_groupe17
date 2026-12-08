@@ -1,0 +1,498 @@
+#include "TransactionsWidget.h"
+#include "DialogTransaction.h"
+#include "Format.h"
+#include "Theme.h"
+
+#include <QAction>
+#include <QButtonGroup>
+#include <QComboBox>
+#include <QDateEdit>
+#include <QDoubleSpinBox>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QShortcut>
+#include <QTableWidget>
+#include <QTimer>
+#include <QVBoxLayout>
+
+namespace {
+
+// Valeurs de la liste des périodes
+enum Periode { Tout, CeMois, MoisDernier, TroisMois, CetteAnnee, Personnalisee };
+
+QDoubleSpinBox *champMontant(const QString &vide, QWidget *parent)
+{
+    auto *champ = new QDoubleSpinBox(parent);
+    champ->setRange(0, 1000000000);
+    champ->setDecimals(0);
+    champ->setSingleStep(1000);
+    champ->setGroupSeparatorShown(true);
+    champ->setSpecialValueText(vide);   // affiché quand la valeur est 0 : pas de borne
+    champ->setButtonSymbols(QAbstractSpinBox::NoButtons);
+    champ->setFixedWidth(130);
+    return champ;
+}
+
+} // namespace
+
+TransactionsWidget::TransactionsWidget(GestionnaireTransaction *transactions, GestionCompte *comptes,
+                                       GestionnaireCategories *categories, QWidget *parent)
+    : QWidget(parent)
+    , m_transactions(transactions)
+    , m_comptes(comptes)
+    , m_categories(categories)
+{
+    auto *page = new QVBoxLayout(this);
+    page->setContentsMargins(36, 32, 36, 28);
+    page->setSpacing(20);
+
+    m_boutonNouveau = new QPushButton("Nouvelle transaction", this);
+    m_boutonNouveau->setProperty("role", "primaire");
+    m_boutonNouveau->setIcon(Theme::icone("plus", Theme::couleurs().fond));
+    m_boutonNouveau->setIconSize(QSize(16, 16));
+    m_boutonNouveau->setCursor(Qt::PointingHandCursor);
+    m_boutonNouveau->setShortcut(QKeySequence("Ctrl+N"));
+    connect(m_boutonNouveau, &QPushButton::clicked, this, &TransactionsWidget::nouvelleTransaction);
+    page->addWidget(Theme::enTete("Transactions",
+                                  "Chaque entrée et chaque sortie d'argent, de la plus récente à la plus ancienne.",
+                                  m_boutonNouveau, this));
+
+    // Les filtres déclenchent une relecture 200 ms après la dernière frappe
+    m_attente = new QTimer(this);
+    m_attente->setSingleShot(true);
+    m_attente->setInterval(200);
+    connect(m_attente, &QTimer::timeout, this, &TransactionsWidget::rafraichir);
+
+    page->addWidget(construireFiltres());
+
+    // Ligne au-dessus du tableau : le nombre de résultats et les actions sur la sélection
+    auto *barre = new QHBoxLayout;
+    m_compteur = Theme::texte("", "etiquette", this);
+    m_boutonModifier = new QPushButton("Modifier", this);
+    m_boutonSupprimer = new QPushButton("Supprimer", this);
+    m_boutonSupprimer->setProperty("role", "danger");
+    for (QPushButton *bouton : { m_boutonModifier, m_boutonSupprimer })
+        bouton->setCursor(Qt::PointingHandCursor);
+    connect(m_boutonModifier, &QPushButton::clicked, this, &TransactionsWidget::modifier);
+    connect(m_boutonSupprimer, &QPushButton::clicked, this, &TransactionsWidget::supprimer);
+    barre->addWidget(m_compteur, 1);
+    barre->addWidget(m_boutonModifier);
+    barre->addWidget(m_boutonSupprimer);
+    page->addLayout(barre);
+
+    m_table = new QTableWidget(0, 5, this);
+    m_table->setHorizontalHeaderLabels({ "Date", "Description", "Catégorie", "Compte", "Montant" });
+    m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_table->setSelectionMode(QAbstractItemView::SingleSelection);
+    m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_table->setShowGrid(false);
+    m_table->setFocusPolicy(Qt::StrongFocus);
+    m_table->setIconSize(QSize(12, 12));
+    m_table->verticalHeader()->hide();
+    m_table->verticalHeader()->setDefaultSectionSize(46);
+    QHeaderView *entetes = m_table->horizontalHeader();
+    entetes->setHighlightSections(false);
+    entetes->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    entetes->setSectionResizeMode(QHeaderView::Fixed);
+    entetes->setSectionResizeMode(1, QHeaderView::Stretch);
+    m_table->setColumnWidth(0, 130);
+    m_table->setColumnWidth(2, 180);
+    m_table->setColumnWidth(3, 170);
+    m_table->setColumnWidth(4, 170);
+    m_table->horizontalHeaderItem(4)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    connect(m_table, &QTableWidget::itemSelectionChanged, this, &TransactionsWidget::surSelection);
+    connect(m_table, &QTableWidget::itemDoubleClicked, this, &TransactionsWidget::modifier);
+    auto *toucheSupprimer = new QShortcut(QKeySequence::Delete, m_table);
+    toucheSupprimer->setContext(Qt::WidgetShortcut);
+    connect(toucheSupprimer, &QShortcut::activated, this, &TransactionsWidget::supprimer);
+    page->addWidget(m_table, 1);
+
+    m_vide = Theme::texte("", "vide", this);
+    m_vide->setAlignment(Qt::AlignCenter);
+    m_vide->setWordWrap(true);
+    page->addWidget(m_vide, 1);
+
+    // Pied : les totaux de ce qui est affiché
+    auto *pied = new QHBoxLayout;
+    pied->setSpacing(28);
+    m_totalRevenus = Theme::texte("", "positif", this);
+    m_totalDepenses = Theme::texte("", "etiquette", this);
+    m_totalSolde = Theme::texte("", "section", this);
+    pied->addWidget(m_totalRevenus);
+    pied->addWidget(m_totalDepenses);
+    pied->addStretch(1);
+    pied->addWidget(m_totalSolde);
+    page->addLayout(pied);
+
+    rafraichirListes();
+    rafraichir();
+}
+
+QWidget *TransactionsWidget::construireFiltres()
+{
+    auto *carte = new QFrame(this);
+    carte->setProperty("role", "carte");
+    auto *lignes = new QVBoxLayout(carte);
+    lignes->setContentsMargins(18, 16, 18, 16);
+    lignes->setSpacing(12);
+
+    m_recherche = new QLineEdit(carte);
+    m_recherche->setPlaceholderText("Rechercher dans les descriptions");
+    m_recherche->setClearButtonEnabled(true);
+    m_recherche->addAction(Theme::icone("recherche", Theme::couleurs().gris), QLineEdit::LeadingPosition);
+    connect(m_recherche, &QLineEdit::textChanged, this, [this]() { m_attente->start(); });
+
+    // Contrôle segmenté : tous, revenus ou dépenses
+    auto *segments = new QHBoxLayout;
+    segments->setSpacing(0);
+    m_groupeType = new QButtonGroup(this);
+    const QStringList libelles = { "Tous", "Revenus", "Dépenses" };
+    for (int i = 0; i < libelles.size(); i++) {
+        auto *bouton = new QPushButton(libelles[i], carte);
+        bouton->setProperty("role", "segment");
+        if (i == 0)
+            bouton->setProperty("position", "debut");
+        if (i == libelles.size() - 1)
+            bouton->setProperty("position", "fin");
+        bouton->setCheckable(true);
+        bouton->setCursor(Qt::PointingHandCursor);
+        bouton->setMinimumWidth(i == 0 ? 64 : 96);
+        m_groupeType->addButton(bouton, i);
+        segments->addWidget(bouton);
+    }
+    m_groupeType->button(0)->setChecked(true);
+    connect(m_groupeType, QOverload<int>::of(&QButtonGroup::buttonClicked), this, [this]() { m_attente->start(); });
+
+    m_periode = new QComboBox(carte);
+    m_periode->setMinimumWidth(190);
+    m_periode->addItems({ "Toutes les dates", "Ce mois", "Mois dernier", "Trois derniers mois",
+                          "Cette année", "Période personnalisée" });
+    connect(m_periode, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &TransactionsWidget::surPeriode);
+
+    m_compte = new QComboBox(carte);
+    m_categorie = new QComboBox(carte);
+    m_categorie->setIconSize(QSize(12, 12));
+    m_compte->setMinimumWidth(160);
+    m_categorie->setMinimumWidth(190);
+    connect(m_compte, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() { m_attente->start(); });
+    connect(m_categorie, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() { m_attente->start(); });
+
+    m_min = champMontant("Montant min.", carte);
+    m_max = champMontant("Montant max.", carte);
+    connect(m_min, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this]() { m_attente->start(); });
+    connect(m_max, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this]() { m_attente->start(); });
+
+    // Dates de la période personnalisée, cachées le reste du temps
+    m_dates = new QWidget(carte);
+    auto *ligneDates = new QHBoxLayout(m_dates);
+    ligneDates->setContentsMargins(0, 0, 0, 0);
+    ligneDates->setSpacing(8);
+    m_debut = new QDateEdit(QDate::currentDate().addMonths(-1), m_dates);
+    m_fin = new QDateEdit(QDate::currentDate(), m_dates);
+    for (QDateEdit *champ : { m_debut, m_fin }) {
+        champ->setCalendarPopup(true);
+        champ->setDisplayFormat("dd/MM/yyyy");
+        connect(champ, &QDateEdit::dateChanged, this, [this]() { m_attente->start(); });
+    }
+    ligneDates->addWidget(Theme::texte("Du", "etiquette", m_dates));
+    ligneDates->addWidget(m_debut);
+    ligneDates->addWidget(Theme::texte("au", "etiquette", m_dates));
+    ligneDates->addWidget(m_fin);
+    ligneDates->addStretch(1);
+    m_dates->hide();
+
+    m_boutonEffacer = new QPushButton("Effacer les filtres", carte);
+    m_boutonEffacer->setProperty("role", "discret");
+    m_boutonEffacer->setCursor(Qt::PointingHandCursor);
+    m_boutonEffacer->setIcon(Theme::icone("fermer", Theme::couleurs().gris));
+    connect(m_boutonEffacer, &QPushButton::clicked, this, &TransactionsWidget::effacerFiltres);
+
+    // Première ligne : texte, type et période. Deuxième : compte, catégorie, montants.
+    // Les dates de la période personnalisée ont leur propre ligne, visible seulement si besoin.
+    auto *ligne1 = new QHBoxLayout;
+    ligne1->setSpacing(12);
+    ligne1->addWidget(m_recherche, 1);
+    ligne1->addLayout(segments);
+    ligne1->addWidget(m_periode);
+    auto *ligne2 = new QHBoxLayout;
+    ligne2->setSpacing(12);
+    ligne2->addWidget(m_compte, 1);
+    ligne2->addWidget(m_categorie, 1);
+    ligne2->addWidget(m_min);
+    ligne2->addWidget(m_max);
+    ligne2->addStretch(1);
+    ligne2->addWidget(m_boutonEffacer);
+    lignes->addLayout(ligne1);
+    lignes->addLayout(ligne2);
+    lignes->addWidget(m_dates);
+    return carte;
+}
+
+void TransactionsWidget::rafraichirListes()
+{
+    const int compteChoisi = m_compte->currentData().toInt();
+    const int categorieChoisie = m_categorie->currentData().toInt();
+
+    m_nomsComptes.clear();
+    m_compte->blockSignals(true);
+    m_compte->clear();
+    m_compte->addItem("Tous les comptes", -1);
+    for (const Compte &c : m_comptes->consulterComptes()) {
+        m_nomsComptes.insert(c.getId(), c.getNom());
+        m_compte->addItem(c.getNom(), c.getId());
+    }
+    m_compte->setCurrentIndex(qMax(0, m_compte->findData(compteChoisi)));
+    m_compte->blockSignals(false);
+
+    m_listeCategories.clear();
+    m_categorie->blockSignals(true);
+    m_categorie->clear();
+    m_categorie->addItem("Toutes les catégories", -1);
+    for (const Categorie &c : m_categories->toutes()) {
+        m_listeCategories.insert(c.getId(), c);
+        m_categorie->addItem(Theme::pastille(QColor(c.getCouleur())), c.getNom(), c.getId());
+    }
+    m_categorie->setCurrentIndex(qMax(0, m_categorie->findData(categorieChoisie)));
+    m_categorie->blockSignals(false);
+
+    // Sans compte, une transaction n'a nulle part où aller
+    const bool aDesComptes = !m_nomsComptes.isEmpty();
+    m_boutonNouveau->setEnabled(aDesComptes);
+    m_boutonNouveau->setToolTip(aDesComptes ? "Ctrl+N" : "Créez d'abord un compte");
+}
+
+FiltreTransaction TransactionsWidget::filtreCourant() const
+{
+    FiltreTransaction filtre;
+    filtre.texte = m_recherche->text().trimmed();
+    filtre.compteId = m_compte->currentData().toInt();
+    filtre.categorieId = m_categorie->currentData().toInt();
+
+    const int type = m_groupeType->checkedId();
+    if (type == 1)
+        filtre.type = static_cast<int>(TypeTransaction::Revenu);
+    else if (type == 2)
+        filtre.type = static_cast<int>(TypeTransaction::Depense);
+
+    const QDate aujourdhui = QDate::currentDate();
+    const QDate debutDuMois(aujourdhui.year(), aujourdhui.month(), 1);
+    switch (m_periode->currentIndex()) {
+    case CeMois:
+        filtre.dateDebut = debutDuMois;
+        filtre.dateFin = debutDuMois.addMonths(1).addDays(-1);
+        break;
+    case MoisDernier:
+        filtre.dateDebut = debutDuMois.addMonths(-1);
+        filtre.dateFin = debutDuMois.addDays(-1);
+        break;
+    case TroisMois:
+        filtre.dateDebut = debutDuMois.addMonths(-2);
+        filtre.dateFin = debutDuMois.addMonths(1).addDays(-1);
+        break;
+    case CetteAnnee:
+        filtre.dateDebut = QDate(aujourdhui.year(), 1, 1);
+        filtre.dateFin = QDate(aujourdhui.year(), 12, 31);
+        break;
+    case Personnalisee:
+        filtre.dateDebut = m_debut->date();
+        filtre.dateFin = m_fin->date();
+        break;
+    default:
+        break;
+    }
+
+    if (m_min->value() > 0)
+        filtre.montantMin = m_min->value();
+    if (m_max->value() > 0)
+        filtre.montantMax = m_max->value();
+    return filtre;
+}
+
+void TransactionsWidget::rafraichir()
+{
+    const int idAvant = idSelectionne();
+    const FiltreTransaction filtre = filtreCourant();
+    const QList<Transaction> liste = m_transactions->rechercher(filtre);
+    const Couleurs &couleurs = Theme::couleurs();
+
+    m_table->setRowCount(0);
+    double revenus = 0;
+    double depenses = 0;
+    for (const Transaction &t : liste) {
+        const int ligne = m_table->rowCount();
+        m_table->insertRow(ligne);
+
+        auto *date = new QTableWidgetItem(Format::date(t.getDate()));
+        date->setData(Qt::UserRole, t.getId());
+        date->setForeground(couleurs.gris);
+        m_table->setItem(ligne, 0, date);
+
+        const QString texte = t.getDescription().isEmpty() ? "Sans description" : t.getDescription();
+        auto *description = new QTableWidgetItem(texte);
+        if (t.getDescription().isEmpty())
+            description->setForeground(couleurs.gris);
+        m_table->setItem(ligne, 1, description);
+
+        const Categorie categorie = m_listeCategories.value(t.getCategorieId());
+        auto *celluleCategorie = new QTableWidgetItem(Theme::pastille(QColor(categorie.getCouleur())),
+                                                      categorie.getNom());
+        m_table->setItem(ligne, 2, celluleCategorie);
+
+        auto *compte = new QTableWidgetItem(m_nomsComptes.value(t.getCompteId()));
+        compte->setForeground(couleurs.gris);
+        m_table->setItem(ligne, 3, compte);
+
+        auto *montant = new QTableWidgetItem(Format::montantSigne(t.getMontant(), t.getType()));
+        montant->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        QFont police("Outfit Medium");
+        police.setPixelSize(14);
+        montant->setFont(police);
+        if (t.getType() == TypeTransaction::Revenu) {
+            montant->setForeground(couleurs.vert);
+            revenus += t.getMontant();
+        } else {
+            depenses += t.getMontant();
+        }
+        m_table->setItem(ligne, 4, montant);
+
+        if (t.getId() == idAvant)
+            m_table->selectRow(ligne);
+    }
+
+    // État vide : on dit pourquoi la liste est vide et quoi faire
+    const bool vide = liste.isEmpty();
+    m_table->setVisible(!vide);
+    m_vide->setVisible(vide);
+    const bool filtreActif = !filtre.texte.isEmpty() || filtre.compteId > 0 || filtre.categorieId > 0
+                             || filtre.type >= 0 || filtre.dateDebut.isValid()
+                             || filtre.montantMin >= 0 || filtre.montantMax >= 0;
+    if (filtreActif)
+        m_vide->setText("Aucune transaction ne correspond à ces filtres.\nEssayez d'en retirer un.");
+    else if (m_nomsComptes.isEmpty())
+        m_vide->setText("Pas encore de transaction.\nCommencez par créer un compte dans l'écran Comptes.");
+    else
+        m_vide->setText("Pas encore de transaction.\nAjoutez la première avec le bouton Nouvelle transaction.");
+    m_boutonEffacer->setEnabled(filtreActif);
+
+    const int n = liste.size();
+    m_compteur->setText(n == 1 ? "1 transaction" : QString("%1 transactions").arg(n));
+    m_totalRevenus->setText("Revenus  " + Format::montantSigne(revenus, TypeTransaction::Revenu));
+    m_totalDepenses->setText("Dépenses  " + Format::montantSigne(depenses, TypeTransaction::Depense));
+    const double solde = revenus - depenses;
+    m_totalSolde->setText("Solde  " + Format::montantSigne(solde, solde >= 0 ? TypeTransaction::Revenu
+                                                                              : TypeTransaction::Depense));
+    surSelection();
+}
+
+void TransactionsWidget::surPeriode()
+{
+    m_dates->setVisible(m_periode->currentIndex() == Personnalisee);
+    m_attente->start();
+}
+
+void TransactionsWidget::effacerFiltres()
+{
+    // Les signaux sont coupés pour ne relire la liste qu'une fois à la fin
+    for (QWidget *champ : std::initializer_list<QWidget *>{ m_recherche, m_compte, m_categorie, m_periode, m_min, m_max })
+        champ->blockSignals(true);
+    m_recherche->clear();
+    m_compte->setCurrentIndex(0);
+    m_categorie->setCurrentIndex(0);
+    m_periode->setCurrentIndex(Tout);
+    m_min->setValue(0);
+    m_max->setValue(0);
+    for (QWidget *champ : std::initializer_list<QWidget *>{ m_recherche, m_compte, m_categorie, m_periode, m_min, m_max })
+        champ->blockSignals(false);
+    m_groupeType->button(0)->setChecked(true);
+    m_dates->hide();
+    rafraichir();
+}
+
+int TransactionsWidget::idSelectionne() const
+{
+    const int ligne = m_table->currentRow();
+    if (ligne < 0 || !m_table->item(ligne, 0) || m_table->selectedItems().isEmpty())
+        return -1;
+    return m_table->item(ligne, 0)->data(Qt::UserRole).toInt();
+}
+
+void TransactionsWidget::surSelection()
+{
+    const bool choisie = idSelectionne() > 0;
+    m_boutonModifier->setEnabled(choisie);
+    m_boutonSupprimer->setEnabled(choisie);
+    const QString aide = choisie ? QString() : "Sélectionnez une transaction";
+    m_boutonModifier->setToolTip(aide);
+    m_boutonSupprimer->setToolTip(aide);
+}
+
+void TransactionsWidget::nouvelleTransaction()
+{
+    if (m_nomsComptes.isEmpty())
+        return;
+    DialogTransaction dialogue(m_transactions, m_comptes, m_categories, this);
+    // Si la liste est filtrée sur un compte, on le propose d'office
+    if (m_compte->currentData().toInt() > 0)
+        dialogue.choisirCompte(m_compte->currentData().toInt());
+    if (dialogue.exec() != QDialog::Accepted)
+        return;
+    rafraichir();
+    emit donneesModifiees();
+    emit message("Transaction enregistrée");
+}
+
+void TransactionsWidget::modifier()
+{
+    const int id = idSelectionne();
+    if (id <= 0)
+        return;
+    const std::optional<Transaction> t = m_transactions->trouver(id);
+    if (!t)
+        return;
+
+    DialogTransaction dialogue(m_transactions, m_comptes, m_categories, this);
+    dialogue.modifier(*t);
+    if (dialogue.exec() != QDialog::Accepted)
+        return;
+    rafraichir();
+    emit donneesModifiees();
+    emit message("Transaction modifiée");
+}
+
+void TransactionsWidget::supprimer()
+{
+    const int id = idSelectionne();
+    if (id <= 0)
+        return;
+    const std::optional<Transaction> t = m_transactions->trouver(id);
+    if (!t)
+        return;
+
+    QMessageBox boite(this);
+    boite.setIcon(QMessageBox::Question);
+    boite.setWindowTitle("Supprimer la transaction");
+    boite.setText("Supprimer cette transaction ?");
+    boite.setInformativeText(QString("%1 du %2. Le solde du compte sera recalculé.")
+                                 .arg(Format::montantSigne(t->getMontant(), t->getType()),
+                                      Format::date(t->getDate())));
+    QPushButton *oui = boite.addButton("Supprimer", QMessageBox::DestructiveRole);
+    oui->setProperty("role", "danger");
+    QPushButton *non = boite.addButton("Annuler", QMessageBox::RejectRole);
+    boite.setDefaultButton(non);
+    boite.exec();
+    if (boite.clickedButton() != oui)
+        return;
+
+    if (!m_transactions->supprimerTransaction(id)) {
+        QMessageBox::warning(this, "Suppression impossible", m_transactions->derniereErreur());
+        return;
+    }
+    rafraichir();
+    emit donneesModifiees();
+    emit message("Transaction supprimée");
+}

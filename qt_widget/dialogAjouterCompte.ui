@@ -6,188 +6,234 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>548</width>
-    <height>529</height>
+    <width>420</width>
+    <height>330</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Dialog</string>
+   <string>Compte</string>
   </property>
-  <widget class="QLabel" name="label">
-   <property name="geometry">
-    <rect>
-     <x>150</x>
-     <y>15</y>
-     <width>191</width>
-     <height>31</height>
-    </rect>
+  <layout class="QVBoxLayout" name="disposition">
+   <property name="spacing">
+    <number>18</number>
    </property>
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-     <weight>75</weight>
-     <bold>true</bold>
-    </font>
+   <property name="leftMargin">
+    <number>28</number>
    </property>
-   <property name="text">
-    <string>AJOUTER UN COMPTE</string>
+   <property name="topMargin">
+    <number>26</number>
    </property>
-  </widget>
-  <widget class="QLabel" name="label_2">
-   <property name="geometry">
-    <rect>
-     <x>20</x>
-     <y>70</y>
-     <width>171</width>
-     <height>31</height>
-    </rect>
+   <property name="rightMargin">
+    <number>28</number>
    </property>
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
-   <property name="text">
-    <string>Nom du compte :</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_3">
-   <property name="geometry">
-    <rect>
-     <x>20</x>
-     <y>170</y>
-     <width>161</width>
-     <height>41</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
-   <property name="text">
-    <string>Type de comptes :</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="cmbTypeCompte">
-   <property name="geometry">
-    <rect>
-     <x>20</x>
-     <y>220</y>
-     <width>501</width>
-     <height>41</height>
-    </rect>
+   <property name="bottomMargin">
+    <number>24</number>
    </property>
    <item>
-    <property name="text">
-     <string>--Choisir un type--</string>
-    </property>
+    <layout class="QVBoxLayout" name="blocTitre">
+     <property name="spacing">
+      <number>4</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="lblTitre">
+       <property name="text">
+        <string>Nouveau compte</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>section</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="lblExplication">
+       <property name="text">
+        <string>Un compte regroupe l'argent d'un même endroit : un portefeuille Mobile Money, une caisse, un livret.</string>
+       </property>
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+       <property name="role" stdset="0">
+        <string>sousTitre</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
-    <property name="text">
-     <string>Mobile Money</string>
-    </property>
+    <layout class="QFormLayout" name="formulaire">
+     <property name="labelAlignment">
+      <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+     </property>
+     <property name="horizontalSpacing">
+      <number>16</number>
+     </property>
+     <property name="verticalSpacing">
+      <number>12</number>
+     </property>
+     <item row="0" column="0">
+      <widget class="QLabel" name="lblNom">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>36</height>
+        </size>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+       </property>
+       <property name="text">
+        <string>Nom</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>etiquette</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QLineEdit" name="txtnomCompte">
+       <property name="maxLength">
+        <number>30</number>
+       </property>
+       <property name="placeholderText">
+        <string>Ex. : MTN MoMo</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="lblType">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>36</height>
+        </size>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+       </property>
+       <property name="text">
+        <string>Type</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>etiquette</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QComboBox" name="cmbTypeCompte">
+       <item>
+        <property name="text">
+         <string>Choisir un type</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Mobile Money</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Espèces</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Épargne</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Banque</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Autre</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="lblSolde">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>36</height>
+        </size>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+       </property>
+       <property name="text">
+        <string>Solde initial</string>
+       </property>
+       <property name="role" stdset="0">
+        <string>etiquette</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QLineEdit" name="txtSoldeInitial">
+       <property name="placeholderText">
+        <string>0 F CFA</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
-    <property name="text">
-     <string>Espèces</string>
-    </property>
+    <spacer name="espace">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>4</height>
+      </size>
+     </property>
+    </spacer>
    </item>
    <item>
-    <property name="text">
-     <string>Epargne</string>
-    </property>
+    <layout class="QHBoxLayout" name="boutons">
+     <property name="spacing">
+      <number>10</number>
+     </property>
+     <item>
+      <spacer name="poussoir">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnAnnulerCompte">
+       <property name="text">
+        <string>Annuler</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnEnregistrerCompte">
+       <property name="text">
+        <string>Enregistrer le compte</string>
+       </property>
+       <property name="default">
+        <bool>true</bool>
+       </property>
+       <property name="role" stdset="0">
+        <string>primaire</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
-   <item>
-    <property name="text">
-     <string>Banque</string>
-    </property>
-   </item>
-   <item>
-    <property name="text">
-     <string>Autre</string>
-    </property>
-   </item>
-  </widget>
-  <widget class="QLineEdit" name="txtnomCompte">
-   <property name="geometry">
-    <rect>
-     <x>22</x>
-     <y>111</y>
-     <width>501</width>
-     <height>41</height>
-    </rect>
-   </property>
-   <property name="placeholderText">
-    <string>Saisir le nom du compte</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_4">
-   <property name="geometry">
-    <rect>
-     <x>20</x>
-     <y>285</y>
-     <width>191</width>
-     <height>41</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <pointsize>10</pointsize>
-    </font>
-   </property>
-   <property name="text">
-    <string>Solde initial  (F CFA) :</string>
-   </property>
-  </widget>
-  <widget class="QLineEdit" name="txtSoldeInitial">
-   <property name="geometry">
-    <rect>
-     <x>20</x>
-     <y>331</y>
-     <width>501</width>
-     <height>41</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QPushButton" name="btnEnregistrerCompte">
-   <property name="geometry">
-    <rect>
-     <x>250</x>
-     <y>450</y>
-     <width>121</width>
-     <height>41</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <weight>75</weight>
-     <bold>true</bold>
-    </font>
-   </property>
-   <property name="text">
-    <string>ENREGISTRER</string>
-   </property>
-  </widget>
-  <widget class="QPushButton" name="btnAnnulerCompte">
-   <property name="geometry">
-    <rect>
-     <x>390</x>
-     <y>450</y>
-     <width>121</width>
-     <height>41</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <weight>75</weight>
-     <bold>true</bold>
-    </font>
-   </property>
-   <property name="text">
-    <string>ANNULER</string>
-   </property>
-  </widget>
+  </layout>
  </widget>
  <resources/>
  <connections/>

@@ -53,15 +53,8 @@ Points à reprendre par le lot 2 :
 - Les tests du lot 1 (27 sur 27) passent : voir `docs/lot1-modele-persistance.md`.
 - Un test des gestionnaires du lot 4 sur une base réelle passe (18 sur 18) : création et refus de catégories (couleur hors format, nom en double), type relu en énumération, consommation d'un budget par mois (dépenses seules, bornes du 1er et du dernier jour), dépassement de plafond, total par catégorie, refus de supprimer une catégorie utilisée, suppression d'un budget avec ses liens.
 
-## Ce qui ne fonctionne pas encore
+## Suite
 
-- **Comptes et transactions en mémoire.** Les lots 2 et 3 n'utilisent pas encore la base : rien n'est conservé à la fermeture et les identifiants ne sont pas attribués par SQLite.
-- **Totaux à zéro.** `total()` et la consommation des budgets lisent la table `transaction_`, qui reste vide tant que le lot 2 n'y écrit pas.
-- **Écrans du lot 4 non branchés.** `CategoriesWidget` et `BudgetsWidget` compilent mais ne sont pas encore placés dans les pages Budgets et Catégories de `MainWindow`.
-- **Réinitialisation sans bouton.** `BaseDeDonnees::reinitialiser()` existe mais aucun élément de l'interface ne l'appelle encore.
-
-## Suite proposée
-
-1. Lot 3 : enregistrer les comptes dans la table `compte` et calculer le solde actuel à partir des transactions (décision 1).
-2. Lot 2 : enregistrer les transactions dans `transaction_` et ajouter l'écran Transactions.
-3. Lot 3 : placer les deux écrans du lot 4 dans `MainWindow` et ajouter le bouton de réinitialisation.
+Les points qui restaient ouverts ici (comptes et transactions dans la base,
+écrans du lot 4 branchés, bouton de réinitialisation) sont traités. Voir
+`docs/interface-et-donnees.md`.

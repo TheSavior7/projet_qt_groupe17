@@ -1,12 +1,30 @@
 #include "dialogajoutercompte.h"
+#include "Format.h"
 #include "ui_dialogAjouterCompte.h"
 #include <QMessageBox>
-#include<QRegularExpression>
+
+namespace {
+
+// Un montant collé depuis un tableur ou un téléphone arrive souvent avec des
+// espaces de milliers insécables et une virgule décimale.
+double lireMontant(const QString &texte, bool *ok)
+{
+    QString propre = texte;
+    propre.remove(QChar(0x00A0));
+    propre.remove(QChar(0x202F));
+    propre.remove(' ');
+    propre.replace(',', '.');
+    return propre.toDouble(ok);
+}
+
+} // namespace
 
 DialogAjouterCompte::DialogAjouterCompte(QWidget *parent)
     : QDialog(parent) , ui(new Ui::Dialog)
 {
     ui->setupUi(this);
+    setWindowTitle("Compte");
+    setMinimumWidth(420);
 
     connect(ui->btnAnnulerCompte,&QPushButton::clicked,this, &QDialog::reject);
 
@@ -33,8 +51,8 @@ DialogAjouterCompte::DialogAjouterCompte(QWidget *parent)
 
 
         //controler le solde initial
-        bool ok;
-        double solde_initial = ui->txtSoldeInitial->text().toDouble(&ok);
+        bool ok = false;
+        double solde_initial = lireMontant(ui->txtSoldeInitial->text(), &ok);
         if(!ok || solde_initial < 0){
             QMessageBox::warning(this,"Erreur","Veuillez entrer un montant numérique positif ou nul.");
             return ;
@@ -52,12 +70,28 @@ DialogAjouterCompte::~DialogAjouterCompte()
 //RECUPERATION DES ENTREES DE L'UTILISATEUR DANS LE FORMULAIRE
 QString DialogAjouterCompte::nomCompte() const{ return ui->txtnomCompte->text().simplified();}
 
-QString DialogAjouterCompte::typeCompte() const{ return ui->cmbTypeCompte->currentText();}
+// L'index 0 est la ligne "Choisir un type", refusée avant l'appel
+TypeCompte DialogAjouterCompte::typeChoisi() const
+{
+    const QList<TypeCompte> types = Format::typesCompte();
+    const int index = ui->cmbTypeCompte->currentIndex() - 1;
+    if (index < 0 || index >= types.size())
+        return TypeCompte::Autre;
+    return types.at(index);
+}
 
-double DialogAjouterCompte::soldeInitial() const{ return ui->txtSoldeInitial->text().toDouble();}
+double DialogAjouterCompte::soldeInitial() const
+{
+    bool ok = false;
+    return lireMontant(ui->txtSoldeInitial->text(), &ok);
+}
 
-void DialogAjouterCompte::remplirFormulaire(QString nom, QString type, double solde_initial){
-    ui->txtnomCompte->setText(nom);
-    ui->cmbTypeCompte->setCurrentText(type);
-    ui->txtSoldeInitial->setText(QString::number(solde_initial));
+void DialogAjouterCompte::remplirFormulaire(const Compte &compte)
+{
+    ui->lblTitre->setText("Modifier le compte");
+    ui->btnEnregistrerCompte->setText("Enregistrer les modifications");
+
+    ui->txtnomCompte->setText(compte.getNom());
+    ui->cmbTypeCompte->setCurrentIndex(Format::typesCompte().indexOf(compte.getType()) + 1);
+    ui->txtSoldeInitial->setText(QString::number(compte.getSoldeInitial(), 'f', 0));
 }

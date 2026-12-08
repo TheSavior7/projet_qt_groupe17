@@ -1,4 +1,4 @@
-QT       += core gui sql
+QT       += core gui sql charts svg
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -14,11 +14,17 @@ SOURCES += \
     BudgetsWidget.cpp \
     Categorie.cpp \
     CategoriesWidget.cpp \
+    ComptesWidget.cpp \
+    DialogTransaction.cpp \
     FiltreTransaction.cpp \
+    Format.cpp \
     GestionnaireBudgets.cpp \
     GestionnaireCategories.cpp \
     GestionnaireTransaction.cpp \
+    TableauBordWidget.cpp \
+    Theme.cpp \
     Transaction.cpp \
+    TransactionsWidget.cpp \
     compte.cpp \
     dialogajoutercompte.cpp \
     gestioncompte.cpp \
@@ -31,12 +37,18 @@ HEADERS += \
     BudgetsWidget.h \
     Categorie.h \
     CategoriesWidget.h \
+    ComptesWidget.h \
+    DialogTransaction.h \
     FiltreTransaction.h \
+    Format.h \
     GestionnaireBudgets.h \
     GestionnaireCategories.h \
     GestionnaireTransaction.h \
     IAgregateurTransactions.h \
+    TableauBordWidget.h \
+    Theme.h \
     Transaction.h \
+    TransactionsWidget.h \
     TypeTransaction.h \
     compte.h \
     dialogajoutercompte.h \
@@ -45,8 +57,10 @@ HEADERS += \
     typecompte.h
 
 FORMS += \
-    dialogAjouterCompte.ui \
-    mainwindow.ui
+    dialogAjouterCompte.ui
+
+RESOURCES += \
+    ressources/ressources.qrc
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

@@ -1,0 +1,25 @@
+<RCC>
+    <qresource prefix="/">
+        <file>polices/Outfit-Medium.ttf</file>
+        <file>polices/Outfit-SemiBold.ttf</file>
+        <file>polices/Outfit.ttf</file>
+        <file>icones/budgets.svg</file>
+        <file>icones/categories.svg</file>
+        <file>icones/coche.svg</file>
+        <file>icones/comptes.svg</file>
+        <file>icones/descendre.svg</file>
+        <file>icones/fermer.svg</file>
+        <file>icones/gauche.svg</file>
+        <file>icones/droite.svg</file>
+        <file>icones/lune.svg</file>
+        <file>icones/modifier.svg</file>
+        <file>icones/monter.svg</file>
+        <file>icones/plus.svg</file>
+        <file>icones/recherche.svg</file>
+        <file>icones/reinitialiser.svg</file>
+        <file>icones/soleil.svg</file>
+        <file>icones/supprimer.svg</file>
+        <file>icones/tableau.svg</file>
+        <file>icones/transactions.svg</file>
+    </qresource>
+</RCC>
