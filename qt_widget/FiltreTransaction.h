@@ -1,23 +1,33 @@
-#pragma once
+#ifndef FILTRETRANSACTION_H
+#define FILTRETRANSACTION_H
+#include <QString>
 #include <QDate>
 #include <QList>
-#include <QString>
-#include <optional>
 
-// ATTENTION : cet objet appartient au Lot 2 (Transactions).
-// Ceci est une version minimale pour que le Lot 4 compile seul.
-// Au moment de l'intégration, supprimer ce fichier et utiliser celui du Lot 2.
+class QSqlQuery;
+
+// Critères de recherche sur la table transaction_.
+// Sert à la fois à afficher une liste filtrée et à calculer un total
+// (solde d'un compte, consommation d'un budget, total d'une catégorie).
 //
-// Règle de la NUANCE 2 : des INTERVALLES, pas des valeurs uniques.
-// POINT À CONFIRMER AVEC LE LOT 2 : categorieIds est une LISTE, car un budget
-// peut viser plusieurs catégories.
-struct FiltreTransaction {
-    QString               texte;                  // vide = pas de filtre
-    QDate                 dateDebut;              // date invalide = pas de borne
-    QDate                 dateFin;
-    std::optional<double> montantMin;
-    std::optional<double> montantMax;
-    QString               type;                   // "", "revenu" ou "depense"
-    int                   compteId = -1;          // -1 = tous les comptes
-    QList<int>            categorieIds;           // vide = toutes les catégories
+// C'est un simple paquet de paramètres : tout est public, on remplit
+// seulement les critères voulus et les autres gardent leur valeur "pas de filtre".
+struct FiltreTransaction
+{
+    int compteId = -1;           // -1 : tous les comptes
+    int categorieId = -1;        // -1 : toutes les catégories
+    QList<int> categorieIds;     // vide : pas de restriction (sert aux budgets)
+    int type = -1;               // -1 : revenus et dépenses, sinon un TypeTransaction
+    QDate dateDebut;             // date invalide : pas de borne
+    QDate dateFin;
+    double montantMin = -1;      // négatif : pas de borne
+    double montantMax = -1;
+    QString texte;               // cherché dans la description
+
+    // Les deux vont ensemble : clauseWhere() écrit des paramètres nommés,
+    // lierValeurs() leur donne leur valeur. Jamais de valeur collée dans la requête.
+    QString clauseWhere() const;
+    void lierValeurs(QSqlQuery &requete) const;
 };
+
+#endif // FILTRETRANSACTION_H
