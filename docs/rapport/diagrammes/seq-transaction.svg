@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1137" height="760" viewBox="0 0 1137 760">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<ellipse cx="88.0" cy="36.0" rx="7.0" ry="7.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="88.0" y1="43.0" x2="88.0" y2="60.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="77.0" y1="49.0" x2="99.0" y2="49.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="88.0" y1="60.0" x2="79.0" y2="72.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="88.0" y1="60.0" x2="97.0" y2="72.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="88.0" y="86.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="600">Utilisateur</text>
+<line x1="88.0" y1="90.0" x2="88.0" y2="740.0" stroke="#8a949e" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="200.0" y="40.0" width="144.0" height="34.0" rx="3" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="272.0" y="61.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle" fill="#1f2328" font-weight="600">:TransactionsWidget</text>
+<line x1="272.0" y1="90.0" x2="272.0" y2="740.0" stroke="#8a949e" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="360.0" y="40.0" width="137.8" height="34.0" rx="3" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="428.9" y="61.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle" fill="#1f2328" font-weight="600">:DialogTransaction</text>
+<line x1="428.9" y1="90.0" x2="428.9" y2="740.0" stroke="#8a949e" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="595.3" y="40.0" width="175.0" height="34.0" rx="3" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="682.8" y="61.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle" fill="#1f2328" font-weight="600">:GestionnaireTransaction</text>
+<line x1="682.8" y1="90.0" x2="682.8" y2="740.0" stroke="#8a949e" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="786.5" y="40.0" width="96.0" height="34.0" rx="3" fill="#dfe6d0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="834.5" y="61.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle" fill="#1f2328" font-weight="600">SQLite</text>
+<line x1="834.5" y1="90.0" x2="834.5" y2="740.0" stroke="#8a949e" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="946.5" y="40.0" width="96.0" height="34.0" rx="3" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="994.5" y="61.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle" fill="#1f2328" font-weight="600">:MainWindow</text>
+<line x1="994.5" y1="90.0" x2="994.5" y2="740.0" stroke="#8a949e" stroke-width="1.2" stroke-dasharray="4,4"/>
+<rect x="32.0" y="434.0" width="1018.5" height="280.0" rx="0" fill="none" stroke="#7b8690" stroke-width="1"/>
+<path d="M32.0,434.0 h31.0 v10 l-6,6 h-25.0 Z" fill="#e9eef2" stroke="#7b8690" stroke-width="1"/>
+<text x="37.0" y="446.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#1f2328" font-weight="600">alt</text>
+<text x="71.0" y="446.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#333" font-style="italic">[saisie valide]</text>
+<line x1="32.0" y1="632.0" x2="1050.5" y2="632.0" stroke="#7b8690" stroke-width="1" stroke-dasharray="6,4"/>
+<text x="40.0" y="646.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#333" font-style="italic">[sinon]</text>
+<rect x="372.9" y="198.0" width="365.9" height="88.0" rx="0" fill="none" stroke="#7b8690" stroke-width="1"/>
+<path d="M372.9,198.0 h31.0 v10 l-6,6 h-25.0 Z" fill="#e9eef2" stroke="#7b8690" stroke-width="1"/>
+<text x="377.9" y="210.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#1f2328" font-weight="600">opt</text>
+<text x="411.9" y="210.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#333" font-style="italic">[catégorie pas encore choisie]</text>
+<line x1="92.0" y1="114.0" x2="268.0" y2="114.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M268.0,114.0 L258.7,117.7 L258.7,110.3 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="180.0" y="108.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="middle" fill="#1f2328">Nouvelle (Ctrl+N)</text>
+<line x1="276.0" y1="148.0" x2="424.9" y2="148.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M424.9,148.0 L415.6,151.7 L415.6,144.3 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="350.4" y="142.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="middle" fill="#1f2328">exec()</text>
+<line x1="92.0" y1="182.0" x2="424.9" y2="182.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M424.9,182.0 L415.6,185.7 L415.6,178.3 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="258.4" y="176.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="middle" fill="#1f2328">saisit la description</text>
+<line x1="432.9" y1="238.0" x2="678.8" y2="238.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M678.8,238.0 L669.5,241.7 L669.5,234.3 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="555.9" y="232.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="middle" fill="#1f2328">categorieHabituelle(desc, type)</text>
+<line x1="678.8" y1="272.0" x2="432.9" y2="272.0" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M442.0,267.9 L432.9,272.0 L442.0,276.1" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="555.9" y="266.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" fill="#1f2328" font-style="italic">id de la catégorie</text>
+<line x1="92.0" y1="316.0" x2="424.9" y2="316.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M424.9,316.0 L415.6,319.7 L415.6,312.3 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="258.4" y="310.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="middle" fill="#1f2328">OK</text>
+<line x1="424.9" y1="350.0" x2="276.0" y2="350.0" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M285.1,345.9 L276.0,350.0 L285.1,354.1" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="350.4" y="344.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" fill="#1f2328" font-style="italic">Accepted</text>
+<line x1="276.0" y1="384.0" x2="678.8" y2="384.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M678.8,384.0 L669.5,387.7 L669.5,380.3 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="477.4" y="378.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="middle" fill="#1f2328">enregistrerTransaction(t)</text>
+<path d="M686.8199999999999,412 h34 v14 h-30" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M700.0,421.9 L690.8,426.0 L700.0,430.1" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="726.8" y="420.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">valider(t)</text>
+<line x1="686.8" y1="474.0" x2="830.5" y2="474.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M830.5,474.0 L821.2,477.7 L821.2,470.3 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="758.7" y="468.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="middle" fill="#1f2328">INSERT INTO transaction_</text>
+<line x1="830.5" y1="508.0" x2="686.8" y2="508.0" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M696.0,503.9 L686.8,508.0 L696.0,512.1" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="758.7" y="502.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" fill="#1f2328" font-style="italic">lastInsertId</text>
+<line x1="678.8" y1="542.0" x2="276.0" y2="542.0" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M285.1,537.9 L276.0,542.0 L285.1,546.1" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="477.4" y="536.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" fill="#1f2328" font-style="italic">true</text>
+<line x1="276.0" y1="576.0" x2="990.5" y2="576.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M990.5,576.0 L981.2,579.7 L981.2,572.3 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="633.2" y="570.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="middle" fill="#1f2328">donneesModifiees()</text>
+<path d="M998.5,604 h34 v14 h-30" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M1011.6,613.9 L1002.5,618.0 L1011.6,622.1" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="1038.5" y="612.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">rafraichirTout()</text>
+<line x1="678.8" y1="666.0" x2="276.0" y2="666.0" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M285.1,661.9 L276.0,666.0 L285.1,670.1" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="477.4" y="660.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" fill="#1f2328" font-style="italic">false + derniereErreur()</text>
+<line x1="268.0" y1="700.0" x2="92.0" y2="700.0" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M101.1,695.9 L92.0,700.0 L101.1,704.1" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="180.0" y="694.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" fill="#1f2328" font-style="italic">message d'erreur</text>
+</svg>

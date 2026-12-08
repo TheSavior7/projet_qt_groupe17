@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="814" viewBox="0 0 1060 814">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="20.0" y="210.0" width="318.1" height="196.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="20.0" y="210.0" width="318.1" height="26.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="179.0" y="228.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">MainWindow</text>
+<line x1="20.0" y1="236.0" x2="338.1" y2="236.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="29.0" y="251.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">- pile : QStackedWidget*</text>
+<text x="29.0" y="266.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">- gestionCompte : GestionCompte</text>
+<text x="29.0" y="281.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">- gestionTransactions : GestionnaireTransaction</text>
+<text x="29.0" y="296.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">- gestionEcheances : GestionnaireEcheances</text>
+<text x="29.0" y="311.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">- gestionObjectifs : GestionnaireObjectifs</text>
+<line x1="20.0" y1="321.0" x2="338.1" y2="321.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="29.0" y="336.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ afficherPage(index)</text>
+<text x="29.0" y="351.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ rafraichirTout()</text>
+<text x="29.0" y="366.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ afficherMessage(texte)</text>
+<text x="29.0" y="381.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ basculerTheme()</text>
+<text x="29.0" y="396.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ reinitialiser()</text>
+<rect x="500.0" y="30.0" width="240.0" height="89.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="30.0" width="240.0" height="26.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="620.0" y="48.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">TableauBordWidget</text>
+<line x1="500.0" y1="56.0" x2="740.0" y2="56.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="500.0" y1="64.0" x2="740.0" y2="64.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="509.0" y="79.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal demanderPage(int)</text>
+<text x="509.0" y="94.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal message(QString)</text>
+<text x="509.0" y="109.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ rafraichir()</text>
+<path d="M338.1,236.0 L500.0,50.0" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M338.1,236.0 L338.8,226.0 L348.6,223.9 L347.9,233.9 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="497.0" y="72.6" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#333">1</text>
+<rect x="500.0" y="142.0" width="240.0" height="89.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="142.0" width="240.0" height="26.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="620.0" y="160.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">ComptesWidget</text>
+<line x1="500.0" y1="168.0" x2="740.0" y2="168.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="500.0" y1="176.0" x2="740.0" y2="176.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="509.0" y="191.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal donneesModifiees()</text>
+<text x="509.0" y="206.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal ouvrirTransactions(int)</text>
+<text x="509.0" y="221.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ rafraichir()</text>
+<path d="M338.1,260.0 L500.0,162.0" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M338.1,260.0 L341.8,250.7 L351.8,251.7 L348.1,261.0 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="491.5" y="182.8" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#333">1</text>
+<rect x="820.0" y="120.0" width="200.0" height="56.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="820.0" y="120.0" width="200.0" height="40.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="920.0" y="137.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#4a5560">&lt;&lt;QDialog&gt;&gt;</text>
+<text x="920.0" y="152.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">DialogAjouterCompte</text>
+<line x1="820.0" y1="160.0" x2="1020.0" y2="160.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="820.0" y1="168.0" x2="1020.0" y2="168.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M740.0,140.0 L820.0,140.0" fill="none" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M810.9,144.1 L820.0,140.0 L810.9,135.9" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="820.0" y="182.0" width="200.0" height="56.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="820.0" y="182.0" width="200.0" height="40.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="920.0" y="199.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#4a5560">&lt;&lt;QDialog&gt;&gt;</text>
+<text x="920.0" y="214.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">DialogVirement</text>
+<line x1="820.0" y1="222.0" x2="1020.0" y2="222.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="820.0" y1="230.0" x2="1020.0" y2="230.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M740.0,202.0 L820.0,202.0" fill="none" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M810.9,206.1 L820.0,202.0 L810.9,197.9" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="254.0" width="240.0" height="89.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="254.0" width="240.0" height="26.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="620.0" y="272.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">TransactionsWidget</text>
+<line x1="500.0" y1="280.0" x2="740.0" y2="280.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="500.0" y1="288.0" x2="740.0" y2="288.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="509.0" y="303.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal donneesModifiees()</text>
+<text x="509.0" y="318.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal message(QString)</text>
+<text x="509.0" y="333.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ rafraichir()</text>
+<path d="M338.1,284.0 L500.0,274.0" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M338.1,284.0 L345.7,277.5 L354.1,283.0 L346.5,289.5 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="484.6" y="289.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#333">1</text>
+<rect x="820.0" y="254.0" width="200.0" height="56.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="820.0" y="254.0" width="200.0" height="40.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="920.0" y="271.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#4a5560">&lt;&lt;QDialog&gt;&gt;</text>
+<text x="920.0" y="286.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">DialogTransaction</text>
+<line x1="820.0" y1="294.0" x2="1020.0" y2="294.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="820.0" y1="302.0" x2="1020.0" y2="302.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M740.0,274.0 L820.0,274.0" fill="none" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M810.9,278.1 L820.0,274.0 L810.9,269.9" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="366.0" width="240.0" height="89.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="366.0" width="240.0" height="26.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="620.0" y="384.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">EcheancesWidget</text>
+<line x1="500.0" y1="392.0" x2="740.0" y2="392.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="500.0" y1="400.0" x2="740.0" y2="400.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="509.0" y="415.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal donneesModifiees()</text>
+<text x="509.0" y="430.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal message(QString)</text>
+<text x="509.0" y="445.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ rafraichir()</text>
+<path d="M338.1,308.0 L500.0,386.0" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M338.1,308.0 L347.9,306.1 L352.5,314.9 L342.7,316.9 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="481.2" y="392.1" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#333">1</text>
+<rect x="820.0" y="366.0" width="200.0" height="56.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="820.0" y="366.0" width="200.0" height="40.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="920.0" y="383.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#4a5560">&lt;&lt;QDialog&gt;&gt;</text>
+<text x="920.0" y="398.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">DialogEcheance</text>
+<line x1="820.0" y1="406.0" x2="1020.0" y2="406.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="820.0" y1="414.0" x2="1020.0" y2="414.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M740.0,386.0 L820.0,386.0" fill="none" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M810.9,390.1 L820.0,386.0 L810.9,381.9" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="478.0" width="240.0" height="74.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="478.0" width="240.0" height="26.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="620.0" y="496.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">BudgetsWidget</text>
+<line x1="500.0" y1="504.0" x2="740.0" y2="504.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="500.0" y1="512.0" x2="740.0" y2="512.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="509.0" y="527.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal donneesModifiees()</text>
+<text x="509.0" y="542.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ rafraichir()</text>
+<path d="M338.1,332.0 L500.0,498.0" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M338.1,332.0 L348.0,333.5 L349.3,343.5 L339.4,341.9 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="481.7" y="497.5" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#333">1</text>
+<rect x="500.0" y="590.0" width="240.0" height="74.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="590.0" width="240.0" height="26.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="620.0" y="608.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">ObjectifsWidget</text>
+<line x1="500.0" y1="616.0" x2="740.0" y2="616.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="500.0" y1="624.0" x2="740.0" y2="624.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="509.0" y="639.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal message(QString)</text>
+<text x="509.0" y="654.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ rafraichir()</text>
+<path d="M338.1,356.0 L500.0,610.0" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M338.1,356.0 L347.5,359.5 L346.7,369.5 L337.3,366.0 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="483.0" y="605.9" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#333">1</text>
+<rect x="820.0" y="590.0" width="200.0" height="56.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="820.0" y="590.0" width="200.0" height="40.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="920.0" y="607.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#4a5560">&lt;&lt;QDialog&gt;&gt;</text>
+<text x="920.0" y="622.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">DialogObjectif</text>
+<line x1="820.0" y1="630.0" x2="1020.0" y2="630.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="820.0" y1="638.0" x2="1020.0" y2="638.0" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M740.0,610.0 L820.0,610.0" fill="none" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M810.9,614.1 L820.0,610.0 L810.9,605.9" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="702.0" width="240.0" height="74.0" rx="0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="500.0" y="702.0" width="240.0" height="26.0" rx="0" fill="#e9eef2" stroke="#3d4650" stroke-width="1.2"/>
+<text x="620.0" y="720.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" fill="#1f2328" font-weight="600">CategoriesWidget</text>
+<line x1="500.0" y1="728.0" x2="740.0" y2="728.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="500.0" y1="736.0" x2="740.0" y2="736.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="509.0" y="751.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">signal categoriesChanged()</text>
+<text x="509.0" y="766.0" font-family="Consolas, 'Courier New', monospace" font-size="10.5" text-anchor="start" fill="#1f2328">+ rafraichir()</text>
+<path d="M338.1,380.0 L500.0,722.0" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M338.1,380.0 L346.9,384.7 L344.9,394.5 L336.1,389.8 Z" fill="#3d4650" stroke="#3d4650" stroke-width="1.2"/>
+<text x="484.1" y="715.8" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#333">1</text>
+<path d="M20,600 h323.85 l12,12 v56 h-335.85 Z" fill="#fbf7e6" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M343.85,600 v12 h12" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="29.0" y="617.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#3a3a3a">Chaque page reçoit des pointeurs vers les gestionnaires</text>
+<text x="29.0" y="631.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#3a3a3a">dont elle a besoin ; elle ne touche jamais la base.</text>
+<text x="29.0" y="645.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#3a3a3a">Les signaux remontent à MainWindow, qui rafraîchit</text>
+<text x="29.0" y="659.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#3a3a3a">les autres pages (rafraichirTout).</text>
+</svg>

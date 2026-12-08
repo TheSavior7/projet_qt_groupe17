@@ -9,6 +9,7 @@ Transaction::Transaction()
     date = QDate::currentDate();
     description = "";
     type = TypeTransaction::Depense;
+    lienId = -1;
 }
 
 Transaction::Transaction(int compteId, int categorieId, double montant, QDate date,
@@ -21,6 +22,22 @@ Transaction::Transaction(int compteId, int categorieId, double montant, QDate da
     this->date = date;
     this->description = description;
     this->type = type;
+    this->lienId = -1;
+}
+
+int Transaction::getLienId() const
+{
+    return lienId;
+}
+
+bool Transaction::estVirement() const
+{
+    return lienId > 0;
+}
+
+void Transaction::setLienId(int lien)
+{
+    lienId = lien;
 }
 
 // La description est facultative

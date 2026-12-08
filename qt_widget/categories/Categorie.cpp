@@ -7,6 +7,17 @@ Categorie::Categorie()
     nom = "";
     type = TypeTransaction::Depense;
     couleur = "#A9602F";
+    interne = false;
+}
+
+bool Categorie::estInterne() const
+{
+    return interne;
+}
+
+void Categorie::setInterne(bool estInterne)
+{
+    interne = estInterne;
 }
 
 // La couleur sert directement dans les feuilles de style, un format invalide casse l'affichage.

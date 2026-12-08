@@ -1,5 +1,6 @@
 #include "TransactionsWidget.h"
 #include "DialogTransaction.h"
+#include "EchangeCsv.h"
 #include "Format.h"
 #include "Theme.h"
 
@@ -8,7 +9,10 @@
 #include <QComboBox>
 #include <QDateEdit>
 #include <QDoubleSpinBox>
+#include <QDir>
+#include <QFileDialog>
 #include <QFrame>
+#include <QStandardPaths>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -80,7 +84,20 @@ TransactionsWidget::TransactionsWidget(GestionnaireTransaction *transactions, Ge
         bouton->setCursor(Qt::PointingHandCursor);
     connect(m_boutonModifier, &QPushButton::clicked, this, &TransactionsWidget::modifier);
     connect(m_boutonSupprimer, &QPushButton::clicked, this, &TransactionsWidget::supprimer);
+    m_boutonExporter = new QPushButton(Theme::icone("exporter", Theme::couleurs().encre), "Exporter", this);
+    m_boutonExporter->setToolTip("Enregistre la liste affichée dans un fichier CSV (Excel, LibreOffice)");
+    m_boutonImporter = new QPushButton(Theme::icone("importer", Theme::couleurs().encre), "Importer", this);
+    m_boutonImporter->setToolTip("Ajoute les transactions d'un fichier CSV");
+    for (QPushButton *bouton : { m_boutonExporter, m_boutonImporter }) {
+        bouton->setIconSize(QSize(16, 16));
+        bouton->setCursor(Qt::PointingHandCursor);
+    }
+    connect(m_boutonExporter, &QPushButton::clicked, this, &TransactionsWidget::exporterCsv);
+    connect(m_boutonImporter, &QPushButton::clicked, this, &TransactionsWidget::importerCsv);
     barre->addWidget(m_compteur, 1);
+    barre->addWidget(m_boutonExporter);
+    barre->addWidget(m_boutonImporter);
+    barre->addSpacing(12);
     barre->addWidget(m_boutonModifier);
     barre->addWidget(m_boutonSupprimer);
     page->addLayout(barre);
@@ -242,9 +259,10 @@ void TransactionsWidget::rafraichirListes()
     m_compte->blockSignals(true);
     m_compte->clear();
     m_compte->addItem("Tous les comptes", -1);
+    // Les comptes archivés restent dans le filtre : leur historique se consulte toujours
     for (const Compte &c : m_comptes->consulterComptes()) {
         m_nomsComptes.insert(c.getId(), c.getNom());
-        m_compte->addItem(c.getNom(), c.getId());
+        m_compte->addItem(c.estArchive() ? c.getNom() + " (archivé)" : c.getNom(), c.getId());
     }
     m_compte->setCurrentIndex(qMax(0, m_compte->findData(compteChoisi)));
     m_compte->blockSignals(false);
@@ -261,7 +279,7 @@ void TransactionsWidget::rafraichirListes()
     m_categorie->blockSignals(false);
 
     // Sans compte, une transaction n'a nulle part où aller
-    const bool aDesComptes = !m_nomsComptes.isEmpty();
+    const bool aDesComptes = !m_comptes->comptesActifs().isEmpty();
     m_boutonNouveau->setEnabled(aDesComptes);
     m_boutonNouveau->setToolTip(aDesComptes ? "Ctrl+N" : "Créez d'abord un compte");
 }
@@ -352,12 +370,16 @@ void TransactionsWidget::rafraichir()
         QFont police("Outfit Medium");
         police.setPixelSize(14);
         montant->setFont(police);
+        // Les virements s'affichent mais ne comptent pas dans les totaux : l'argent ne fait que changer de compte
         if (t.getType() == TypeTransaction::Revenu) {
             montant->setForeground(couleurs.vert);
-            revenus += t.getMontant();
-        } else {
+            if (!t.estVirement())
+                revenus += t.getMontant();
+        } else if (!t.estVirement()) {
             depenses += t.getMontant();
         }
+        if (t.estVirement())
+            description->setToolTip("Virement entre comptes : ni revenu ni dépense");
         m_table->setItem(ligne, 4, montant);
 
         if (t.getId() == idAvant)
@@ -381,6 +403,7 @@ void TransactionsWidget::rafraichir()
 
     const int n = liste.size();
     m_compteur->setText(n == 1 ? "1 transaction" : QString("%1 transactions").arg(n));
+    m_boutonExporter->setEnabled(n > 0);
     m_totalRevenus->setText("Revenus  " + Format::montantSigne(revenus, TypeTransaction::Revenu));
     m_totalDepenses->setText("Dépenses  " + Format::montantSigne(depenses, TypeTransaction::Depense));
     const double solde = revenus - depenses;
@@ -433,7 +456,7 @@ void TransactionsWidget::surSelection()
 
 void TransactionsWidget::nouvelleTransaction()
 {
-    if (m_nomsComptes.isEmpty())
+    if (m_comptes->comptesActifs().isEmpty())
         return;
     DialogTransaction dialogue(m_transactions, m_comptes, m_categories, this);
     // Si la liste est filtrée sur un compte, on le propose d'office
@@ -454,6 +477,12 @@ void TransactionsWidget::modifier()
     const std::optional<Transaction> t = m_transactions->trouver(id);
     if (!t)
         return;
+    if (t->estVirement()) {
+        QMessageBox::information(this, "Virement",
+                                 "Un virement se compose de deux transactions liées, une sur chaque compte. "
+                                 "Pour le corriger, supprimez-le puis refaites-le depuis l'écran Comptes.");
+        return;
+    }
 
     DialogTransaction dialogue(m_transactions, m_comptes, m_categories, this);
     dialogue.modifier(*t);
@@ -477,9 +506,14 @@ void TransactionsWidget::supprimer()
     boite.setIcon(QMessageBox::Question);
     boite.setWindowTitle("Supprimer la transaction");
     boite.setText("Supprimer cette transaction ?");
-    boite.setInformativeText(QString("%1 du %2. Le solde du compte sera recalculé.")
-                                 .arg(Format::montantSigne(t->getMontant(), t->getType()),
-                                      Format::date(t->getDate())));
+    if (t->estVirement())
+        boite.setInformativeText(QString("Virement de %1 du %2. Les deux moitiés, sur les deux comptes, "
+                                         "seront supprimées.")
+                                     .arg(Format::montant(t->getMontant()), Format::date(t->getDate())));
+    else
+        boite.setInformativeText(QString("%1 du %2. Le solde du compte sera recalculé.")
+                                     .arg(Format::montantSigne(t->getMontant(), t->getType()),
+                                          Format::date(t->getDate())));
     QPushButton *oui = boite.addButton("Supprimer", QMessageBox::DestructiveRole);
     oui->setProperty("role", "danger");
     QPushButton *non = boite.addButton("Annuler", QMessageBox::RejectRole);
@@ -495,4 +529,68 @@ void TransactionsWidget::supprimer()
     rafraichir();
     emit donneesModifiees();
     emit message("Transaction supprimée");
+}
+
+void TransactionsWidget::filtrerSurCompte(int compteId)
+{
+    effacerFiltres();
+    const int index = m_compte->findData(compteId);
+    if (index >= 0)
+        m_compte->setCurrentIndex(index);
+    rafraichir();
+}
+
+void TransactionsWidget::exporterCsv()
+{
+    const QList<Transaction> liste = m_transactions->rechercher(filtreCourant());
+    if (liste.isEmpty())
+        return;
+    const QString dossier = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString nom = QString("Cashflood-transactions-%1.csv").arg(QDate::currentDate().toString(Qt::ISODate));
+    const QString chemin = QFileDialog::getSaveFileName(this, "Exporter les transactions affichées",
+                                                        QDir(dossier).filePath(nom), "Fichier CSV (*.csv)");
+    if (chemin.isEmpty())
+        return;
+
+    EchangeCsv echange(m_transactions, m_comptes, m_categories);
+    if (!echange.exporter(liste, chemin)) {
+        QMessageBox::warning(this, "Export impossible", echange.derniereErreur());
+        return;
+    }
+    emit message(QString("%1 transaction%2 exportée%2").arg(liste.size()).arg(liste.size() > 1 ? "s" : ""));
+}
+
+void TransactionsWidget::importerCsv()
+{
+    const QString dossier = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString chemin = QFileDialog::getOpenFileName(this, "Importer des transactions", dossier,
+                                                        "Fichier CSV (*.csv)");
+    if (chemin.isEmpty())
+        return;
+
+    EchangeCsv echange(m_transactions, m_comptes, m_categories);
+    const BilanImport bilan = echange.importer(chemin);
+
+    // Le compte rendu dit tout ce qui a été fait et pourquoi une ligne a été laissée
+    QString resume = QString("%1 transaction%2 importée%2.").arg(bilan.importees).arg(bilan.importees > 1 ? "s" : "");
+    if (bilan.doublons > 0)
+        resume += QString("\n%1 déjà présente%2, laissée%2 de côté.").arg(bilan.doublons).arg(bilan.doublons > 1 ? "s" : "");
+    if (bilan.categoriesCreees > 0)
+        resume += QString("\n%1 catégorie%2 créée%2.").arg(bilan.categoriesCreees).arg(bilan.categoriesCreees > 1 ? "s" : "");
+    QMessageBox boite(this);
+    boite.setWindowTitle("Import terminé");
+    boite.setIcon(bilan.rejets.isEmpty() ? QMessageBox::Information : QMessageBox::Warning);
+    boite.setText(resume);
+    if (!bilan.rejets.isEmpty()) {
+        boite.setInformativeText(QString("%1 ligne%2 refusée%2, détail ci-dessous.")
+                                     .arg(bilan.rejets.size()).arg(bilan.rejets.size() > 1 ? "s" : ""));
+        boite.setDetailedText(bilan.rejets.join("\n"));
+    }
+    boite.exec();
+
+    if (bilan.importees > 0 || bilan.categoriesCreees > 0) {
+        rafraichirListes();
+        rafraichir();
+        emit donneesModifiees();
+    }
 }

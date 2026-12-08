@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ca$hfl00d, rapport de projet, groupe 17</title>
+<style>
+@font-face { font-family: "Outfit"; src: url("../../qt_widget/ressources/polices/Outfit.ttf"); font-weight: 400; }
+@font-face { font-family: "Outfit"; src: url("../../qt_widget/ressources/polices/Outfit-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Outfit"; src: url("../../qt_widget/ressources/polices/Outfit-SemiBold.ttf"); font-weight: 600; }
+
+:root {
+  --encre: #101014;
+  --gris: #5d5d68;
+  --gris-pale: #f2f4fb;
+  --bordure: #e1e4ee;
+  --lime: #c7ee30;
+  --vert: #13804b;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 17mm 20mm 17mm;
+  @bottom-left { content: "Ca$hfl00d, rapport de projet, groupe 17"; font-family: "Outfit"; font-size: 8pt; color: #8a8a94; }
+  @bottom-right { content: "Page " counter(page) " sur " counter(pages); font-family: "Outfit"; font-size: 8pt; color: #8a8a94; }
+}
+@page couverture {
+  margin: 0;
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+@page paysage {
+  size: A4 landscape;
+  margin: 11mm 14mm 14mm 14mm;
+}
+.paysage { page: paysage; }
+.paysage figure { margin: 0; }
+.paysage img.diagramme { max-width: 100%; max-height: 152mm; width: auto; height: auto; }
+.paysage h3, .paysage h2 { margin-top: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  font-family: "Outfit", "Segoe UI", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: var(--encre);
+}
+
+/* Couverture */
+.couverture {
+  page: couverture;
+  height: 297mm;
+  display: flex;
+  flex-direction: column;
+  break-after: page;
+}
+.couverture .bandeau {
+  background: var(--encre);
+  color: #fff;
+  padding: 34mm 22mm 20mm;
+  flex: 0 0 auto;
+}
+.couverture .marque { font-size: 40pt; font-weight: 600; color: var(--lime); letter-spacing: -0.5pt; line-height: 1.1; }
+.couverture .sous { font-size: 13pt; color: #c9cad3; margin-top: 4mm; }
+.couverture .titre { font-size: 22pt; font-weight: 600; margin-top: 22mm; line-height: 1.25; }
+.couverture .titre span { display: block; font-size: 12pt; font-weight: 400; color: #c9cad3; margin-top: 3mm; }
+.couverture .corps { padding: 16mm 22mm; flex: 1 1 auto; display: flex; flex-direction: column; gap: 10mm; }
+.couverture table { width: 100%; }
+.couverture .bas { margin-top: auto; font-size: 9pt; color: var(--gris); border-top: 1px solid var(--bordure); padding-top: 4mm; }
+
+/* Titres */
+h1 {
+  font-size: 19pt;
+  font-weight: 600;
+  margin: 0 0 6mm;
+  padding-top: 2mm;
+  break-before: page;
+  break-after: avoid;
+  line-height: 1.2;
+}
+h1 .num { color: var(--vert); margin-right: 3mm; }
+h2 { font-size: 13.5pt; font-weight: 600; margin: 8mm 0 3mm; break-after: avoid; }
+h3 { font-size: 11.5pt; font-weight: 600; margin: 6mm 0 2mm; break-after: avoid; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+a { color: inherit; text-decoration: none; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9.3pt; background: var(--gris-pale); padding: 0 1.2mm; border-radius: 2px; }
+.chapeau { font-size: 11.5pt; color: #33333c; margin-bottom: 5mm; }
+.discret { color: var(--gris); font-size: 9.5pt; }
+
+/* Tableaux */
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 5mm; font-size: 9.5pt; break-inside: auto; }
+th { text-align: left; font-weight: 600; background: var(--gris-pale); border-bottom: 1px solid var(--bordure); padding: 2mm 2.5mm; }
+td { border-bottom: 1px solid var(--bordure); padding: 2mm 2.5mm; vertical-align: top; }
+tr { break-inside: avoid; }
+td.code, th.code { width: 12mm; font-weight: 600; color: var(--vert); white-space: nowrap; }
+.a-remplir { color: #a0a0aa; font-style: italic; }
+
+/* Figures */
+figure { margin: 3mm 0 6mm; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; border: 1px solid var(--bordure); border-radius: 3px; }
+figure img.diagramme { border: none; }
+figure img.capture { box-shadow: 0 1px 3px rgba(16,16,20,.08); }
+figcaption { font-size: 9pt; color: var(--gris); margin-top: 2mm; }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+.deux figure { margin: 0 0 4mm; }
+
+/* Encadrés */
+.encadre { background: var(--gris-pale); border-left: 3px solid var(--vert); padding: 3mm 4mm; margin: 3mm 0 5mm; break-inside: avoid; }
+.encadre p:last-child { margin-bottom: 0; }
+.scenario { border: 1px solid var(--bordure); border-radius: 3px; margin: 3mm 0 5mm; break-inside: avoid; }
+.scenario .tete { background: var(--gris-pale); padding: 2mm 3mm; font-weight: 600; }
+.scenario .tete .code { color: var(--vert); margin-right: 2mm; }
+.scenario dl { margin: 0; padding: 2mm 3mm; display: grid; grid-template-columns: 34mm 1fr; gap: 1.2mm 3mm; font-size: 9.5pt; }
+.scenario dt { font-weight: 600; color: #3b3b45; }
+.scenario dd { margin: 0; }
+.scenario ol { margin: 0; padding-left: 5mm; }
+
+/* Sommaire */
+.sommaire { break-after: page; }
+.sommaire ol { list-style: none; padding: 0; margin: 0; }
+.sommaire > ol > li { margin: 0 0 2.5mm; font-size: 11.5pt; font-weight: 500; }
+.sommaire > ol > li > span.n { display: inline-block; width: 9mm; color: var(--vert); font-weight: 600; }
+.sommaire ol ol { margin: 1mm 0 0 9mm; }
+.sommaire ol ol li { font-size: 9.8pt; font-weight: 400; color: #3b3b45; margin: 0 0 .8mm; }
+
+.formule { font-family: Consolas, "Courier New", monospace; background: var(--gris-pale); padding: 2.5mm 4mm; margin: 2mm 0 4mm; font-size: 9.8pt; }
+.sans-coupure { break-inside: avoid; }
+.saut { break-before: page; }
+</style>
+</head>
+<body>
+
+<!-- ============================== Couverture ============================== -->
+<section class="couverture">
+  <div class="bandeau">
+    <div class="marque">Ca$hfl00d</div>
+    <div class="sous">Application de gestion de budget personnel</div>
+    <div class="titre">Rapport de projet<span>C++, Qt Widgets et SQLite</span></div>
+  </div>
+  <div class="corps">
+    <table>
+      <tr><th style="width:45mm">Groupe</th><td>17</td></tr>
+      <tr><th>Membres</th><td>
+        <span class="a-remplir">[Nom Prénom, membre 1]</span><br>
+        <span class="a-remplir">[Nom Prénom, membre 2]</span><br>
+        <span class="a-remplir">[Nom Prénom, membre 3]</span><br>
+        <span class="a-remplir">[Nom Prénom, membre 4]</span></td></tr>
+      <tr><th>Encadrant</th><td><span class="a-remplir">[Nom de l'enseignant]</span></td></tr>
+      <tr><th>Établissement</th><td><span class="a-remplir">[Établissement, filière, année]</span></td></tr>
+      <tr><th>Date de remise</th><td>11 décembre 2026</td></tr>
+      <tr><th>Dépôt</th><td><code>github.com/TheSavior7/projet_qt_groupe17</code>, branche <code>integration</code></td></tr>
+    </table>
+    <div class="bas">Environnement : Qt 5.12.12, compilateur MinGW 7.3 (32 et 64 bits), C++17, SQLite par le module Qt SQL.</div>
+  </div>
+</section>
+
+<!-- ============================== Sommaire ============================== -->
+<section class="sommaire">
+  <h1 style="break-before:avoid">Sommaire</h1>
+  <ol>
+    <li><span class="n">1</span><a href="#introduction">Introduction</a>
+      <ol><li>Contexte et objectif</li><li>Périmètre demandé</li><li>Organisation de l'équipe</li></ol></li>
+    <li><span class="n">2</span><a href="#analyse">Analyse : cas d'utilisation</a>
+      <ol><li>Vue d'ensemble</li><li>Diagrammes par domaine</li><li>Scénarios détaillés</li></ol></li>
+    <li><span class="n">3</span><a href="#conception">Conception</a>
+      <ol><li>Diagrammes de classes</li><li>Diagrammes de séquence</li><li>Schéma de la base de données</li></ol></li>
+    <li><span class="n">4</span><a href="#architecture">Architecture et choix techniques</a></li>
+    <li><span class="n">5</span><a href="#realisation">Réalisation</a>
+      <ol><li>Fonctionnalités du sujet</li><li>Fonctionnalités supplémentaires</li></ol></li>
+    <li><span class="n">6</span><a href="#manuel">Manuel d'utilisation</a></li>
+    <li><span class="n">7</span><a href="#tests">Tests et validation</a></li>
+    <li><span class="n">8</span><a href="#difficultes">Difficultés rencontrées</a></li>
+    <li><span class="n">9</span><a href="#limites">Limites et perspectives</a></li>
+    <li><span class="n">10</span><a href="#references">Références</a></li>
+  </ol>
+</section>
+
+<!-- ============================== 1. Introduction ============================== -->
+<h1 id="introduction"><span class="num">1</span>Introduction</h1>
+
+<h2>1.1 Contexte et objectif</h2>
+<p class="chapeau">Ca$hfl00d est une application de bureau qui aide une personne à suivre son argent :
+ce qu'elle possède sur chacun de ses comptes, ce qu'elle gagne, ce qu'elle dépense et où partent
+ses dépenses.</p>
+<p>L'application tient compte des usages locaux : les montants sont en francs CFA, et les types de
+comptes proposés comprennent le portefeuille Mobile Money et les espèces, à côté du compte bancaire et
+du livret d'épargne. Toutes les données sont enregistrées dans une base SQLite sur l'ordinateur de
+l'utilisateur ; rien ne part sur Internet.</p>
+<p>Le projet est réalisé en C++ avec la bibliothèque Qt (module Widgets pour l'interface, module SQL
+pour la base, module Charts pour les graphiques). Il est versionné avec Git sur GitHub.</p>
+
+<h2>1.2 Périmètre demandé</h2>
+<p>Le sujet demande une application de gestion de finances personnelles organisée autour de cinq
+domaines. Le tableau suivant les reprend, avec les codes de cas d'utilisation utilisés dans la suite
+du rapport.</p>
+<table>
+  <tr><th>Domaine</th><th>Ce que l'utilisateur doit pouvoir faire</th><th style="width:28mm">Cas</th></tr>
+  <tr><td>Comptes</td><td>Créer, modifier, supprimer et ordonner ses comptes ; voir le solde de chacun et le patrimoine total.</td><td>C1 à C5</td></tr>
+  <tr><td>Transactions</td><td>Saisir un revenu ou une dépense, le modifier, le supprimer ; rechercher et filtrer l'historique.</td><td>T1 à T4</td></tr>
+  <tr><td>Catégories</td><td>Classer les transactions, gérer la liste des catégories, connaître le total d'une catégorie sur une période.</td><td>K1 à K5</td></tr>
+  <tr><td>Budgets</td><td>Fixer un plafond mensuel sur une ou plusieurs catégories, suivre la consommation, être averti d'un dépassement.</td><td>B1 à B5</td></tr>
+  <tr><td>Tableau de bord et application</td><td>Voir la situation du mois en un coup d'œil ; ouvrir ou créer la base au lancement ; tout réinitialiser.</td><td>S1 à S3</td></tr>
+</table>
+<p>Au-delà de ce périmètre, l'équipe a ajouté des fonctionnalités inspirées des applications de suivi
+de patrimoine : virements entre comptes, archivage, échéances récurrentes, objectifs d'épargne avec
+simulateur, rapport mensuel en PDF et échange de fichiers CSV. Elles sont décrites en
+<a href="#supplementaires">section 5.2</a>.</p>
+
+<h2>1.3 Organisation de l'équipe</h2>
+<p>Le travail a été découpé en quatre lots, chacun confié à un membre et développé sur sa propre
+branche. Les branches ont ensuite été réunies par fusion Git sur la branche <code>integration</code>,
+en conservant l'historique et l'auteur de chaque commit.</p>
+<table>
+  <tr><th style="width:12mm">Lot</th><th>Contenu</th><th style="width:40mm">Membre</th><th style="width:36mm">Compte Git</th></tr>
+  <tr><td class="code">1</td><td>Modèle et persistance : base SQLite, schéma, migrations, réinitialisation, filtre de recherche, interface d'agrégation. Intégration des lots, fenêtre principale, écrans, thème, fonctionnalités supplémentaires.</td><td class="a-remplir">[à compléter]</td><td>Drakenarl</td></tr>
+  <tr><td class="code">2</td><td>Transactions : entité <code>Transaction</code>, gestionnaire, validation des saisies.</td><td class="a-remplir">[à compléter]</td><td>TheSavior7</td></tr>
+  <tr><td class="code">3</td><td>Comptes : entité <code>Compte</code>, types de comptes, gestionnaire, fenêtre de création.</td><td class="a-remplir">[à compléter]</td><td>OLUFADE Barakaath</td></tr>
+  <tr><td class="code">4</td><td>Catégories et budgets : entités, gestionnaires, écrans, suivi du plafond.</td><td class="a-remplir">[à compléter]</td><td>armelhouessou67-wq</td></tr>
+</table>
+<p>Avant le développement, l'équipe a figé en réunion le schéma de la base et une série de décisions
+communes (solde calculé et non stocké, refus de supprimer un compte ou une catégorie utilisés, nom des
+tables). Ces décisions ont permis à chacun d'avancer sur son lot sans attendre les autres.</p>
+
+<!-- ============================== 2. Analyse ============================== -->
+<h1 id="analyse"><span class="num">2</span>Analyse : cas d'utilisation</h1>
+<p class="chapeau">L'application n'a qu'un acteur humain, l'utilisateur, qui gère ses propres
+finances. Un second acteur, le démarrage de l'application, déclenche le passage des échéances
+arrivées à terme.</p>
+
+<h2>2.1 Vue d'ensemble</h2>
+<p>Les cas d'utilisation sont regroupés en neuf paquets. Les codes en gris renvoient aux diagrammes
+détaillés qui suivent.</p>
+<figure><img class="diagramme" src="diagrammes/cu-ensemble.svg">
+<figcaption>Figure 1. Paquets de cas d'utilisation</figcaption></figure>
+
+<h2>2.2 Diagrammes par domaine</h2>
+<h3>Comptes</h3>
+<figure><img class="diagramme" src="diagrammes/cu-comptes.svg">
+<figcaption>Figure 2. Cas d'utilisation des comptes</figcaption></figure>
+<table>
+  <tr><th class="code">Cas</th><th>Description</th></tr>
+  <tr><td class="code">C1</td><td>Créer un compte : nom, type (Mobile Money, espèces, épargne, banque, autre) et solde initial.</td></tr>
+  <tr><td class="code">C2</td><td>Modifier le nom, le type ou le solde initial d'un compte.</td></tr>
+  <tr><td class="code">C3</td><td>Supprimer un compte. Refusé si le compte porte des transactions, des échéances ou un objectif.</td></tr>
+  <tr><td class="code">C4</td><td>Monter ou descendre un compte dans la liste ; l'ordre est conservé.</td></tr>
+  <tr><td class="code">C5</td><td>Consulter le solde actuel de chaque compte et le patrimoine total.</td></tr>
+  <tr><td class="code">A1</td><td>Archiver un compte qu'on n'utilise plus : il garde son historique, compte toujours dans le patrimoine, mais n'est plus proposé à la saisie. On peut le ressortir des archives.</td></tr>
+</table>
+
+<h3>Transactions</h3>
+<figure><img class="diagramme" src="diagrammes/cu-transactions.svg">
+<figcaption>Figure 3. Cas d'utilisation des transactions et de l'échange CSV</figcaption></figure>
+<table>
+  <tr><th class="code">Cas</th><th>Description</th></tr>
+  <tr><td class="code">T1</td><td>Saisir une transaction : type (revenu ou dépense), montant, date, compte, description, catégorie.</td></tr>
+  <tr><td class="code">T2</td><td>Modifier une transaction existante.</td></tr>
+  <tr><td class="code">T3</td><td>Supprimer une transaction, après confirmation.</td></tr>
+  <tr><td class="code">T4</td><td>Rechercher dans les descriptions et filtrer par type, période, compte, catégorie, montant minimum et maximum. Les totaux de la sélection s'affichent en bas.</td></tr>
+  <tr><td class="code">T5</td><td>Proposer la catégorie habituellement utilisée pour une description déjà connue (inclus dans T1).</td></tr>
+  <tr><td class="code">V1</td><td>Déplacer de l'argent d'un compte à un autre sans fausser les revenus et dépenses du mois.</td></tr>
+  <tr><td class="code">X1</td><td>Exporter les transactions affichées dans un fichier CSV lisible par un tableur.</td></tr>
+  <tr><td class="code">X2</td><td>Importer des transactions depuis un fichier CSV.</td></tr>
+  <tr><td class="code">X3</td><td>Écarter les lignes déjà présentes et rejeter les lignes invalides, avec un bilan (inclus dans X2).</td></tr>
+</table>
+
+<h3>Catégories</h3>
+<figure><img class="diagramme" src="diagrammes/cu-categories.svg">
+<figcaption>Figure 4. Cas d'utilisation des catégories</figcaption></figure>
+<table>
+  <tr><th class="code">Cas</th><th>Description</th></tr>
+  <tr><td class="code">K1</td><td>Créer une catégorie de revenu ou de dépense, avec une couleur.</td></tr>
+  <tr><td class="code">K2</td><td>Modifier le nom, le type ou la couleur d'une catégorie.</td></tr>
+  <tr><td class="code">K3</td><td>Supprimer une catégorie. Refusé si des transactions ou un budget l'utilisent.</td></tr>
+  <tr><td class="code">K4</td><td>Lister les catégories avec leur nombre de transactions.</td></tr>
+  <tr><td class="code">K5</td><td>Calculer le total d'une catégorie entre deux dates.</td></tr>
+</table>
+
+<h3>Budgets</h3>
+<figure><img class="diagramme" src="diagrammes/cu-budgets.svg">
+<figcaption>Figure 5. Cas d'utilisation des budgets</figcaption></figure>
+<table>
+  <tr><th class="code">Cas</th><th>Description</th></tr>
+  <tr><td class="code">B1</td><td>Créer un budget : un nom, un plafond mensuel et les catégories qu'il couvre.</td></tr>
+  <tr><td class="code">B2</td><td>Modifier un budget.</td></tr>
+  <tr><td class="code">B3</td><td>Supprimer un budget.</td></tr>
+  <tr><td class="code">B4</td><td>Suivre, mois par mois, la somme dépensée dans les catégories du budget.</td></tr>
+  <tr><td class="code">B5</td><td>Signaler le dépassement : la barre passe à l'orange à 80 % du plafond, au rouge au-delà.</td></tr>
+</table>
+
+<h3>Échéances</h3>
+<figure><img class="diagramme" src="diagrammes/cu-echeances.svg">
+<figcaption>Figure 6. Cas d'utilisation des échéances</figcaption></figure>
+<table>
+  <tr><th class="code">Cas</th><th>Description</th></tr>
+  <tr><td class="code">E1</td><td>Créer une échéance : une transaction qui revient chaque semaine, chaque mois ou chaque année (loyer, salaire, abonnement).</td></tr>
+  <tr><td class="code">E2</td><td>Modifier une échéance, la suspendre ou la reprendre, la supprimer. Les transactions déjà créées restent.</td></tr>
+  <tr><td class="code">E3</td><td>À l'ouverture, créer les transactions des échéances dont la date est passée, en rattrapant les dates manquées.</td></tr>
+  <tr><td class="code">E4</td><td>Repérer dans l'historique les dépenses qui reviennent : même description, même montant à 5 % près, dans au moins trois mois différents sur les six derniers.</td></tr>
+  <tr><td class="code">E5</td><td>Transformer une dépense repérée en échéance, formulaire prérempli (étend E4).</td></tr>
+</table>
+
+<h3>Objectifs d'épargne</h3>
+<figure><img class="diagramme" src="diagrammes/cu-objectifs.svg">
+<figcaption>Figure 7. Cas d'utilisation des objectifs</figcaption></figure>
+<table>
+  <tr><th class="code">Cas</th><th>Description</th></tr>
+  <tr><td class="code">O1</td><td>Créer un objectif : un nom, un montant visé, une date, et le compte sur lequel l'argent est mis de côté.</td></tr>
+  <tr><td class="code">O2</td><td>Modifier ou supprimer un objectif.</td></tr>
+  <tr><td class="code">O3</td><td>Voir l'avancement (solde du compte suivi), le temps restant et la somme à mettre de côté chaque mois.</td></tr>
+  <tr><td class="code">O4</td><td>Simuler une épargne placée : capital de départ, versement mensuel, rendement, inflation, durée.</td></tr>
+</table>
+
+<h3>Tableau de bord, rapport et application</h3>
+<figure><img class="diagramme" src="diagrammes/cu-tableau-application.svg">
+<figcaption>Figure 8. Cas d'utilisation transverses</figcaption></figure>
+<table>
+  <tr><th class="code">Cas</th><th>Description</th></tr>
+  <tr><td class="code">S1</td><td>Lancer l'application : la base est ouverte, ou créée avec les catégories par défaut au premier lancement. Les anciennes bases reçoivent les colonnes et tables ajoutées depuis.</td></tr>
+  <tr><td class="code">S2</td><td>Réinitialiser : tout effacer, après confirmation, et revenir aux catégories par défaut.</td></tr>
+  <tr><td class="code">S3</td><td>Consulter le tableau de bord d'un mois : patrimoine, revenus, dépenses, taux d'épargne, budgets, graphiques, échéances à venir.</td></tr>
+  <tr><td class="code">S4</td><td>Passer du thème clair au thème sombre ; le choix est retenu.</td></tr>
+  <tr><td class="code">R1</td><td>Exporter le rapport d'un mois en PDF.</td></tr>
+</table>
+
+<h2 class="saut">2.3 Scénarios détaillés</h2>
+<p>Les cas les plus riches en règles sont décrits ci-dessous sous forme de scénarios.</p>
+
+<div class="scenario"><div class="tete"><span class="code">T1</span>Saisir une transaction</div><dl>
+  <dt>Acteur</dt><dd>Utilisateur</dd>
+  <dt>Précondition</dt><dd>Au moins un compte actif existe.</dd>
+  <dt>Scénario nominal</dt><dd><ol>
+    <li>L'utilisateur ouvre l'écran Transactions et clique sur Nouvelle transaction (ou Ctrl+N).</li>
+    <li>Il choisit Dépense ou Revenu, saisit le montant, la date et le compte.</li>
+    <li>Il tape la description ; l'application complète à partir des descriptions déjà utilisées et propose la catégorie habituelle (T5).</li>
+    <li>Il valide. La transaction est enregistrée, la liste, les soldes et le tableau de bord se mettent à jour.</li></ol></dd>
+  <dt>Alternatives</dt><dd>Montant nul ou négatif, compte ou catégorie manquant : le bouton Enregistrer reste inactif ou un message explique le refus. Si l'utilisateur a déjà choisi une catégorie, la suggestion ne la remplace pas.</dd>
+</dl></div>
+
+<div class="scenario"><div class="tete"><span class="code">V1</span>Faire un virement entre deux comptes</div><dl>
+  <dt>Acteur</dt><dd>Utilisateur</dd>
+  <dt>Précondition</dt><dd>Au moins deux comptes actifs.</dd>
+  <dt>Scénario nominal</dt><dd><ol>
+    <li>Depuis l'écran Comptes, l'utilisateur clique sur Virement.</li>
+    <li>Il choisit le compte de départ et le compte d'arrivée (leurs soldes sont affichés), le montant, la date et une description.</li>
+    <li>L'application enregistre, dans une même transaction SQL, une sortie sur le premier compte et une entrée sur le second, rangées dans les catégories réservées Virement émis et Virement reçu, et liées entre elles.</li></ol></dd>
+  <dt>Postcondition</dt><dd>Le patrimoine total ne change pas ; les revenus, dépenses, budgets et statistiques du mois ignorent ce mouvement.</dd>
+  <dt>Alternatives</dt><dd>Même compte des deux côtés ou montant nul : refus. Si l'une des écritures échoue, rien n'est enregistré. Un virement ne se modifie pas ; le supprimer supprime ses deux moitiés.</dd>
+</dl></div>
+
+<div class="scenario"><div class="tete"><span class="code">C3</span>Supprimer un compte (étendu par A1)</div><dl>
+  <dt>Acteur</dt><dd>Utilisateur</dd>
+  <dt>Scénario nominal</dt><dd><ol>
+    <li>L'utilisateur choisit un compte et clique sur Supprimer.</li>
+    <li>Le compte n'a aucune transaction, échéance ni objectif : après confirmation, il est supprimé.</li></ol></dd>
+  <dt>Extension A1</dt><dd>Le compte porte des transactions : la suppression est refusée pour ne pas perdre l'historique, et la fenêtre propose Archiver le compte. Archiver un compte dont le solde n'est pas nul demande une confirmation supplémentaire.</dd>
+</dl></div>
+
+<div class="scenario"><div class="tete"><span class="code">E3</span>Passer les échéances arrivées à terme</div><dl>
+  <dt>Acteur</dt><dd>Démarrage de l'application</dd>
+  <dt>Scénario nominal</dt><dd><ol>
+    <li>À l'ouverture, l'application parcourt les échéances actives dont la prochaine date est passée ou égale à aujourd'hui.</li>
+    <li>Pour chacune, elle crée une transaction à chaque date manquée et avance la prochaine date selon la fréquence.</li>
+    <li>Un message indique le nombre de transactions ajoutées.</li></ol></dd>
+  <dt>Règles</dt><dd>Les transactions d'une échéance et sa nouvelle date sont enregistrées ensemble ou pas du tout. Au plus 120 dates rattrapées par échéance. Relancer l'application le même jour ne crée rien de plus.</dd>
+</dl></div>
+
+<div class="scenario"><div class="tete"><span class="code">X2</span>Importer un fichier CSV</div><dl>
+  <dt>Acteur</dt><dd>Utilisateur</dd>
+  <dt>Scénario nominal</dt><dd><ol>
+    <li>Sur l'écran Transactions, l'utilisateur clique sur Importer et choisit un fichier.</li>
+    <li>Chaque ligne (date, description, catégorie, compte, type, montant) est lue ; les dates au format 2026-11-15 ou 15/11/2026 et les montants avec espaces ou virgule sont acceptés.</li>
+    <li>Une catégorie absente est créée ; une ligne déjà présente est écartée comme doublon (X3).</li>
+    <li>Un bilan indique les lignes importées, les doublons, les catégories créées et le détail des rejets.</li></ol></dd>
+  <dt>Alternatives</dt><dd>Compte inconnu, date ou montant illisible, catégorie réservée aux virements : la ligne est rejetée avec son numéro et la raison.</dd>
+</dl></div>
+
+<div class="scenario"><div class="tete"><span class="code">R1</span>Exporter le rapport mensuel</div><dl>
+  <dt>Acteur</dt><dd>Utilisateur</dd>
+  <dt>Scénario nominal</dt><dd><ol>
+    <li>Sur le tableau de bord, l'utilisateur choisit le mois et clique sur Rapport PDF.</li>
+    <li>Il choisit l'emplacement du fichier.</li>
+    <li>L'application compose un document de cinq pages (sommaire cliquable, essentiel du mois, patrimoine, dépenses par catégorie, budgets, comptes, échéances à venir, lexique) et l'ouvre.</li></ol></dd>
+</dl></div>
+
+<!-- ============================== 3. Conception ============================== -->
+<h1 id="conception"><span class="num">3</span>Conception</h1>
+<p class="chapeau">Le code suit une organisation en trois couches, la même dans chaque domaine :
+l'entité (les données), son gestionnaire (l'accès à la base) et son écran.</p>
+
+<h2>3.1 Diagrammes de classes</h2>
+<p><b>Modèle.</b> Les entités sont de simples classes de valeur, sans accès à la base. Les relations
+entre elles passent par des identifiants, comme dans le schéma relationnel (figure 9).</p>
+<p><b>Gestionnaires et services.</b> Chaque gestionnaire lit et écrit une table.
+<code>GestionnaireTransaction</code> réalise l'interface <code>IAgregateurTransactions</code> : les
+catégories et les budgets lui demandent des sommes sans dépendre de sa classe concrète (figure 10).</p>
+<p><b>Interface.</b> <code>MainWindow</code> possède les gestionnaires et les sept pages ; chaque page
+ouvre ses fenêtres de saisie (figure 11).</p>
+<h2>3.2 Diagrammes de séquence</h2>
+<p>Quatre scénarios montrent le parcours d'une action à travers les couches : la saisie d'une
+transaction (figure 12), le virement et ses deux écritures dans une même transaction SQL (figure 13),
+le passage des échéances au démarrage (figure 14) et l'export du rapport PDF (figure 15).</p>
+<h2 class="saut">3.3 Schéma de la base de données</h2>
+<p>Sept tables (figure 16). Les clés étrangères sont vérifiées par SQLite
+(<code>PRAGMA foreign_keys = ON</code>) : une catégorie ou un compte utilisés ne peuvent pas
+disparaître (<code>RESTRICT</code>), et supprimer un budget supprime ses liens vers les catégories
+(<code>CASCADE</code>). Les montants sont toujours positifs (<code>CHECK</code>) ; le sens est donné
+par le type.</p>
+<table>
+  <tr><th>Table</th><th>Rôle</th></tr>
+  <tr><td><code>compte</code></td><td>Comptes, avec leur solde initial, leur position dans la liste et l'indicateur d'archivage. Le solde actuel n'est pas stocké : il est recalculé (solde initial, plus les revenus, moins les dépenses).</td></tr>
+  <tr><td><code>categorie</code></td><td>Catégories de revenus et de dépenses. <code>interne = 1</code> marque les deux catégories réservées aux virements.</td></tr>
+  <tr><td><code>transaction_</code></td><td>Mouvements. Le nom évite le mot réservé SQL <code>TRANSACTION</code>. <code>lien_id</code> relie les deux moitiés d'un virement. Index sur le compte, la catégorie et la date.</td></tr>
+  <tr><td><code>budget</code>, <code>budget_categorie</code></td><td>Budgets mensuels et catégories qu'ils couvrent (relation plusieurs à plusieurs).</td></tr>
+  <tr><td><code>echeance</code></td><td>Transactions récurrentes : fréquence, prochaine date, active ou suspendue.</td></tr>
+  <tr><td><code>objectif</code></td><td>Objectifs d'épargne, rattachés au compte qui sert à les suivre.</td></tr>
+</table>
+
+<div class="paysage"><h3>Diagrammes de classes : Modèle</h3>
+<figure><img class="diagramme" src="diagrammes/classes-modele.svg">
+<figcaption>Figure 9. Entités du modèle et énumérations</figcaption></figure></div>
+<div class="paysage"><h3>Gestionnaires et services</h3>
+<figure><img class="diagramme" src="diagrammes/classes-gestion.svg">
+<figcaption>Figure 10. Couche d'accès aux données et services</figcaption></figure></div>
+<div class="paysage"><h3>Interface</h3>
+<figure><img class="diagramme" src="diagrammes/classes-interface.svg">
+<figcaption>Figure 11. Fenêtre principale, écrans et fenêtres de saisie</figcaption></figure></div>
+<div class="paysage"><h3>Diagrammes de séquence : Saisie d'une transaction (T1)</h3>
+<figure><img class="diagramme" src="diagrammes/seq-transaction.svg">
+<figcaption>Figure 12. Saisie d'une transaction, de la fenêtre à la base</figcaption></figure></div>
+<div class="paysage"><h3>Virement entre comptes (V1)</h3>
+<figure><img class="diagramme" src="diagrammes/seq-virement.svg">
+<figcaption>Figure 13. Les deux écritures d'un virement dans une même transaction SQL</figcaption></figure></div>
+<div class="paysage"><h3>Passage des échéances au démarrage (E3)</h3>
+<figure><img class="diagramme" src="diagrammes/seq-echeances.svg">
+<figcaption>Figure 14. Rattrapage des échéances arrivées à terme</figcaption></figure></div>
+<div class="paysage"><h3>Export du rapport mensuel (R1)</h3>
+<figure><img class="diagramme" src="diagrammes/seq-rapport.svg">
+<figcaption>Figure 15. Composition et écriture du rapport PDF</figcaption></figure></div>
+<div class="paysage"><h3>Base de données : Schéma relationnel</h3>
+<figure><img class="diagramme" src="diagrammes/schema-base.svg">
+<figcaption>Figure 16. Schéma relationnel</figcaption></figure></div>
+
+<!-- ============================== 4. Architecture ============================== -->
+<h1 id="architecture"><span class="num">4</span>Architecture et choix techniques</h1>
+
+<h2>4.1 Organisation des fichiers</h2>
+<p>Un dossier par domaine dans <code>qt_widget/</code>. Chaque dossier déclare ses fichiers dans un
+fichier <code>.pri</code> inclus par <code>qt_widget.pro</code> ; Qt Creator affiche ainsi un nœud par
+dossier. Un fichier porte le nom de sa classe.</p>
+<table>
+  <tr><th style="width:32mm">Dossier</th><th>Contenu</th></tr>
+  <tr><td><code>donnees/</code></td><td><code>BaseDeDonnees</code>, <code>FiltreTransaction</code>, <code>IAgregateurTransactions</code></td></tr>
+  <tr><td><code>comptes/</code></td><td><code>Compte</code>, <code>TypeCompte</code>, <code>GestionCompte</code>, <code>ComptesWidget</code>, <code>DialogAjouterCompte</code></td></tr>
+  <tr><td><code>transactions/</code></td><td><code>Transaction</code>, <code>TypeTransaction</code>, <code>GestionnaireTransaction</code>, <code>TransactionsWidget</code>, <code>DialogTransaction</code>, <code>DialogVirement</code></td></tr>
+  <tr><td><code>categories/</code></td><td><code>Categorie</code>, <code>GestionnaireCategories</code>, <code>CategoriesWidget</code></td></tr>
+  <tr><td><code>budgets/</code></td><td><code>Budget</code>, <code>GestionnaireBudgets</code>, <code>BudgetsWidget</code></td></tr>
+  <tr><td><code>echeances/</code></td><td><code>Echeance</code>, <code>GestionnaireEcheances</code>, <code>EcheancesWidget</code>, <code>DialogEcheance</code></td></tr>
+  <tr><td><code>objectifs/</code></td><td><code>Objectif</code>, <code>GestionnaireObjectifs</code>, <code>Simulateur</code>, <code>ObjectifsWidget</code>, <code>DialogObjectif</code></td></tr>
+  <tr><td><code>echanges/</code></td><td><code>EchangeCsv</code></td></tr>
+  <tr><td><code>rapport/</code></td><td><code>RapportMensuel</code>, <code>LiensPdf</code></td></tr>
+  <tr><td><code>tableau_bord/</code></td><td><code>TableauBordWidget</code></td></tr>
+  <tr><td><code>interface/</code></td><td><code>Theme</code> (couleurs, feuille de style, icônes), <code>Format</code> (montants et dates en français)</td></tr>
+  <tr><td><code>ressources/</code></td><td>Icônes SVG et police Outfit (licence SIL Open Font License)</td></tr>
+</table>
+
+<h2>4.2 Décisions de conception</h2>
+<h3>Une seule connexion à la base</h3>
+<p><code>BaseDeDonnees</code> est un singleton : constructeur privé, copie interdite, accès par
+<code>instance()</code>. Toute l'application partage ainsi une connexion SQLite, ce qui évite les
+verrous entre connexions concurrentes et rend les transactions SQL cohérentes d'un gestionnaire à
+l'autre.</p>
+
+<h3>Une interface pour découpler les lots</h3>
+<p>Les catégories (total sur une période) et les budgets (consommation du mois) ont besoin de sommes
+de transactions. Plutôt que de dépendre de <code>GestionnaireTransaction</code>, ils reçoivent un
+<code>IAgregateurTransactions</code> qui n'expose qu'une méthode, <code>somme(filtre)</code>. Le lot 4
+a pu être écrit et compilé avant que le lot 2 soit terminé, et les deux restent remplaçables
+séparément.</p>
+
+<h3>Un filtre commun</h3>
+<p><code>FiltreTransaction</code> rassemble tous les critères possibles (compte, catégorie, type,
+période, montants, texte, exclusion des virements). Il produit la clause <code>WHERE</code> et lie les
+valeurs par requête préparée, ce qui protège des injections SQL. La recherche de l'écran
+Transactions, les totaux du tableau de bord, les budgets et le rapport passent tous par lui.</p>
+
+<h3>Le solde est calculé, pas stocké</h3>
+<p>Stocker le solde obligerait à le tenir à jour à chaque saisie, modification ou suppression, avec un
+risque d'écart. Il est recalculé à la demande par une requête d'agrégation. La même logique donne le
+patrimoine à n'importe quelle date passée, ce qui alimente la courbe sur douze mois.</p>
+
+<h3>Les virements sont deux transactions liées</h3>
+<p>Un virement modifie deux soldes mais n'est ni un revenu ni une dépense. Il est enregistré comme une
+sortie et une entrée, rangées dans deux catégories réservées (<code>interne = 1</code>) et liées par
+<code>lien_id</code>. Les soldes restent justes sans code particulier, et le filtre
+<code>sansVirements</code> les retire des statistiques. Les deux écritures et leur lien sont faits dans
+une même transaction SQL : soit tout est enregistré, soit rien.</p>
+
+<h3>Archiver plutôt que supprimer</h3>
+<p>Supprimer un compte qui porte des transactions effacerait une partie de l'historique et fausserait
+le patrimoine passé. La suppression est donc refusée (règle décidée en réunion), et l'archivage offre
+une sortie : le compte disparaît des listes de saisie mais reste dans les calculs.</p>
+
+<h3>Les écrans se préviennent par signaux</h3>
+<p>Aucun écran n'en connaît un autre. Quand des données changent, l'écran émet un signal
+(<code>donneesModifiees</code>, <code>categoriesChanged</code>, <code>message</code>) que
+<code>MainWindow</code> relie aux méthodes <code>rafraichir()</code> des autres pages. Ajouter un écran
+ne demande de toucher qu'à la fenêtre principale.</p>
+
+<h3>Mise à jour des anciennes bases</h3>
+<p>Les fonctionnalités ajoutées ont demandé de nouvelles colonnes (<code>archive</code>,
+<code>interne</code>, <code>lien_id</code>) et de nouvelles tables. Au lancement,
+<code>BaseDeDonnees::migrer()</code> vérifie chaque colonne avec <code>PRAGMA table_info</code> et
+l'ajoute si besoin : une base créée par une version précédente s'ouvre sans perdre ses données.</p>
+
+<h3>Apparence centralisée</h3>
+<p>Les widgets ne fixent aucune couleur. Ils portent un rôle (propriété <code>role</code> : titre,
+carte, chiffre, primaire, danger) et la feuille de style générée par <code>Theme</code> fait le reste,
+en thème clair comme en thème sombre. Les montants et les dates passent tous par <code>Format</code>
+(<code>12 000 F CFA</code>, <code>8 décembre 2026</code>).</p>
+
+<!-- ============================== 5. Réalisation ============================== -->
+<h1 id="realisation"><span class="num">5</span>Réalisation</h1>
+
+<h2>5.1 Fonctionnalités du sujet</h2>
+<table>
+  <tr><th style="width:30mm">Domaine</th><th>Réalisé</th><th style="width:16mm">État</th></tr>
+  <tr><td>Comptes</td><td>Création, modification, suppression protégée, ordre, solde actuel calculé, patrimoine total, nombre de transactions par compte.</td><td>Fait</td></tr>
+  <tr><td>Transactions</td><td>Saisie, modification, suppression avec confirmation, recherche texte, sept filtres combinables, totaux de la sélection, raccourcis clavier.</td><td>Fait</td></tr>
+  <tr><td>Catégories</td><td>Création, modification, suppression protégée, couleur, nombre de transactions, total sur une période. Quatorze catégories par défaut.</td><td>Fait</td></tr>
+  <tr><td>Budgets</td><td>Plafond mensuel sur plusieurs catégories, consommation du mois choisi, barre de progression avec seuils à 80 % et 100 %.</td><td>Fait</td></tr>
+  <tr><td>Tableau de bord</td><td>Patrimoine, revenus et dépenses du mois, taux d'épargne, budgets en dépassement, six derniers mois, dépenses par catégorie, dernières transactions, navigation de mois en mois.</td><td>Fait</td></tr>
+  <tr><td>Application</td><td>Base créée au premier lancement dans le dossier de données de l'utilisateur, réinitialisation avec confirmation.</td><td>Fait</td></tr>
+</table>
+
+<h2 id="supplementaires">5.2 Fonctionnalités supplémentaires</h2>
+<p>Ces ajouts répondent à des besoins concrets constatés en utilisant l'application. Pour le suivi du
+patrimoine dans le temps, l'équipe s'est inspirée des applications d'agrégation patrimoniale comme
+Finary. Les formules financières s'appuient sur les sources citées en <a href="#references">section 10</a>.</p>
+
+<h3>Virements entre comptes</h3>
+<p>Retirer de l'argent Mobile Money au guichet, ou mettre de côté sur un livret, ne doit pas être
+compté comme une dépense. Le virement (V1) déplace l'argent sans fausser les statistiques. Dans la
+liste des transactions, ses deux moitiés sont signalées et exclues des totaux.</p>
+
+<h3>Archivage des comptes</h3>
+<p>Un ancien compte n'encombre plus les listes de saisie mais garde son historique (A1). Une case
+Afficher les comptes archivés, sous le patrimoine, les fait réapparaître en gris.</p>
+
+<h3>Échéances et repérage des dépenses régulières</h3>
+<p>Loyer, salaire ou abonnement sont saisis une fois comme échéances et créés automatiquement à la
+date prévue (E1 à E3). L'écran Échéances repère aussi dans l'historique les dépenses qui reviennent
+(E4) : même description, montant à 5 % près de la médiane, présent dans au moins trois mois
+différents sur six. Un clic les transforme en échéance (E5). Le tableau de bord affiche les échéances
+des trente prochains jours.</p>
+
+<h3>Objectifs d'épargne et simulateur</h3>
+<p>Un objectif suit le solde d'un compte réservé à l'épargne et indique la somme à mettre de côté
+chaque mois pour l'atteindre à temps (O1 à O3). Le simulateur (O4) projette une épargne placée avec
+intérêts composés chaque mois :</p>
+<div class="formule">valeur = capital × (1 + r)<sup>n</sup> + versement × ((1 + r)<sup>n</sup> − 1) / r<br>
+avec r = (1 + taux annuel)<sup>1/12</sup> − 1, le taux mensuel équivalent, et n = nombre de mois</div>
+<p>Le résultat est aussi donné en francs d'aujourd'hui, en retirant l'inflation, et le rendement réel
+suit l'équation de Fisher (Fisher, 1930) :</p>
+<div class="formule">rendement réel = (1 + rendement nominal) / (1 + inflation) − 1</div>
+<p>L'inflation proposée par défaut est de 2 % par an, le milieu de la fourchette de 1 % à 3 % visée par
+la BCEAO pour l'Union économique et monétaire ouest-africaine ; l'INStaD publie l'indice des prix du
+Bénin pour ajuster cette valeur.</p>
+
+<h3>Taux d'épargne</h3>
+<p>Le tableau de bord et le rapport affichent la part des revenus du mois qui n'a pas été dépensée :
+(revenus − dépenses) / revenus. C'est une version simplifiée, à l'échelle d'une personne, du taux
+d'épargne des ménages défini par l'INSEE comme le rapport entre l'épargne brute et le revenu
+disponible brut.</p>
+
+<h3>Patrimoine sur douze mois</h3>
+<p>Une courbe du tableau de bord montre le patrimoine à la fin de chacun des douze derniers mois,
+recalculé à partir des transactions.</p>
+
+<h3>Rapport mensuel en PDF</h3>
+<p>Le bouton Rapport PDF compose un document de cinq pages signé Ca$hfl00d : l'essentiel du mois en
+une phrase et quatre chiffres, l'évolution du patrimoine, les dépenses par catégorie, les plus grosses
+dépenses, les budgets, les comptes, les échéances du mois suivant et un lexique. Le sommaire est
+cliquable : Qt écrit les liens internes comme des adresses web, la classe <code>LiensPdf</code> les
+réécrit en liens de navigation dans le fichier par une mise à jour incrémentale du PDF.</p>
+<div class="deux">
+  <figure><img class="capture" src="captures/rapport-1.png"><figcaption>Figure 17. Couverture et sommaire du rapport</figcaption></figure>
+  <figure><img class="capture" src="captures/rapport-2.png"><figcaption>Figure 18. L'essentiel du mois et le patrimoine</figcaption></figure>
+</div>
+
+<h3>Échange CSV</h3>
+<p>Export de la liste affichée et import d'un fichier (X1 à X3), au format accepté par Excel et
+LibreOffice : séparateur point-virgule, encodage UTF-8 avec marque d'ordre des octets, champs entre
+guillemets quand ils contiennent un séparateur.</p>
+
+<h3>Confort de saisie</h3>
+<ul>
+  <li>Complétion des descriptions déjà utilisées et catégorie proposée automatiquement (T5).</li>
+  <li>Bouton Ses transactions sur l'écran Comptes : la liste s'ouvre filtrée sur ce compte.</li>
+  <li>Thème clair et thème sombre, choix retenu d'un lancement à l'autre.</li>
+  <li>Raccourcis : Ctrl+1 à Ctrl+7 pour les écrans, Ctrl+N pour un nouvel élément, Suppr pour supprimer la ligne choisie.</li>
+</ul>
+
+<!-- ============================== 6. Manuel ============================== -->
+<h1 id="manuel"><span class="num">6</span>Manuel d'utilisation</h1>
+
+<h2>6.1 Installation</h2>
+<ol>
+  <li>Installer Qt 5.12.12 avec le kit MinGW 7.3 (32 ou 64 bits) et le module Qt Charts.</li>
+  <li>Ouvrir <code>qt_widget/qt_widget.pro</code> dans Qt Creator et choisir le kit.</li>
+  <li>Compiler et lancer (Ctrl+R).</li>
+</ol>
+<p>Au premier lancement, la base <code>cashflood.db</code> est créée dans le dossier de données de
+l'utilisateur (sous Windows : <code>%APPDATA%\Cashflood</code>), avec quatorze catégories par défaut.</p>
+
+<h2>6.2 Prise en main</h2>
+<p>La barre de gauche donne accès aux sept écrans. En bas, deux boutons : changer de thème et
+réinitialiser les données. Les messages de l'application apparaissent quelques secondes en bas de la
+fenêtre.</p>
+<div class="encadre"><p>Ordre conseillé pour démarrer : créer ses comptes avec leur solde actuel,
+saisir quelques transactions, créer les échéances du loyer et du salaire, puis fixer un ou deux
+budgets.</p></div>
+
+<h2>6.3 Tableau de bord</h2>
+<figure><img class="capture" src="captures/clair-1.png" style="width:100%"><figcaption>Figure 19. Tableau de bord</figcaption></figure>
+<p>Les flèches à côté du mois passent au mois précédent ou suivant. La première rangée résume le mois :
+patrimoine total, revenus, dépenses et taux d'épargne, nombre de budgets dépassés. Viennent ensuite
+l'évolution des six derniers mois, la répartition des dépenses par catégorie, les dernières
+transactions (Tout voir ouvre l'écran Transactions) et les budgets du mois (Gérer ouvre l'écran
+Budgets). Le bouton Rapport PDF exporte le rapport du mois affiché.</p>
+<figure><img class="capture" src="captures/clair-1bas.png" style="width:100%"><figcaption>Figure 20. Bas du tableau de bord : patrimoine sur douze mois et échéances à venir</figcaption></figure>
+
+<h2>6.4 Comptes</h2>
+<figure><img class="capture" src="captures/clair-2.png" style="width:100%"><figcaption>Figure 21. Écran des comptes</figcaption></figure>
+<ul>
+  <li><b>Nouveau compte</b> (Ctrl+N) : nom, type et solde initial.</li>
+  <li><b>Modifier</b>, <b>Monter</b>, <b>Descendre</b> : agissent sur la ligne choisie.</li>
+  <li><b>Ses transactions</b> : ouvre l'écran Transactions filtré sur ce compte.</li>
+  <li><b>Virement</b> : déplace de l'argent vers un autre compte.</li>
+  <li><b>Archiver</b> : retire le compte des listes de saisie sans perdre son historique. La case Afficher les comptes archivés le fait réapparaître ; le bouton devient alors Désarchiver.</li>
+  <li><b>Supprimer</b> (Suppr) : possible seulement pour un compte sans transaction ; sinon l'application propose de l'archiver.</li>
+</ul>
+<div class="deux">
+  <figure><img class="capture" src="captures/clair-dlg-virement.png"><figcaption>Figure 22. Fenêtre de virement</figcaption></figure>
+  <figure><img class="capture" src="captures/clair-dlg-transaction.png"><figcaption>Figure 23. Fenêtre de saisie d'une transaction</figcaption></figure>
+</div>
+
+<h2>6.5 Transactions</h2>
+<figure><img class="capture" src="captures/clair-3.png" style="width:100%"><figcaption>Figure 24. Écran des transactions</figcaption></figure>
+<ul>
+  <li><b>Nouvelle transaction</b> (Ctrl+N) : choisir Dépense ou Revenu en haut de la fenêtre, puis le montant, la date, le compte et la description. Si la description a déjà servi, la catégorie habituelle est choisie pour vous ; vous pouvez la changer.</li>
+  <li><b>Filtres</b> : recherche dans les descriptions, type, période, compte, catégorie, montant minimum et maximum. Effacer les filtres revient à la liste complète. Les totaux en bas portent sur la liste affichée, virements exclus.</li>
+  <li><b>Modifier</b> (double-clic) et <b>Supprimer</b> (Suppr). Un virement ne se modifie pas : supprimez-le et refaites-le. Supprimer l'une de ses moitiés supprime l'autre.</li>
+  <li><b>Exporter</b> : enregistre la liste affichée en CSV. <b>Importer</b> : ajoute les transactions d'un fichier CSV aux colonnes <code>Date;Description;Catégorie;Compte;Type;Montant</code>, puis affiche un bilan.</li>
+</ul>
+
+<h2>6.6 Échéances</h2>
+<figure><img class="capture" src="captures/clair-4.png" style="width:100%"><figcaption>Figure 25. Écran des échéances</figcaption></figure>
+<p><b>Nouvelle échéance</b> : type, montant, description, compte, catégorie, fréquence (chaque semaine,
+chaque mois, chaque année) et prochaine date. Le jour venu, la transaction est ajoutée à l'ouverture
+de l'application. <b>Suspendre</b> arrête une échéance sans la supprimer. La carte Dépenses qui
+reviennent liste ce que l'application a repéré dans l'historique ; <b>En faire une échéance</b> ouvre
+le formulaire prérempli.</p>
+
+<h2>6.7 Budgets</h2>
+<figure><img class="capture" src="captures/clair-5.png" style="width:100%"><figcaption>Figure 26. Écran des budgets</figcaption></figure>
+<p>Dans le formulaire Nouveau budget, saisir un nom, un plafond et cocher les catégories visées, puis
+Créer. La liste montre, pour le mois choisi en haut, le plafond, la somme dépensée et une barre qui
+passe à l'orange à 80 % et au rouge au-delà du plafond.</p>
+
+<h2>6.8 Objectifs</h2>
+<figure><img class="capture" src="captures/clair-6.png" style="width:100%"><figcaption>Figure 27. Écran des objectifs et simulateur</figcaption></figure>
+<p><b>Nouvel objectif</b> : nom, montant visé, date et compte suivi. Choisissez un compte réservé à
+cette épargne : l'avancement est son solde. La liste donne le pourcentage atteint, le temps restant et
+la somme à mettre de côté chaque mois. Le simulateur, en bas, se met à jour à chaque changement de
+valeur.</p>
+
+<h2>6.9 Catégories</h2>
+<figure><img class="capture" src="captures/clair-7.png" style="width:100%"><figcaption>Figure 28. Écran des catégories</figcaption></figure>
+<p>Le formulaire Nouvelle catégorie demande un nom, un type et une couleur. Choisir une catégorie
+dans la liste permet de la modifier ou de la supprimer (refusé si elle est utilisée) et de calculer
+son total entre deux dates. Les deux catégories de virement sont réservées et ne se modifient pas.</p>
+
+<h2>6.10 Thème sombre et réinitialisation</h2>
+<figure><img class="capture" src="captures/sombre-1.png" style="width:100%"><figcaption>Figure 29. Tableau de bord en thème sombre</figcaption></figure>
+<p>Le bouton de thème, en bas de la barre latérale, bascule entre clair et sombre. Réinitialiser les
+données efface tout après confirmation et recrée les catégories par défaut ; cette action est
+définitive.</p>
+
+<!-- ============================== 7. Tests ============================== -->
+<h1 id="tests"><span class="num">7</span>Tests et validation</h1>
+
+<h2>7.1 Vérifications automatiques</h2>
+<p>Le projet <code>tests/verifications/verifications.pro</code> compile les sources de l'application
+dans un programme console. Il crée une base neuve dans un dossier temporaire, la remplit (quatre
+comptes, douze mois d'opérations, virements, budgets) et contrôle les règles métier. Il ne touche pas
+à la base de l'utilisateur et renvoie le nombre d'échecs.</p>
+<table>
+  <tr><th>Domaine</th><th>Ce qui est vérifié</th></tr>
+  <tr><td>Saisie</td><td>Enregistrement d'une transaction, refus d'un montant négatif.</td></tr>
+  <tr><td>Comptes</td><td>Archivage (sort des comptes actifs, reste dans la liste, ne change pas le patrimoine), refus de supprimer un compte qui porte des transactions, patrimoine à une date future.</td></tr>
+  <tr><td>Catégories</td><td>Refus de supprimer une catégorie utilisée, protection des catégories de virement, absence de celles-ci dans les listes de saisie.</td></tr>
+  <tr><td>Virements</td><td>Exclusion des dépenses du mois, deux transactions liées, modification refusée, suppression des deux moitiés.</td></tr>
+  <tr><td>Saisie assistée</td><td>Catégorie habituelle d'une description connue, liste des descriptions.</td></tr>
+  <tr><td>Échéances</td><td>Repérage des dépenses régulières, montants trop variables écartés, rattrapage des dates manquées, prochaine date avancée, pas de doublon au second passage.</td></tr>
+  <tr><td>Budgets</td><td>Consommation d'un mois, dépassement signalé.</td></tr>
+  <tr><td>CSV</td><td>Export, réimport sans doublon, import avec champ entre guillemets, compte inconnu et ligne illisible rejetés.</td></tr>
+  <tr><td>Simulateur</td><td>Capital sans rendement, 10 % sur un an, versements seuls, rendement réel nul quand rendement et inflation sont égaux.</td></tr>
+  <tr><td>Rapport</td><td>Export et en-tête du fichier PDF.</td></tr>
+  <tr><td>Réinitialisation</td><td>Plus de compte ni de transaction, catégories de virement recréées.</td></tr>
+</table>
+<div class="encadre"><p><b>Résultat :</b> 42 vérifications, 0 échec, avec Qt 5.12.12 et MinGW 7.3
+32 bits. L'application compile sans erreur ni avertissement avec les kits 32 et 64 bits.</p></div>
+
+<h2>7.2 Vérification visuelle</h2>
+<p>Les sept écrans et les quatre fenêtres de saisie ont été rendus sur une base de démonstration, en
+thème clair et en thème sombre, et relus un par un : soldes, totaux, budgets dépassés, graphiques et
+pages du rapport affichent les valeurs attendues. Les captures du manuel en sont issues.</p>
+
+<h2>7.3 Tests manuels</h2>
+<p>Le fichier <code>docs/tests-manuels.md</code> décrit, écran par écran, les gestes à rejouer à la
+souris et le résultat attendu pour chacun. Il couvre tous les cas d'utilisation de la section 2.</p>
+
+<!-- ============================== 8. Difficultés ============================== -->
+<h1 id="difficultes"><span class="num">8</span>Difficultés rencontrées</h1>
+<table>
+  <tr><th style="width:52mm">Difficulté</th><th>Solution</th></tr>
+  <tr><td>Intégration des quatre branches</td><td>Fichiers du lot 4 hors du dossier du projet et absents du <code>.pro</code>, fichier inexistant déclaré, en-têtes supprimés mais encore inclus. Les fichiers ont été déplacés avec <code>git mv</code> pour garder leur historique, le <code>.pro</code> corrigé et les en-têtes remis.</td></tr>
+  <tr><td>Écarts avec les décisions de réunion</td><td>Type de catégorie en texte au lieu d'un entier, nom de table <code>transactions</code> au lieu de <code>transaction_</code>, champ <code>libelle</code> au lieu de <code>description</code>. Les entités ont été alignées sur le schéma commun lors du lot 1.</td></tr>
+  <tr><td>Standard C++</td><td>Le lot 4 utilisait <code>std::optional</code>, absent de C++11. Le projet est passé en C++17, pris en charge par le MinGW livré avec Qt 5.12.</td></tr>
+  <tr><td>Identifiants des comptes</td><td>Les comptes gardés en mémoire avaient tous l'identifiant -1, ce qui empêchait d'enregistrer une transaction. La base attribue désormais les identifiants (<code>AUTOINCREMENT</code>).</td></tr>
+  <tr><td>Rapport PDF trop long</td><td>La mise en page du texte ne se faisait pas à la même résolution que le dessin : le rapport débordait sur sept à huit pages. La résolution de mise en page est fixée à 72 points par pouce, le rapport tient en cinq pages.</td></tr>
+  <tr><td>Liens du sommaire inactifs</td><td>Qt écrit les ancres internes comme des liens web, que les lecteurs PDF n'ouvrent pas. <code>LiensPdf</code> les remplace par des liens de navigation, en ajoutant une mise à jour à la fin du fichier sans réécrire le reste.</td></tr>
+  <tr><td>Fichier de configuration de Qt Creator versionné</td><td><code>qt_widget.pro.user</code> contient les chemins de chaque machine et créait un conflit à chaque récupération. Il est retiré du dépôt et ignoré.</td></tr>
+</table>
+
+<!-- ============================== 9. Limites ============================== -->
+<h1 id="limites"><span class="num">9</span>Limites et perspectives</h1>
+<h2>Limites connues</h2>
+<ul>
+  <li>Une seule devise, le franc CFA ; pas de conversion.</li>
+  <li>Un seul utilisateur par base, sans mot de passe ni chiffrement du fichier.</li>
+  <li>Les échéances ne sont passées qu'à l'ouverture de l'application : laissée ouverte plusieurs jours, elle attend le prochain lancement.</li>
+  <li>L'affichage sur un écran à mise à l'échelle (125 % ou 150 %) n'a pas été vérifié ; Qt 5.12 n'active pas cette mise à l'échelle par défaut.</li>
+  <li>Le budget est mensuel ; pas de budget hebdomadaire ou annuel.</li>
+</ul>
+<h2>Perspectives</h2>
+<ul>
+  <li>Sauvegarde et restauration de la base en un clic.</li>
+  <li>Import des relevés Mobile Money dans leur format d'origine.</li>
+  <li>Plusieurs devises avec taux de change.</li>
+  <li>Protection de l'accès par mot de passe.</li>
+  <li>Budgets reportant le reste non dépensé sur le mois suivant.</li>
+</ul>
+
+<!-- ============================== 10. Références ============================== -->
+<h1 id="references"><span class="num">10</span>Références</h1>
+<ol>
+  <li>Fisher, I. (1930). <i>The Theory of Interest</i>. New York : Macmillan. Relation entre taux nominal, taux réel et inflation.</li>
+  <li>Banque centrale des États de l'Afrique de l'Ouest (BCEAO). Politique monétaire de l'UEMOA : objectif de stabilité des prix, inflation comprise entre 1 % et 3 %. <code>bceao.int</code></li>
+  <li>Institut national de la statistique et de la démographie du Bénin (INStaD). Indice harmonisé des prix à la consommation. <code>instad.bj</code></li>
+  <li>Institut national de la statistique et des études économiques (INSEE). Définition du taux d'épargne des ménages. <code>insee.fr</code></li>
+  <li>Finary, application d'agrégation et de suivi de patrimoine, source d'inspiration pour le suivi du patrimoine dans le temps. <code>finary.com</code></li>
+  <li>The Qt Company. Documentation de Qt 5.12 : Qt Widgets, Qt SQL, Qt Charts, QPdfWriter. <code>doc.qt.io/qt-5.12</code></li>
+  <li>SQLite. Documentation : clés étrangères, <code>PRAGMA table_info</code>, transactions. <code>sqlite.org/docs.html</code></li>
+  <li>Object Management Group. <i>Unified Modeling Language</i>, version 2.5.1. Notation des diagrammes.</li>
+  <li>Adobe. <i>PDF Reference</i>, sixième édition : mise à jour incrémentale, actions GoTo et destinations nommées.</li>
+</ol>
+
+</body>
+</html>

@@ -7,6 +7,17 @@ Compte::Compte()
       type = TypeCompte::Autre;
       soldeInitial = 0.0;
       position = 0;
+      archive = false;
+}
+
+bool Compte::estArchive() const
+{
+    return archive;
+}
+
+void Compte::setArchive(bool estArchive)
+{
+    archive = estArchive;
 }
 
 bool Compte::estValide() const

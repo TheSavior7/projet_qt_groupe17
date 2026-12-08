@@ -10,6 +10,7 @@ private:
     QString nom;
     TypeTransaction type;
     QString couleur;
+    bool interne;     // réservée aux virements entre comptes, hors statistiques
 
 public:
     Categorie();
@@ -19,11 +20,13 @@ public:
     QString getNom() const;
     TypeTransaction getType() const;
     QString getCouleur() const;
+    bool estInterne() const;
 
     void setId(int id);
     void setNom(QString nom);
     void setType(TypeTransaction type);
     void setCouleur(QString couleur);
+    void setInterne(bool interne);
 };
 
 #endif // CATEGORIE_H

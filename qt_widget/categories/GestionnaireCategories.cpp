@@ -19,6 +19,7 @@ Categorie depuisRequete(const QSqlQuery &q)
     c.setNom(q.value(1).toString());
     c.setType(static_cast<TypeTransaction>(q.value(2).toInt()));
     c.setCouleur(q.value(3).toString());
+    c.setInterne(q.value(4).toInt() != 0);
     return c;
 }
 } // namespace
@@ -66,6 +67,11 @@ bool GestionnaireCategories::modifier(const Categorie &c)
     }
     if (!valider(c))
         return false;
+    const auto avant = trouver(c.getId());
+    if (avant && avant->estInterne()) {
+        m_erreur = "Cette catégorie sert aux virements entre comptes : elle ne se modifie pas.";
+        return false;
+    }
     QSqlQuery q;
     q.prepare("UPDATE categorie SET nom = ?, type = ?, couleur = ? WHERE id = ?");
     q.addBindValue(c.getNom().trimmed());
@@ -83,6 +89,11 @@ bool GestionnaireCategories::modifier(const Categorie &c)
 // (décision 6). La base refuse aussi côté transactions (ON DELETE RESTRICT).
 bool GestionnaireCategories::supprimer(int id)
 {
+    const auto categorie = trouver(id);
+    if (categorie && categorie->estInterne()) {
+        m_erreur = "Cette catégorie sert aux virements entre comptes : elle ne se supprime pas.";
+        return false;
+    }
     const int nbTransactions = nombreTransactions(id);
     const int nbBudgets      = nombreBudgets(id);
     if (nbTransactions > 0 || nbBudgets > 0) {
@@ -104,16 +115,36 @@ bool GestionnaireCategories::supprimer(int id)
 QList<Categorie> GestionnaireCategories::toutes() const
 {
     QList<Categorie> liste;
-    QSqlQuery q("SELECT id, nom, type, couleur FROM categorie ORDER BY nom COLLATE NOCASE");
+    QSqlQuery q("SELECT id, nom, type, couleur, interne FROM categorie ORDER BY nom COLLATE NOCASE");
     while (q.next())
         liste.append(depuisRequete(q));
     return liste;
 }
 
+QList<Categorie> GestionnaireCategories::saisissables() const
+{
+    QList<Categorie> liste;
+    for (const Categorie &c : toutes()) {
+        if (!c.estInterne())
+            liste.append(c);
+    }
+    return liste;
+}
+
+int GestionnaireCategories::idVirement(TypeTransaction type) const
+{
+    QSqlQuery q;
+    q.prepare("SELECT id FROM categorie WHERE interne = 1 AND type = ?");
+    q.addBindValue(static_cast<int>(type));
+    if (q.exec() && q.next())
+        return q.value(0).toInt();
+    return -1;
+}
+
 std::optional<Categorie> GestionnaireCategories::trouver(int id) const
 {
     QSqlQuery q;
-    q.prepare("SELECT id, nom, type, couleur FROM categorie WHERE id = ?");
+    q.prepare("SELECT id, nom, type, couleur, interne FROM categorie WHERE id = ?");
     q.addBindValue(id);
     if (q.exec() && q.next())
         return depuisRequete(q);

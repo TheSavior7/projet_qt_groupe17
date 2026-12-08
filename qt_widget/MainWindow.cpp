@@ -3,6 +3,8 @@
 #include "BudgetsWidget.h"
 #include "CategoriesWidget.h"
 #include "ComptesWidget.h"
+#include "EcheancesWidget.h"
+#include "ObjectifsWidget.h"
 #include "TableauBordWidget.h"
 #include "Theme.h"
 #include "TransactionsWidget.h"
@@ -24,7 +26,12 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , gestionCategories(&gestionTransactions)
     , gestionBudgets(&gestionTransactions)
+    , gestionEcheances(&gestionTransactions)
+    , gestionObjectifs(&gestionCompte)
 {
+    // Les échéances arrivées à date créent leurs transactions avant le premier affichage
+    const int creees = gestionEcheances.appliquer(QDate::currentDate());
+
     setWindowTitle("Ca$hfl00d");
     resize(1280, 820);
     setMinimumSize(1080, 700);
@@ -36,17 +43,22 @@ MainWindow::MainWindow(QWidget *parent)
 
     pile = new QStackedWidget(centre);
     pageTableau = new TableauBordWidget(&gestionCompte, &gestionTransactions,
-                                        &gestionCategories, &gestionBudgets, pile);
-    pageComptes = new ComptesWidget(&gestionCompte, pile);
+                                        &gestionCategories, &gestionBudgets, &gestionEcheances, pile);
+    pageComptes = new ComptesWidget(&gestionCompte, &gestionTransactions, &gestionCategories, pile);
     pageTransactions = new TransactionsWidget(&gestionTransactions, &gestionCompte,
                                               &gestionCategories, pile);
     pageBudgets = new BudgetsWidget(&gestionBudgets, &gestionCategories, pile);
     pageCategories = new CategoriesWidget(&gestionCategories, pile);
+    pageEcheances = new EcheancesWidget(&gestionEcheances, &gestionCompte, &gestionCategories, pile);
+    pageObjectifs = new ObjectifsWidget(&gestionObjectifs, &gestionCompte, pile);
 
+    // L'ordre de la pile est celui de la barre latérale
     pile->addWidget(pageTableau);
     pile->addWidget(pageComptes);
     pile->addWidget(pageTransactions);
+    pile->addWidget(pageEcheances);
     pile->addWidget(pageBudgets);
+    pile->addWidget(pageObjectifs);
     pile->addWidget(pageCategories);
 
     disposition->addWidget(construireBarreLaterale());
@@ -64,16 +76,25 @@ MainWindow::MainWindow(QWidget *parent)
     // Une modification sur un écran peut changer les chiffres des autres
     connect(pageComptes, &ComptesWidget::donneesModifiees, this, &MainWindow::rafraichirTout);
     connect(pageTransactions, &TransactionsWidget::donneesModifiees, this, &MainWindow::rafraichirTout);
+    connect(pageEcheances, &EcheancesWidget::donneesModifiees, this, &MainWindow::rafraichirTout);
     connect(pageBudgets, &BudgetsWidget::donneesModifiees, pageTableau, &TableauBordWidget::rafraichir);
     connect(pageCategories, &CategoriesWidget::categoriesChanged, pageBudgets, &BudgetsWidget::rafraichirCategories);
     connect(pageCategories, &CategoriesWidget::categoriesChanged, pageTransactions, &TransactionsWidget::rafraichirListes);
     connect(pageCategories, &CategoriesWidget::categoriesChanged, pageTableau, &TableauBordWidget::rafraichir);
+    connect(pageCategories, &CategoriesWidget::categoriesChanged, pageEcheances, &EcheancesWidget::rafraichir);
 
     connect(pageComptes, &ComptesWidget::message, this, &MainWindow::afficherMessage);
     connect(pageTransactions, &TransactionsWidget::message, this, &MainWindow::afficherMessage);
+    connect(pageEcheances, &EcheancesWidget::message, this, &MainWindow::afficherMessage);
+    connect(pageObjectifs, &ObjectifsWidget::message, this, &MainWindow::afficherMessage);
+    connect(pageTableau, &TableauBordWidget::message, this, &MainWindow::afficherMessage);
+    connect(pageComptes, &ComptesWidget::ouvrirTransactions, this, [this](int compteId) {
+        pageTransactions->filtrerSurCompte(compteId);
+        afficherPage(2);
+    });
     connect(pageTableau, &TableauBordWidget::demanderPage, this, &MainWindow::afficherPage);
 
-    // Ctrl+1 à Ctrl+5 pour passer d'un écran à l'autre
+    // Ctrl+1 à Ctrl+7 pour passer d'un écran à l'autre
     for (int i = 0; i < pile->count(); i++) {
         auto *raccourci = new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_1 + i), this);
         connect(raccourci, &QShortcut::activated, this, [this, i]() { afficherPage(i); });
@@ -81,6 +102,12 @@ MainWindow::MainWindow(QWidget *parent)
 
     majIcones();
     afficherPage(0);
+
+    if (creees > 0) {
+        QTimer::singleShot(600, this, [this, creees]() {
+            afficherMessage(QString("%1 transaction%2 ajoutée%2 par vos échéances").arg(creees).arg(creees > 1 ? "s" : ""));
+        });
+    }
 }
 
 QWidget *MainWindow::construireBarreLaterale()
@@ -107,8 +134,10 @@ QWidget *MainWindow::construireBarreLaterale()
     colonne->addWidget(ajouterBoutonNav("Tableau de bord", "tableau", 0));
     colonne->addWidget(ajouterBoutonNav("Comptes", "comptes", 1));
     colonne->addWidget(ajouterBoutonNav("Transactions", "transactions", 2));
-    colonne->addWidget(ajouterBoutonNav("Budgets", "budgets", 3));
-    colonne->addWidget(ajouterBoutonNav("Catégories", "categories", 4));
+    colonne->addWidget(ajouterBoutonNav("Échéances", "echeances", 3));
+    colonne->addWidget(ajouterBoutonNav("Budgets", "budgets", 4));
+    colonne->addWidget(ajouterBoutonNav("Objectifs", "objectifs", 5));
+    colonne->addWidget(ajouterBoutonNav("Catégories", "categories", 6));
     connect(groupeNav, QOverload<int>::of(&QButtonGroup::buttonClicked), this, &MainWindow::afficherPage);
 
     colonne->addStretch(1);
@@ -200,6 +229,8 @@ void MainWindow::rafraichirTout()
     pageBudgets->rafraichirCategories();
     pageBudgets->rafraichir();
     pageCategories->rafraichir();
+    pageEcheances->rafraichir();
+    pageObjectifs->rafraichir();
 }
 
 void MainWindow::basculerTheme()
@@ -216,7 +247,8 @@ void MainWindow::reinitialiser()
     boite.setIcon(QMessageBox::Warning);
     boite.setWindowTitle("Réinitialiser les données");
     boite.setText("Effacer toutes les données ?");
-    boite.setInformativeText("Les comptes, les transactions, les budgets et les catégories créées "
+    boite.setInformativeText("Les comptes, les transactions, les échéances, les budgets, les objectifs "
+                             "et les catégories créées "
                              "seront supprimés. Les catégories par défaut seront remises. "
                              "Cette action est définitive.");
     QPushButton *effacer = boite.addButton("Tout effacer", QMessageBox::DestructiveRole);

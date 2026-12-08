@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="460" viewBox="0 0 640 460">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="160.0" y="28.0" width="450.0" height="412.0" rx="6" fill="#fcfdfd" stroke="#3d4650" stroke-width="1.2"/>
+<text x="174.0" y="50.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="600">Tableau de bord, rapport et application</text>
+<ellipse cx="70.0" cy="194.0" rx="9.0" ry="9.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="70.0" y1="203.0" x2="70.0" y2="230.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="55.0" y1="212.0" x2="85.0" y2="212.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="70.0" y1="230.0" x2="58.0" y2="248.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="70.0" y1="230.0" x2="82.0" y2="248.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="70.0" y="264.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle" fill="#1f2328" font-weight="600">Utilisateur</text>
+<ellipse cx="395.0" cy="92.0" rx="100.2" ry="28.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="395.0" y="83.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">S1</text>
+<text x="395.0" y="96.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Lancer l'application</text>
+<text x="395.0" y="109.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">(ouvrir ou créer la base)</text>
+<ellipse cx="395.0" cy="158.0" rx="100.2" ry="21.5" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="395.0" y="155.5" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">S2</text>
+<text x="395.0" y="168.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Réinitialiser les données</text>
+<ellipse cx="395.0" cy="224.0" rx="109.2" ry="21.5" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="395.0" y="221.5" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">S3</text>
+<text x="395.0" y="234.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Consulter le tableau de bord</text>
+<ellipse cx="395.0" cy="290.0" rx="73.5" ry="21.5" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="395.0" y="287.5" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">S4</text>
+<text x="395.0" y="300.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Changer de thème</text>
+<ellipse cx="395.0" cy="356.0" rx="82.4" ry="28.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="395.0" y="347.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">R1</text>
+<text x="395.0" y="360.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Exporter le rapport</text>
+<text x="395.0" y="373.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">mensuel en PDF</text>
+<line x1="92.0" y1="209.0" x2="301.5" y2="102.1" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="209.0" x2="296.1" y2="161.6" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="209.0" x2="286.0" y2="222.9" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="209.0" x2="324.0" y2="284.4" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="209.0" x2="320.8" y2="343.8" stroke="#3d4650" stroke-width="1.2"/>
+</svg>

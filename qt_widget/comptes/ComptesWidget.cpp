@@ -1,7 +1,9 @@
 #include "ComptesWidget.h"
 #include "DialogAjouterCompte.h"
+#include "DialogVirement.h"
 #include "Format.h"
 #include "Theme.h"
+#include <QCheckBox>
 #include <QFont>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -26,8 +28,9 @@ QPushButton *boutonSecondaire(const QString &texte, const QString &icone,
 
 } // namespace
 
-ComptesWidget::ComptesWidget(GestionCompte *comptes, QWidget *parent)
-    : QWidget(parent), m_comptes(comptes)
+ComptesWidget::ComptesWidget(GestionCompte *comptes, GestionnaireTransaction *transactions,
+                             GestionnaireCategories *categories, QWidget *parent)
+    : QWidget(parent), m_comptes(comptes), m_transactions(transactions), m_categories(categories)
 {
     auto *boutonNouveau = new QPushButton("Nouveau compte", this);
     boutonNouveau->setProperty("role", "primaire");
@@ -54,7 +57,17 @@ ComptesWidget::ComptesWidget(GestionCompte *comptes, QWidget *parent)
     ligneCarte->setContentsMargins(20, 20, 20, 20);
     ligneCarte->addLayout(colonnePatrimoine);
     ligneCarte->addStretch(1);
-    ligneCarte->addWidget(m_nombre, 0, Qt::AlignVCenter);
+    // Le nombre de comptes, et dessous la case qui montre les archivés
+    auto *colonneNombre = new QVBoxLayout;
+    colonneNombre->setSpacing(6);
+    colonneNombre->addStretch(1);
+    colonneNombre->addWidget(m_nombre, 0, Qt::AlignRight);
+    m_voirArchives = new QCheckBox("Afficher les comptes archivés", carte);
+    m_voirArchives->setCursor(Qt::PointingHandCursor);
+    connect(m_voirArchives, &QCheckBox::toggled, this, &ComptesWidget::rafraichir);
+    colonneNombre->addWidget(m_voirArchives, 0, Qt::AlignRight);
+    colonneNombre->addStretch(1);
+    ligneCarte->addLayout(colonneNombre);
 
     // Barre d'outils
     m_boutonModifier  = boutonSecondaire("Modifier", "modifier", Theme::couleurs().encre, this);
@@ -62,13 +75,22 @@ ComptesWidget::ComptesWidget(GestionCompte *comptes, QWidget *parent)
     m_boutonDescendre = boutonSecondaire("Descendre", "descendre", Theme::couleurs().encre, this);
     m_boutonSupprimer = boutonSecondaire("Supprimer", "supprimer", Theme::couleurs().rouge, this);
     m_boutonSupprimer->setProperty("role", "danger");
+    m_boutonArchiver  = boutonSecondaire("Archiver", "archiver", Theme::couleurs().encre, this);
+    m_boutonArchiver->setToolTip("Retire le compte des listes de saisie sans perdre son historique");
+    m_boutonVirement  = boutonSecondaire("Virement", "transactions", Theme::couleurs().encre, this);
+    m_boutonVirement->setToolTip("Déplacer de l'argent d'un compte à un autre");
+    m_boutonTransactions = boutonSecondaire("Ses transactions", "recherche", Theme::couleurs().encre, this);
+    m_boutonTransactions->setToolTip("Ouvre l'écran Transactions filtré sur ce compte");
 
     auto *barreOutils = new QHBoxLayout;
     barreOutils->setSpacing(8);
     barreOutils->addWidget(m_boutonModifier);
+    barreOutils->addWidget(m_boutonTransactions);
+    barreOutils->addWidget(m_boutonVirement);
     barreOutils->addWidget(m_boutonMonter);
     barreOutils->addWidget(m_boutonDescendre);
     barreOutils->addStretch(1);
+    barreOutils->addWidget(m_boutonArchiver);
     barreOutils->addWidget(m_boutonSupprimer);
 
     // Tableau
@@ -117,6 +139,9 @@ ComptesWidget::ComptesWidget(GestionCompte *comptes, QWidget *parent)
     connect(m_boutonMonter,    &QPushButton::clicked, this, &ComptesWidget::monter);
     connect(m_boutonDescendre, &QPushButton::clicked, this, &ComptesWidget::descendre);
     connect(m_boutonSupprimer, &QPushButton::clicked, this, &ComptesWidget::supprimer);
+    connect(m_boutonArchiver,  &QPushButton::clicked, this, &ComptesWidget::basculerArchive);
+    connect(m_boutonVirement,  &QPushButton::clicked, this, &ComptesWidget::virement);
+    connect(m_boutonTransactions, &QPushButton::clicked, this, &ComptesWidget::voirTransactions);
     connect(m_table, &QTableWidget::itemSelectionChanged, this, &ComptesWidget::surSelection);
     connect(m_table, &QTableWidget::cellDoubleClicked, this, [this](int, int) { modifier(); });
 
@@ -149,12 +174,30 @@ void ComptesWidget::majBoutons()
     m_boutonSupprimer->setEnabled(choisi);
     m_boutonMonter->setEnabled(choisi && ligne > 0);
     m_boutonDescendre->setEnabled(choisi && ligne >= 0 && ligne < m_table->rowCount() - 1);
+    m_boutonTransactions->setEnabled(choisi);
+    m_boutonArchiver->setEnabled(choisi);
+    m_boutonVirement->setEnabled(m_comptes->comptesActifs().size() >= 2);
+    m_boutonVirement->setToolTip(m_boutonVirement->isEnabled() ? "Déplacer de l'argent d'un compte à un autre"
+                                                               : "Il faut au moins deux comptes actifs");
+
+    const auto compte = choisi ? m_comptes->trouver(idSelectionne()) : std::nullopt;
+    const bool archive = compte && compte->estArchive();
+    m_boutonArchiver->setText(archive ? "Désarchiver" : "Archiver");
 }
 
 void ComptesWidget::rafraichir()
 {
     const int conserve = idSelectionne();
-    const QList<Compte> liste = m_comptes->consulterComptes();
+    const QList<Compte> tous = m_comptes->consulterComptes();
+    QList<Compte> liste;
+    int archives = 0;
+    for (const Compte &c : tous) {
+        if (c.estArchive())
+            archives++;
+        if (!c.estArchive() || m_voirArchives->isChecked())
+            liste.append(c);
+    }
+    m_voirArchives->setVisible(archives > 0);
 
     m_table->blockSignals(true);
     m_table->setRowCount(0);
@@ -175,6 +218,13 @@ void ComptesWidget::rafraichir()
         if (actuel < 0)
             itemActuel->setForeground(Theme::couleurs().rouge);
 
+        // Un compte archivé reste lisible, en gris, avec sa mention
+        if (compte.estArchive()) {
+            itemNom->setText(compte.getNom() + "  (archivé)");
+            itemNom->setForeground(Theme::couleurs().gris);
+            itemType->setForeground(Theme::couleurs().gris);
+        }
+
         auto *itemTransactions =
             new QTableWidgetItem(QString::number(m_comptes->nombreTransactions(compte.getId())));
 
@@ -190,10 +240,12 @@ void ComptesWidget::rafraichir()
     m_table->blockSignals(false);
 
     m_patrimoine->setText(Format::montant(m_comptes->totalActifs()));
-    m_nombre->setText(QString("%1 compte%2").arg(liste.size())
-                                                .arg(liste.size() > 1 ? "s" : ""));
+    QString nombre = QString("%1 compte%2").arg(tous.size()).arg(tous.size() > 1 ? "s" : "");
+    if (archives > 0)
+        nombre += QString(", dont %1 archivé%2").arg(archives).arg(archives > 1 ? "s" : "");
+    m_nombre->setText(nombre);
 
-    const bool vide = liste.isEmpty();
+    const bool vide = tous.isEmpty();
     m_table->setVisible(!vide);
     m_vide->setVisible(vide);
 
@@ -282,6 +334,25 @@ void ComptesWidget::supprimer()
     if (!compte)
         return;
 
+    // Un compte qui porte des transactions ne se supprime pas : on propose de l'archiver
+    const int nb = m_comptes->nombreTransactions(id);
+    if (nb > 0) {
+        QMessageBox boite(this);
+        boite.setIcon(QMessageBox::Information);
+        boite.setWindowTitle("Supprimer le compte");
+        boite.setText(QString("Le compte %1 porte %2 transaction%3.").arg(compte->getNom()).arg(nb).arg(nb > 1 ? "s" : ""));
+        boite.setInformativeText("Le supprimer effacerait son historique et fausserait les budgets passés. "
+                                 "Archivé, il disparaît des listes de saisie mais ses transactions restent.");
+        QPushButton *archiver = boite.addButton("Archiver le compte", QMessageBox::AcceptRole);
+        archiver->setProperty("role", "primaire");
+        QPushButton *annuler = boite.addButton("Annuler", QMessageBox::RejectRole);
+        boite.setDefaultButton(annuler);
+        boite.exec();
+        if (boite.clickedButton() == archiver)
+            basculerArchive();
+        return;
+    }
+
     const QString question = QString("Supprimer le compte %1 ? Cette action ne peut pas être annulée.")
                                  .arg(compte->getNom());
     if (QMessageBox::question(this, "Supprimer", question, QMessageBox::Yes | QMessageBox::No,
@@ -301,4 +372,50 @@ void ComptesWidget::supprimer()
 void ComptesWidget::surSelection()
 {
     majBoutons();
+}
+
+void ComptesWidget::basculerArchive()
+{
+    const auto compte = m_comptes->trouver(idSelectionne());
+    if (!compte)
+        return;
+    const bool archiver = !compte->estArchive();
+
+    // Archiver ne retire pas l'argent du patrimoine : on le dit si le solde n'est pas nul
+    const double solde = m_comptes->solde(compte->getId());
+    if (archiver && qAbs(solde) >= 1) {
+        const QString question = QString("Le compte %1 contient encore %2. Archivé, il continue de compter "
+                                         "dans le patrimoine. L'archiver quand même ?")
+                                     .arg(compte->getNom(), Format::montant(solde));
+        if (QMessageBox::question(this, "Archiver le compte", question, QMessageBox::Yes | QMessageBox::No,
+                                  QMessageBox::Yes) != QMessageBox::Yes)
+            return;
+    }
+
+    if (!m_comptes->archiverCompte(compte->getId(), archiver)) {
+        QMessageBox::warning(this, "Compte", m_comptes->derniereErreur());
+        return;
+    }
+    rafraichir();
+    emit donneesModifiees();
+    emit message(archiver ? "Compte archivé" : "Compte sorti des archives");
+}
+
+void ComptesWidget::virement()
+{
+    DialogVirement dialogue(m_transactions, m_comptes, m_categories, this);
+    if (idSelectionne() > 0)
+        dialogue.choisirSource(idSelectionne());
+    if (dialogue.exec() != QDialog::Accepted)
+        return;
+    rafraichir();
+    emit donneesModifiees();
+    emit message("Virement enregistré");
+}
+
+void ComptesWidget::voirTransactions()
+{
+    const int id = idSelectionne();
+    if (id > 0)
+        emit ouvrirTransactions(id);
 }

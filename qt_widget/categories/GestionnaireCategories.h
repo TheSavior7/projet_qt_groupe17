@@ -14,7 +14,9 @@ public:
     bool creer(Categorie &c);                 // K1 (remplit c.id)
     bool modifier(const Categorie &c);        // K2
     bool supprimer(int id);                   // K3 : refus si utilisée (décision 6)
-    QList<Categorie> toutes() const;          // K4
+    QList<Categorie> toutes() const;          // K4, catégories des virements comprises
+    QList<Categorie> saisissables() const;    // sans les catégories réservées aux virements
+    int idVirement(TypeTransaction type) const;   // catégorie réservée : reçu ou émis
     std::optional<Categorie> trouver(int id) const;
 
     // K5 : lecture via IAgregateurTransactions::somme()

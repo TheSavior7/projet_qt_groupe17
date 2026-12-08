@@ -7,6 +7,8 @@
 #include "GestionnaireTransaction.h"
 #include "GestionnaireCategories.h"
 #include "GestionnaireBudgets.h"
+#include "GestionnaireEcheances.h"
+#include "GestionnaireObjectifs.h"
 
 class QButtonGroup;
 class QLabel;
@@ -18,8 +20,10 @@ class ComptesWidget;
 class TransactionsWidget;
 class BudgetsWidget;
 class CategoriesWidget;
+class EcheancesWidget;
+class ObjectifsWidget;
 
-// Fenêtre principale : une barre latérale à gauche, les cinq écrans à droite.
+// Fenêtre principale : une barre latérale à gauche, les sept écrans à droite.
 // Elle possède les gestionnaires et les passe aux écrans.
 class MainWindow : public QMainWindow
 {
@@ -49,6 +53,8 @@ private:
     GestionnaireTransaction gestionTransactions;
     GestionnaireCategories gestionCategories;
     GestionnaireBudgets gestionBudgets;
+    GestionnaireEcheances gestionEcheances;
+    GestionnaireObjectifs gestionObjectifs;
 
     QStackedWidget *pile;
     QButtonGroup *groupeNav;
@@ -64,6 +70,8 @@ private:
     TransactionsWidget *pageTransactions;
     BudgetsWidget *pageBudgets;
     CategoriesWidget *pageCategories;
+    EcheancesWidget *pageEcheances;
+    ObjectifsWidget *pageObjectifs;
 };
 
 #endif // MAINWINDOW_H

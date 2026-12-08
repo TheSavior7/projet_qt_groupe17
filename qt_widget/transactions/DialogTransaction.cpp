@@ -7,6 +7,7 @@
 #include "Transaction.h"
 #include <QAbstractSpinBox>
 #include <QButtonGroup>
+#include <QCompleter>
 #include <QComboBox>
 #include <QDateEdit>
 #include <QDoubleSpinBox>
@@ -63,7 +64,7 @@ DialogTransaction::DialogTransaction(GestionnaireTransaction *transactions, Gest
     m_date->setDisplayFormat("dd/MM/yyyy");
 
     m_compte = new QComboBox(this);
-    for (const Compte &compte : m_comptes->consulterComptes())
+    for (const Compte &compte : m_comptes->comptesActifs())
         m_compte->addItem(compte.getNom(), compte.getId());
 
     m_categorie = new QComboBox(this);
@@ -71,6 +72,14 @@ DialogTransaction::DialogTransaction(GestionnaireTransaction *transactions, Gest
     m_description = new QLineEdit(this);
     m_description->setMaxLength(120);
     m_description->setPlaceholderText("Ex. : Courses au marché Dantokpa");
+    // Les descriptions déjà tapées sont proposées, et la catégorie suit
+    auto *completion = new QCompleter(m_transactions->descriptionsConnues(), this);
+    completion->setCaseSensitivity(Qt::CaseInsensitive);
+    completion->setFilterMode(Qt::MatchContains);
+    m_description->setCompleter(completion);
+    connect(completion, QOverload<const QString &>::of(&QCompleter::activated), this,
+            &DialogTransaction::suggererCategorie);
+    connect(m_description, &QLineEdit::editingFinished, this, &DialogTransaction::suggererCategorie);
 
     auto *formulaire = new QFormLayout;
     formulaire->setHorizontalSpacing(16);
@@ -78,8 +87,8 @@ DialogTransaction::DialogTransaction(GestionnaireTransaction *transactions, Gest
     formulaire->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     formulaire->addRow(Theme::etiquetteChamp("Date", this), m_date);
     formulaire->addRow(Theme::etiquetteChamp("Compte", this), m_compte);
-    formulaire->addRow(Theme::etiquetteChamp("Catégorie", this), m_categorie);
     formulaire->addRow(Theme::etiquetteChamp("Description", this), m_description);
+    formulaire->addRow(Theme::etiquetteChamp("Catégorie", this), m_categorie);
 
     m_erreur = new QLabel(this);
     m_erreur->setProperty("role", "alerte");
@@ -112,6 +121,7 @@ DialogTransaction::DialogTransaction(GestionnaireTransaction *transactions, Gest
     connect(m_boutonEnregistrer, &QPushButton::clicked, this, &DialogTransaction::enregistrer);
     connect(m_boutonDepense, &QPushButton::toggled, this, &DialogTransaction::changerType);
     connect(m_boutonRevenu, &QPushButton::toggled, this, &DialogTransaction::changerType);
+    connect(m_categorie, QOverload<int>::of(&QComboBox::activated), this, [this]() { m_categorieChoisie = true; });
 
     remplirCategories();
     m_montant->setFocus();
@@ -129,7 +139,7 @@ void DialogTransaction::remplirCategories()
 
     m_categorie->blockSignals(true);
     m_categorie->clear();
-    for (const Categorie &categorie : m_categories->toutes()) {
+    for (const Categorie &categorie : m_categories->saisissables()) {
         if (categorie.getType() != typeChoisi())
             continue;
         QColor couleur(categorie.getCouleur());
@@ -187,6 +197,12 @@ void DialogTransaction::modifier(const Transaction &transaction)
     m_montant->setValue(transaction.getMontant());
     m_date->setDate(transaction.getDate());
 
+    // Une transaction d'un compte archivé se modifie encore : on remet ce compte dans la liste
+    if (m_compte->findData(transaction.getCompteId()) < 0) {
+        if (const auto compte = m_comptes->trouver(transaction.getCompteId()))
+            m_compte->addItem(compte->getNom() + " (archivé)", compte->getId());
+    }
+    m_categorieChoisie = true;
     const int indexCompte = m_compte->findData(transaction.getCompteId());
     if (indexCompte >= 0)
         m_compte->setCurrentIndex(indexCompte);
@@ -221,4 +237,14 @@ void DialogTransaction::enregistrer()
         return;
     }
     accept();
+}
+
+void DialogTransaction::suggererCategorie()
+{
+    if (m_categorieChoisie)
+        return;
+    const int habituelle = m_transactions->categorieHabituelle(m_description->text(), typeChoisi());
+    const int index = m_categorie->findData(habituelle);
+    if (index >= 0)
+        m_categorie->setCurrentIndex(index);
 }

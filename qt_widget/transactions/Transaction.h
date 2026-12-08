@@ -14,6 +14,7 @@ private:
     QDate date;
     QString description;
     TypeTransaction type;
+    int lienId;       // l'autre moitié d'un virement entre comptes, -1 sinon
 
 public:
     Transaction();
@@ -32,8 +33,11 @@ public:
     QDate getDate() const;
     QString getDescription() const;
     TypeTransaction getType() const;
+    int getLienId() const;
+    bool estVirement() const;
 
     void setId(int id);
+    void setLienId(int lienId);
     bool modifierMontant(double montant);
     bool modifierDate(QDate date);
     bool changerCategorie(int categorieId);

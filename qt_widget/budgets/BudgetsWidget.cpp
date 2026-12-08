@@ -176,7 +176,7 @@ void BudgetsWidget::rafraichirCategories()
         cochees.insert(id);
 
     m_listeCategories->clear();
-    for (const Categorie &c : m_categories->toutes()) {
+    for (const Categorie &c : m_categories->saisissables()) {
         if (c.getType() != TypeTransaction::Depense)
             continue;
         auto *item = new QListWidgetItem(Theme::pastille(QColor(c.getCouleur())), c.getNom(), m_listeCategories);

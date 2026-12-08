@@ -26,6 +26,7 @@ public:
 private slots:
     void changerType();
     void enregistrer();
+    void suggererCategorie();
 
 private:
     TypeTransaction typeChoisi() const;
@@ -47,4 +48,5 @@ private:
     QLabel         *m_erreur;
     QPushButton    *m_boutonEnregistrer;
     int             m_id = -1;
+    bool            m_categorieChoisie = false;   // le choix de l'utilisateur passe avant la suggestion
 };

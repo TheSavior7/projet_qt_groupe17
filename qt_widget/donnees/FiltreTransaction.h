@@ -23,6 +23,7 @@ struct FiltreTransaction
     double montantMin = -1;      // négatif : pas de borne
     double montantMax = -1;
     QString texte;               // cherché dans la description
+    bool sansVirements = false;  // true : ignore les virements entre comptes (statistiques)
 
     // Les deux vont ensemble : clauseWhere() écrit des paramètres nommés,
     // lierValeurs() leur donne leur valeur. Jamais de valeur collée dans la requête.

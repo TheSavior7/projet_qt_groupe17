@@ -7,6 +7,7 @@
 #include "GestionnaireCategories.h"
 #include "GestionnaireTransaction.h"
 #include "GestionCompte.h"
+#include "GestionnaireEcheances.h"
 
 class QLabel;
 class QStackedWidget;
@@ -27,10 +28,11 @@ class TableauBordWidget : public QWidget
 public:
     TableauBordWidget(GestionCompte *comptes, GestionnaireTransaction *transactions,
                       GestionnaireCategories *categories, GestionnaireBudgets *budgets,
-                      QWidget *parent = nullptr);
+                      GestionnaireEcheances *echeances, QWidget *parent = nullptr);
 
 signals:
     void demanderPage(int index);   // les boutons Tout voir et Gérer ouvrent un autre écran
+    void message(const QString &texte);
 
 public slots:
     void rafraichir();
@@ -38,6 +40,7 @@ public slots:
 private slots:
     void moisPrecedent();
     void moisSuivant();
+    void exporterRapport();
 
 private:
     QWidget *construireVide();
@@ -48,6 +51,8 @@ private:
     void majBarres();
     void majBudgets();
     void majDernieres();
+    void majPatrimoine();
+    void majAVenir();
 
     double totalMois(const QDate &premierJour, TypeTransaction type, int categorieId = -1) const;
 
@@ -55,6 +60,7 @@ private:
     GestionnaireTransaction *m_transactions;
     GestionnaireCategories *m_categories;
     GestionnaireBudgets *m_budgets;
+    GestionnaireEcheances *m_echeances;
 
     QDate m_mois;   // premier jour du mois affiché
 
@@ -68,6 +74,7 @@ private:
     QLabel *m_revenus;
     QLabel *m_depenses;
     QLabel *m_net;
+    QLabel *m_tauxEpargne;
     QLabel *m_depassements;
     QLabel *m_detailDepassements;
 
@@ -78,6 +85,9 @@ private:
     QString m_texteCentre;
 
     QtCharts::QChartView *m_vueBarres;
+    QtCharts::QChartView *m_vuePatrimoine;
+    QLabel *m_variationPatrimoine;
+    QVBoxLayout *m_listeAVenir;
 
     QVBoxLayout *m_listeBudgets;
     QVBoxLayout *m_listeDernieres;

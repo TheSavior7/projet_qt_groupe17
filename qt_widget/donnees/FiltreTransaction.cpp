@@ -37,6 +37,10 @@ QString FiltreTransaction::clauseWhere() const
     if (!texte.trimmed().isEmpty())
         conditions << "description LIKE :texte";
 
+    // Un virement déplace de l'argent sans en gagner ni en dépenser
+    if (sansVirements)
+        conditions << "categorie_id NOT IN (SELECT id FROM categorie WHERE interne = 1)";
+
     if (conditions.isEmpty())
         return "";
     return " WHERE " + conditions.join(" AND ");

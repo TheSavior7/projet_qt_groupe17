@@ -1,5 +1,6 @@
 #include "GestionnaireTransaction.h"
 #include <QDate>
+#include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QVariant>
@@ -14,6 +15,7 @@ Transaction depuisRequete(const QSqlQuery &q)
                   q.value(5).toString(),               // description, vide si NULL
                   static_cast<TypeTransaction>(q.value(6).toInt()));
     t.setId(q.value(0).toInt());
+    t.setLienId(q.value(7).isNull() ? -1 : q.value(7).toInt());
     return t;
 }
 } // namespace
@@ -93,6 +95,11 @@ bool GestionnaireTransaction::modifierTransaction(const Transaction &transaction
     }
     if (!valider(transaction))
         return false;
+    const auto avant = trouver(transaction.getId());
+    if (avant && avant->estVirement()) {
+        m_erreur = "Un virement ne se modifie pas : supprimez-le puis refaites-le.";
+        return false;
+    }
 
     QSqlQuery q;
     q.prepare("UPDATE transaction_ SET compte_id = ?, categorie_id = ?, montant = ?, date = ?,"
@@ -118,9 +125,13 @@ bool GestionnaireTransaction::supprimerTransaction(int id)
         return false;
     }
 
+    // Supprimer une moitié de virement sans l'autre fausserait les deux soldes
+    const auto t = trouver(id);
     QSqlQuery q;
-    q.prepare("DELETE FROM transaction_ WHERE id = ?");
+    q.prepare("DELETE FROM transaction_ WHERE id = ? OR (id = ? AND ? > 0)");
     q.addBindValue(id);
+    q.addBindValue(t ? t->getLienId() : -1);
+    q.addBindValue(t ? t->getLienId() : -1);
     if (!q.exec()) {
         m_erreur = "Suppression de la transaction impossible : " + q.lastError().text();
         return false;
@@ -131,7 +142,7 @@ bool GestionnaireTransaction::supprimerTransaction(int id)
 std::optional<Transaction> GestionnaireTransaction::trouver(int id) const
 {
     QSqlQuery q;
-    q.prepare("SELECT id, compte_id, categorie_id, montant, date, description, type"
+    q.prepare("SELECT id, compte_id, categorie_id, montant, date, description, type, lien_id"
               " FROM transaction_ WHERE id = ?");
     q.addBindValue(id);
     if (q.exec() && q.next())
@@ -144,7 +155,7 @@ QList<Transaction> GestionnaireTransaction::rechercher(const FiltreTransaction &
     QList<Transaction> liste;
 
     QSqlQuery q;
-    q.prepare("SELECT id, compte_id, categorie_id, montant, date, description, type"
+    q.prepare("SELECT id, compte_id, categorie_id, montant, date, description, type, lien_id"
               " FROM transaction_" + filtre.clauseWhere() + " ORDER BY date DESC, id DESC");
     filtre.lierValeurs(q);
     if (!q.exec()) {
@@ -177,4 +188,71 @@ double GestionnaireTransaction::total(const FiltreTransaction &filtre) const
 double GestionnaireTransaction::somme(const FiltreTransaction &filtre) const
 {
     return total(filtre);
+}
+
+bool GestionnaireTransaction::enregistrerVirement(int source, int destination, double montant,
+                                                  const QDate &date, const QString &description,
+                                                  int categorieEmis, int categorieRecu)
+{
+    if (source == destination) {
+        m_erreur = "Choisissez deux comptes différents.";
+        return false;
+    }
+    const QString texte = description.trimmed().isEmpty() ? "Virement" : description.trimmed();
+    Transaction sortie(source, categorieEmis, montant, date, texte, TypeTransaction::Depense);
+    Transaction entree(destination, categorieRecu, montant, date, texte, TypeTransaction::Revenu);
+    if (!valider(sortie) || !valider(entree))
+        return false;
+
+    // Les deux moitiés ou rien
+    QSqlDatabase bd = QSqlDatabase::database();
+    bd.transaction();
+    if (!enregistrerTransaction(sortie) || !enregistrerTransaction(entree)) {
+        bd.rollback();
+        return false;
+    }
+    QSqlQuery lien;
+    lien.prepare("UPDATE transaction_ SET lien_id = CASE id WHEN ? THEN ? ELSE ? END WHERE id IN (?, ?)");
+    lien.addBindValue(sortie.getId());
+    lien.addBindValue(entree.getId());
+    lien.addBindValue(sortie.getId());
+    lien.addBindValue(sortie.getId());
+    lien.addBindValue(entree.getId());
+    if (!lien.exec()) {
+        m_erreur = "Liaison du virement impossible : " + lien.lastError().text();
+        bd.rollback();
+        return false;
+    }
+    if (!bd.commit()) {
+        m_erreur = "Validation du virement impossible : " + bd.lastError().text();
+        bd.rollback();
+        return false;
+    }
+    return true;
+}
+
+QStringList GestionnaireTransaction::descriptionsConnues() const
+{
+    // Les plus fréquentes d'abord : ce sont celles qu'on retape
+    QStringList liste;
+    QSqlQuery q("SELECT description FROM transaction_ WHERE lien_id IS NULL AND description <> ''"
+                " GROUP BY description COLLATE NOCASE ORDER BY COUNT(*) DESC, MAX(date) DESC");
+    while (q.next())
+        liste << q.value(0).toString();
+    return liste;
+}
+
+int GestionnaireTransaction::categorieHabituelle(const QString &description, TypeTransaction type) const
+{
+    if (description.trimmed().isEmpty())
+        return -1;
+    QSqlQuery q;
+    q.prepare("SELECT categorie_id FROM transaction_"
+              " WHERE description = ? COLLATE NOCASE AND type = ? AND lien_id IS NULL"
+              " GROUP BY categorie_id ORDER BY COUNT(*) DESC, MAX(date) DESC LIMIT 1");
+    q.addBindValue(description.trimmed());
+    q.addBindValue(static_cast<int>(type));
+    if (q.exec() && q.next())
+        return q.value(0).toInt();
+    return -1;
 }

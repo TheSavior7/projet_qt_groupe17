@@ -14,6 +14,7 @@ Compte depuisRequete(const QSqlQuery &q)
     c.setType(static_cast<TypeCompte>(q.value(2).toInt()));
     c.setSoldeInitial(q.value(3).toDouble());
     c.setPosition(q.value(4).toInt());
+    c.setArchive(q.value(5).toInt() != 0);
     return c;
 }
 } // namespace
@@ -57,16 +58,39 @@ bool GestionCompte::ajouterCompte(Compte &compte)
 QList<Compte> GestionCompte::consulterComptes() const
 {
     QList<Compte> liste;
-    QSqlQuery q("SELECT id, nom, type, solde_initial, position FROM compte ORDER BY position, id");
+    QSqlQuery q("SELECT id, nom, type, solde_initial, position, archive FROM compte ORDER BY position, id");
     while (q.next())
         liste.append(depuisRequete(q));
     return liste;
 }
 
+QList<Compte> GestionCompte::comptesActifs() const
+{
+    QList<Compte> liste;
+    for (const Compte &c : consulterComptes()) {
+        if (!c.estArchive())
+            liste.append(c);
+    }
+    return liste;
+}
+
+bool GestionCompte::archiverCompte(int id, bool archiver)
+{
+    QSqlQuery q;
+    q.prepare("UPDATE compte SET archive = ? WHERE id = ?");
+    q.addBindValue(archiver ? 1 : 0);
+    q.addBindValue(id);
+    if (!q.exec() || q.numRowsAffected() == 0) {
+        m_erreur = "Archivage du compte impossible : " + q.lastError().text();
+        return false;
+    }
+    return true;
+}
+
 std::optional<Compte> GestionCompte::trouver(int id) const
 {
     QSqlQuery q;
-    q.prepare("SELECT id, nom, type, solde_initial, position FROM compte WHERE id = ?");
+    q.prepare("SELECT id, nom, type, solde_initial, position, archive FROM compte WHERE id = ?");
     q.addBindValue(id);
     if (q.exec() && q.next())
         return depuisRequete(q);
@@ -107,8 +131,21 @@ bool GestionCompte::supprimerCompte(int id)
     // Une transaction orpheline n'a pas de sens, et la clé étrangère le refuserait de toute façon
     const int nb = nombreTransactions(id);
     if (nb > 0) {
-        m_erreur = QString("Ce compte a encore %1 transaction(s). Supprimez-les ou déplacez-les "
-                           "avant de supprimer le compte.").arg(nb);
+        m_erreur = QString("Ce compte a encore %1 transaction(s). Supprimez-les, ou archivez "
+                           "le compte pour le retirer des listes sans perdre son historique.").arg(nb);
+        return false;
+    }
+
+    // Une échéance ou un objectif qui vise ce compte le retient aussi
+    QSqlQuery liens;
+    liens.prepare("SELECT (SELECT COUNT(*) FROM echeance WHERE compte_id = ?),"
+                  " (SELECT COUNT(*) FROM objectif WHERE compte_id = ?)");
+    liens.addBindValue(id);
+    liens.addBindValue(id);
+    if (liens.exec() && liens.next() && (liens.value(0).toInt() > 0 || liens.value(1).toInt() > 0)) {
+        m_erreur = QString("Ce compte sert encore à %1 échéance(s) et %2 objectif(s). "
+                           "Supprimez-les ou changez leur compte d'abord.")
+                       .arg(liens.value(0).toInt()).arg(liens.value(1).toInt());
         return false;
     }
 
@@ -228,5 +265,35 @@ double GestionCompte::totalActifs() const
         m_erreur = "Impossible de calculer le total des actifs.";
         return 0.0;
     }
+    return q.value(0).toDouble();
+}
+
+double GestionCompte::patrimoineAu(const QDate &date) const
+{
+    // Comme totalActifs, mais les transactions postérieures à la date sont ignorées :
+    // c'est ce que valaient les comptes ce jour-là
+    QSqlQuery q;
+    q.prepare("SELECT (SELECT COALESCE(SUM(solde_initial), 0) FROM compte)"
+              " + (SELECT COALESCE(SUM(CASE type WHEN ? THEN montant ELSE -montant END), 0)"
+              " FROM transaction_ WHERE date <= ?)");
+    q.addBindValue(static_cast<int>(TypeTransaction::Revenu));
+    q.addBindValue(date.toString(Qt::ISODate));
+    if (!q.exec() || !q.next())
+        return 0.0;
+    return q.value(0).toDouble();
+}
+
+double GestionCompte::soldeAu(int compteId, const QDate &date) const
+{
+    QSqlQuery q;
+    q.prepare("SELECT (SELECT solde_initial FROM compte WHERE id = ?)"
+              " + (SELECT COALESCE(SUM(CASE type WHEN ? THEN montant ELSE -montant END), 0)"
+              " FROM transaction_ WHERE compte_id = ? AND date <= ?)");
+    q.addBindValue(compteId);
+    q.addBindValue(static_cast<int>(TypeTransaction::Revenu));
+    q.addBindValue(compteId);
+    q.addBindValue(date.toString(Qt::ISODate));
+    if (!q.exec() || !q.next())
+        return 0.0;
     return q.value(0).toDouble();
 }

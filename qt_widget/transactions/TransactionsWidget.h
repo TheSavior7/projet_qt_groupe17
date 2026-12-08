@@ -37,6 +37,7 @@ public slots:
     void rafraichir();          // relit la liste avec les filtres en cours
     void rafraichirListes();    // recharge les comptes et les catégories des filtres
     void nouvelleTransaction();
+    void filtrerSurCompte(int compteId);   // ouvre la liste sur les seules transactions de ce compte
 
 private slots:
     void modifier();
@@ -44,6 +45,8 @@ private slots:
     void surSelection();
     void effacerFiltres();
     void surPeriode();
+    void exporterCsv();
+    void importerCsv();
 
 private:
     QWidget *construireFiltres();
@@ -74,6 +77,8 @@ private:
     QPushButton *m_boutonNouveau;
     QPushButton *m_boutonModifier;
     QPushButton *m_boutonSupprimer;
+    QPushButton *m_boutonExporter;
+    QPushButton *m_boutonImporter;
     QLabel *m_compteur;
     QTableWidget *m_table;
     QLabel *m_vide;

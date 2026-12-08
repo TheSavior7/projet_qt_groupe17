@@ -150,8 +150,10 @@ void CategoriesWidget::majBoutonCouleur()
 void CategoriesWidget::majBoutons()
 {
     const bool choisie = idSelectionne() > 0;
-    m_boutonModifier->setEnabled(choisie);
-    m_boutonSupprimer->setEnabled(choisie);
+    const int ligne = m_table->currentRow();
+    const bool reservee = choisie && m_table->item(ligne, 0)->data(Qt::UserRole + 1).toBool();
+    m_boutonModifier->setEnabled(choisie && !reservee);
+    m_boutonSupprimer->setEnabled(choisie && !reservee);
     m_boutonTotal->setEnabled(choisie);
     m_boutonTotal->setToolTip(choisie ? QString() : "Sélectionnez une catégorie dans la liste");
     m_titreFormulaire->setText(choisie ? "Modifier la catégorie" : "Nouvelle catégorie");
@@ -195,6 +197,13 @@ void CategoriesWidget::rafraichir()
 
         auto *itemNom = new QTableWidgetItem(Theme::pastille(QColor(c.getCouleur())), c.getNom());
         itemNom->setData(Qt::UserRole, c.getId());
+        itemNom->setData(Qt::UserRole + 1, c.estInterne());
+        if (c.estInterne()) {
+            itemNom->setText(c.getNom() + "  (réservée aux virements)");
+            itemNom->setForeground(couleurs.gris);
+            itemNom->setToolTip("Créée par l'application pour les virements entre comptes. "
+                                "Elle ne compte pas dans les statistiques et ne se modifie pas.");
+        }
         auto *itemType = new QTableWidgetItem(c.getType() == TypeTransaction::Revenu ? "Revenu" : "Dépense");
         itemType->setForeground(c.getType() == TypeTransaction::Revenu ? couleurs.vert : couleurs.gris);
         auto *itemNombre = new QTableWidgetItem(QString::number(m_gestion->nombreTransactions(c.getId())));

@@ -21,5 +21,11 @@
         <file>icones/supprimer.svg</file>
         <file>icones/tableau.svg</file>
         <file>icones/transactions.svg</file>
+        <file>icones/archiver.svg</file>
+        <file>icones/echeances.svg</file>
+        <file>icones/exporter.svg</file>
+        <file>icones/importer.svg</file>
+        <file>icones/objectifs.svg</file>
+        <file>icones/rapport.svg</file>
     </qresource>
 </RCC>

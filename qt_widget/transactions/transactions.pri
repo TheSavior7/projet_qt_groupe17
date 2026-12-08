@@ -5,10 +5,12 @@ HEADERS += \
     $$PWD/TypeTransaction.h \
     $$PWD/GestionnaireTransaction.h \
     $$PWD/TransactionsWidget.h \
-    $$PWD/DialogTransaction.h
+    $$PWD/DialogTransaction.h \
+    $$PWD/DialogVirement.h
 
 SOURCES += \
     $$PWD/Transaction.cpp \
     $$PWD/GestionnaireTransaction.cpp \
     $$PWD/TransactionsWidget.cpp \
-    $$PWD/DialogTransaction.cpp
+    $$PWD/DialogTransaction.cpp \
+    $$PWD/DialogVirement.cpp
