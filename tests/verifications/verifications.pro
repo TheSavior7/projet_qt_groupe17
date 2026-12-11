@@ -17,6 +17,8 @@ include($$APPLI/echeances/echeances.pri)
 include($$APPLI/objectifs/objectifs.pri)
 include($$APPLI/echanges/echanges.pri)
 include($$APPLI/rapport/rapport.pri)
+include($$APPLI/bourse/bourse.pri)
+include($$APPLI/parametres/parametres.pri)
 
 SOURCES += main.cpp
 RESOURCES += $$APPLI/ressources/ressources.qrc
