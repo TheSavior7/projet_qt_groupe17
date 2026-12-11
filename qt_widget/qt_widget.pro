@@ -24,4 +24,7 @@ SOURCES +=     main.cpp     MainWindow.cpp
 
 HEADERS +=     MainWindow.h
 
+# Icône de l'exécutable sous Windows
+RC_ICONS = ressources/cashflood.ico
+
 RESOURCES +=     ressources/ressources.qrc

@@ -45,5 +45,7 @@
         <file>marches/DE40.csv</file>
         <file>marches/XAUUSD.csv</file>
         <file>marches/EURUSD.csv</file>
+        <file>icone/cashflood-256.png</file>
+        <file>icone/cashflood-64.png</file>
     </qresource>
 </RCC>

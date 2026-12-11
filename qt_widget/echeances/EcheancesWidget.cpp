@@ -1,4 +1,5 @@
 #include "EcheancesWidget.h"
+#include "CalendrierEcheances.h"
 #include "DialogEcheance.h"
 #include "Format.h"
 #include "GestionCompte.h"
@@ -12,6 +13,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QShortcut>
+#include <QStackedWidget>
 #include <QTableWidget>
 #include <QVBoxLayout>
 
@@ -73,8 +75,28 @@ EcheancesWidget::EcheancesWidget(GestionnaireEcheances *echeances, GestionCompte
     connect(m_boutonSupprimer, &QPushButton::clicked, this, &EcheancesWidget::supprimer);
 
     m_totalMensuel = Theme::texte("", "etiquette", this);
+    // Deux vues des mêmes échéances : la liste pour les gérer, le calendrier pour voir le mois
+    auto *vueListe = new QPushButton("Liste", this);
+    auto *vueCalendrier = new QPushButton("Calendrier", this);
+    vueListe->setProperty("position", "debut");
+    vueCalendrier->setProperty("position", "fin");
+    vueCalendrier->setIcon(Theme::icone("calendrier", Theme::couleurs().gris));
+    for (QPushButton *b : { vueListe, vueCalendrier }) {
+        b->setProperty("role", "segment");
+        b->setCheckable(true);
+        b->setAutoExclusive(true);
+        b->setCursor(Qt::PointingHandCursor);
+    }
+    vueListe->setChecked(true);
+    auto *segments = new QHBoxLayout;
+    segments->setSpacing(0);
+    segments->addWidget(vueListe);
+    segments->addWidget(vueCalendrier);
+
     auto *barre = new QHBoxLayout;
     barre->setSpacing(8);
+    barre->addLayout(segments);
+    barre->addSpacing(12);
     barre->addWidget(m_totalMensuel, 1);
     barre->addWidget(m_boutonModifier);
     barre->addWidget(m_boutonActive);
@@ -138,7 +160,17 @@ EcheancesWidget::EcheancesWidget(GestionnaireEcheances *echeances, GestionCompte
                                   "Ce qui revient chaque semaine, chaque mois ou chaque année, saisi une seule fois.",
                                   m_boutonNouvelle, this));
     page->addLayout(barre);
-    page->addWidget(m_table, 3);
+    m_calendrier = new CalendrierEcheances(m_echeances, this);
+    m_vues = new QStackedWidget(this);
+    m_vues->addWidget(m_table);
+    m_vues->addWidget(m_calendrier);
+    page->addWidget(m_vues, 3);
+    connect(vueListe, &QPushButton::clicked, this, [this]() { m_vues->setCurrentIndex(0); majBoutons(); });
+    connect(vueCalendrier, &QPushButton::clicked, this, [this]() {
+        m_vues->setCurrentIndex(1);
+        m_calendrier->rafraichir();
+        majBoutons();
+    });
     page->addWidget(carte, 0);
 
     rafraichir();
@@ -154,6 +186,8 @@ int EcheancesWidget::idSelectionne() const
 
 void EcheancesWidget::rafraichir()
 {
+    if (m_calendrier)
+        m_calendrier->rafraichir();
     const int conserve = idSelectionne();
     const Couleurs &c = Theme::couleurs();
 
@@ -271,7 +305,8 @@ void EcheancesWidget::majSuggestions()
 
 void EcheancesWidget::majBoutons()
 {
-    const int id = idSelectionne();
+    // Les boutons agissent sur la ligne choisie : sans liste affichée, il n'y a rien à choisir
+    const int id = (m_vues && m_vues->currentIndex() == 1) ? -1 : idSelectionne();
     m_boutonModifier->setEnabled(id > 0);
     m_boutonSupprimer->setEnabled(id > 0);
     m_boutonActive->setEnabled(id > 0);

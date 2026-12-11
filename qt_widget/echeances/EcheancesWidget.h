@@ -3,7 +3,9 @@
 #include <QWidget>
 #include "GestionnaireEcheances.h"
 
+class CalendrierEcheances;
 class GestionCompte;
+class QStackedWidget;
 class GestionnaireCategories;
 class QLabel;
 class QPushButton;
@@ -47,6 +49,8 @@ private:
     QPushButton *m_boutonActive;
     QPushButton *m_boutonSupprimer;
     QTableWidget *m_table;
+    QStackedWidget *m_vues = nullptr;
+    CalendrierEcheances *m_calendrier = nullptr;
     QLabel *m_vide;
     QLabel *m_totalMensuel;
     QVBoxLayout *m_suggestions;
