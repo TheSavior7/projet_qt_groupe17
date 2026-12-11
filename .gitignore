@@ -17,3 +17,7 @@ Makefile*
 
 # Base de donnees locale
 *.db
+
+# Exception : l'application prête à lancer, livrée avec ses bibliothèques
+!executable/
+!executable/**

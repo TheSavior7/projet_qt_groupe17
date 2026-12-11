@@ -1,0 +1,22 @@
+Ca$hfl00d, version prête à lancer (Windows 64 bits)
+====================================================
+
+Double-cliquer sur Cashflood\Cashflood.exe. Aucune installation de Qt n'est
+nécessaire : les bibliothèques Qt 5.12.12 et MinGW 7.3 sont dans le dossier.
+
+Cette version est un complément. Le projet se compile et se lance aussi
+normalement dans Qt Creator en ouvrant qt_widget\qt_widget.pro.
+
+Contenu du dossier Cashflood :
+  Cashflood.exe            l'application, compilée en mode release
+  Qt5*.dll                 Core, Gui, Widgets, Sql, Charts, Svg
+  lib*.dll                 bibliothèques d'exécution de MinGW
+  platforms, styles        affichage Windows
+  sqldrivers\qsqlite.dll   pilote SQLite
+  imageformats, iconengines  icônes SVG, PNG, JPEG, ICO
+
+La base de données est créée au premier lancement dans
+%APPDATA%\Cashflood\cashflood.db, avec le fichier de réglages reglages.ini.
+Supprimer ce dossier remet l'application à zéro.
+
+Préparé avec : windeployqt --release --no-translations --compiler-runtime
