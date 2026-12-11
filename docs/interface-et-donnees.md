@@ -33,8 +33,7 @@ dossier on retrouve la même suite : l'entité, son gestionnaire (accès à la
 base), puis son écran.
 
 Hors de `qt_widget/` : `tests/unitaires/` (tests Qt Test),
-`tests/verifications/` (vérifications automatiques), `executable/` (version
-prête à lancer), `docs/rapport/` (rapport, diagrammes UML, captures) et `docs/tests-manuels.md`
+`tests/verifications/` (vérifications automatiques), `docs/rapport/` (rapport, diagrammes UML, captures) et `docs/tests-manuels.md`
 (tests à la souris).
 
 ## Données
@@ -121,8 +120,6 @@ annuler et rétablir.
 - Rendu des neuf pages, des fenêtres de saisie, de l'écran d'ouverture et du
   parcours supprimer, annuler, rétablir, dans les sept thèmes, sur les données
   d'exemple : images relues une à une.
-- `executable/Cashflood/Cashflood.exe` lancé sans Qt dans le chemin de
-  recherche.
 - Rapport PDF : 5 pages, structure du fichier et liens du sommaire contrôlés.
 
 ## Pas encore vérifié

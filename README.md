@@ -23,18 +23,13 @@ et ce qui a été ajouté.
 
 ## Lancer
 
-Sans rien installer (Windows 64 bits) : double-cliquer sur
-`executable/Cashflood/Cashflood.exe`. Voir `executable/LISEZMOI.txt`.
-
-Depuis les sources :
-
 1. Installer Qt 5.12.12 avec un kit MinGW 7.3 (32 ou 64 bits) et Qt Charts.
 2. Ouvrir `qt_widget/qt_widget.pro` dans Qt Creator, choisir le kit.
 3. Compiler et lancer (Ctrl+R).
 
 La base `cashflood.db` et le fichier `reglages.ini` sont créés au premier
 lancement dans le dossier de données de l'utilisateur (`%APPDATA%\Cashflood`
-sous Windows). Les deux façons de lancer partagent cette base.
+sous Windows).
 
 ## Vérifier
 

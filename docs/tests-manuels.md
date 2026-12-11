@@ -460,13 +460,6 @@ Faire d'abord la partie 21 (sauvegarde), qui a besoin des données saisies jusqu
 - [ ] **22.5** Paramètres, À propos.
   *Attendu :* version, équipe, encadrant, origine des cours.
 
-## 23. Version prête à lancer
-
-- [ ] **23.1** Fermer Qt Creator. Dans l'Explorateur, ouvrir `executable/Cashflood/` et
-  double-cliquer sur `Cashflood.exe`.
-  *Attendu :* l'application s'ouvre sans message d'erreur sur une bibliothèque manquante, avec
-  les mêmes données que la version lancée depuis Qt Creator.
-
 ## Bilan
 
 | Partie | Résultat | Remarques |
@@ -494,4 +487,3 @@ Faire d'abord la partie 21 (sauvegarde), qui a besoin des données saisies jusqu
 | 20. Bourse | | |
 | 21. Sauvegarde et restauration | | |
 | 22. Thèmes, animations, exemple | | |
-| 23. Version prête à lancer | | |

@@ -172,7 +172,7 @@ table.bilan td:nth-child(3) { color: var(--vert); font-weight: 600; white-space:
       <ol><li>Diagrammes de classes</li><li>Diagrammes de séquence</li><li>Schéma de la base de données</li></ol></li>
     <li><span class="n">4</span><a href="#architecture">Architecture et choix techniques</a></li>
     <li><span class="n">5</span><a href="#realisation">Réalisation</a>
-      <ol><li>Fonctionnalités du sujet</li><li>Ajouts fonctionnels</li><li>Ajouts visuels</li><li>Livraison : exécutable et dépôt</li></ol></li>
+      <ol><li>Fonctionnalités du sujet</li><li>Ajouts fonctionnels</li><li>Ajouts visuels</li><li>Organisation du dépôt</li></ol></li>
     <li><span class="n">6</span><a href="#manuel">Manuel d'utilisation</a></li>
     <li><span class="n">7</span><a href="#tests">Tests et validation</a></li>
     <li><span class="n">8</span><a href="#difficultes">Difficultés rencontrées</a></li>
@@ -209,7 +209,7 @@ du rapport.</p>
 </table>
 <p>Au-delà de ce périmètre, l'équipe a ajouté des fonctionnalités inspirées des applications de suivi
 de patrimoine : virements entre comptes, échéances récurrentes, objectifs d'épargne, suivi boursier,
-rapport mensuel en PDF, sauvegarde, sept thèmes et une version prête à lancer. La
+rapport mensuel en PDF, sauvegarde et sept thèmes. La
 <a href="#bilan">section 1.4</a> les recense toutes et indique où les voir.</p>
 
 <h2>1.3 Organisation de l'équipe</h2>
@@ -231,7 +231,7 @@ tables). Ces décisions ont permis à chacun d'avancer sur son lot sans attendre
 <h2 id="bilan" class="saut">1.4 Bilan : ce qui était demandé, ce qui est fait, ce qui est ajouté</h2>
 <p>Ce tableau est le point d'entrée du rapport. Chaque ligne dit où voir l'élément dans
 l'application et où il est décrit. Il est classé en cinq groupes : A, le sujet ; B, les ajouts
-fonctionnels ; C, les ajouts visuels ; D, la livraison et la qualité ; E, ce qui n'a pas été fait.</p>
+fonctionnels ; C, les ajouts visuels ; D, la qualité et les vérifications ; E, ce qui n'a pas été fait.</p>
 <table class="bilan">
   <tr><th>Élément</th><th style="width:52mm">Où le voir dans l'application</th><th style="width:24mm">Cas</th><th style="width:22mm">Rapport</th></tr>
   <tr class="groupe"><td colspan="4">A. Demandé par le sujet : tout est fait</td></tr>
@@ -262,21 +262,20 @@ fonctionnels ; C, les ajouts visuels ; D, la livraison et la qualité ; E, ce qu
   <tr><td>Charte propre : police Outfit, icônes dessinées, cartes, couleurs par rôle</td><td>Tous les écrans</td><td></td><td>4.2, 5.3</td></tr>
   <tr><td>Sept thèmes, trois clairs et quatre sombres, dont cinq aux noms de lieux du Bénin, avec aperçu</td><td>Paramètres, onglet Personnalisation</td><td>G1</td><td>5.3, 6.11</td></tr>
   <tr><td>Écran d'ouverture animé, animations désactivables</td><td>Au lancement ; Paramètres</td><td>G2</td><td>5.3</td></tr>
-  <tr><td>Icône de l'application</td><td>Barre des tâches, fichier exécutable</td><td></td><td>5.3</td></tr>
+  <tr><td>Icône de l'application</td><td>Barre des tâches, titre de la fenêtre</td><td></td><td>5.3</td></tr>
   <tr><td>Graphiques du tableau de bord : barres, anneau, courbe du patrimoine</td><td>Tableau de bord</td><td></td><td>6.3</td></tr>
   <tr><td>Graphique boursier en chandeliers, volumes, moyennes mobiles, survol</td><td>Écran Bourse</td><td></td><td>5.2, 6.9</td></tr>
   <tr><td>Accueil d'une base vide, messages avec bouton Annuler</td><td>Tableau de bord vide ; bas de la fenêtre</td><td></td><td>6.2, 6.5</td></tr>
   <tr><td>Barre latérale, Paramètres en bas, raccourcis Ctrl+1 à Ctrl+9</td><td>Toute l'application</td><td></td><td>6.2</td></tr>
 
-  <tr class="groupe"><td colspan="4">D. Livraison et qualité</td></tr>
-  <tr><td>Version prête à lancer sous Windows, sans installer Qt</td><td>Dossier <code>executable/</code> du dépôt</td><td></td><td>5.4, 6.1</td></tr>
+  <tr class="groupe"><td colspan="4">D. Qualité et vérifications</td></tr>
   <tr><td>Tests unitaires Qt Test : 24 fonctions, 32 et 64 bits</td><td>Dossier <code>tests/unitaires/</code></td><td></td><td>7.1</td></tr>
   <tr><td>Programme de 42 vérifications sur une base neuve</td><td>Dossier <code>tests/verifications/</code></td><td></td><td>7.2</td></tr>
   <tr><td>Tests manuels écran par écran</td><td><code>docs/tests-manuels.md</code></td><td></td><td>7.4</td></tr>
   <tr><td>Diagrammes UML : cas d'utilisation, classes, séquences, schéma</td><td><code>docs/rapport/diagrammes/</code></td><td></td><td>2, 3</td></tr>
   <tr><td>Compilation sans erreur ni avertissement en 32 et 64 bits</td><td>Qt Creator, kits MinGW 7.3</td><td></td><td>7</td></tr>
 
-  <tr class="groupe"><td colspan="4">E. Non fait, ou écarté volontairement</td></tr>
+  <tr class="groupe" style="break-before:page"><td colspan="4">E. Non fait, ou écarté volontairement</td></tr>
   <tr><td>Protection par mot de passe et chiffrement du fichier</td><td colspan="3">Écarté : hors du sujet, et un mot de passe perdu rendrait les données illisibles.</td></tr>
   <tr><td>Plusieurs devises pour les comptes</td><td colspan="3">Écarté : les comptes restent en F CFA. Seuls les cours de bourse sont convertis.</td></tr>
   <tr><td>Photo d'un reçu jointe à une transaction</td><td colspan="3">Écarté pour garder une base légère.</td></tr>
@@ -790,7 +789,7 @@ guillemets quand ils contiennent un séparateur.</p>
 
 <h2>5.3 Ajouts visuels</h2>
 <h3>Une charte commune</h3>
-<p>L'application a sa propre identité : la police Outfit, embarquée dans l'exécutable, des icônes
+<p>L'application a sa propre identité : la police Outfit, embarquée dans les ressources du projet, des icônes
 dessinées en SVG pour la barre latérale et les boutons, des cartes à coins arrondis et une couleur
 d'accent par thème. Aucun écran ne fixe de couleur : chacun porte des rôles, et le thème choisi
 fournit les couleurs. Les montants s'affichent avec une espace entre les milliers
@@ -807,23 +806,13 @@ par les règles d'accessibilité WCAG, ce que vérifie un test unitaire.</p>
 <h3>Écran d'ouverture et icône</h3>
 <p>Au lancement, le nom Ca$hfl00d s'inscrit dans une pastille, qui s'ouvre ensuite sur le tableau
 de bord ; l'ensemble dure 2,6 secondes et se coupe dans les Paramètres. L'application a aussi sa
-propre icône, visible dans la barre des tâches et sur le fichier exécutable.</p>
+propre icône, visible dans la barre des tâches et dans le titre de la fenêtre.</p>
 <figure><img class="capture" src="captures/planche-ouverture.png" style="width:100%"><figcaption>Figure 24. Écran d'ouverture à 0,5 s, 1,2 s, 2,2 s et 2,45 s</figcaption></figure>
 
-<h2 id="livraison">5.4 Livraison : exécutable et dépôt</h2>
-<p>En plus du projet Qt Creator, le dépôt contient une version prête à lancer sous Windows, pour
-essayer l'application sans installer Qt :</p>
+<h2 id="livraison">5.4 Organisation du dépôt</h2>
+<p>Le dépôt contient le projet Qt Creator, ses tests et sa documentation :</p>
 <table>
-  <tr><th style="width:62mm">Chemin dans le dépôt</th><th>Contenu</th></tr>
-  <tr><td><code>executable/Cashflood/Cashflood.exe</code></td><td>L'application compilée en 64 bits, mode release. Un double-clic suffit.</td></tr>
-  <tr><td><code>executable/Cashflood/</code></td><td>Les bibliothèques Qt et MinGW nécessaires, rassemblées par l'outil <code>windeployqt</code> de Qt (31 Mo).</td></tr>
-  <tr><td><code>executable/LISEZMOI.txt</code></td><td>Mode d'emploi en quelques lignes.</td></tr>
-</table>
-<p>La version lancée ainsi utilise la même base que celle compilée dans Qt Creator, dans
-<code>%APPDATA%\Cashflood</code>. Elle a été lancée sur une session dont le chemin de recherche ne
-contient pas Qt, pour vérifier qu'aucune bibliothèque ne manque.</p>
-<table>
-  <tr><th style="width:62mm">Autres dossiers</th><th>Contenu</th></tr>
+  <tr><th style="width:62mm">Dossier</th><th>Contenu</th></tr>
   <tr><td><code>qt_widget/</code></td><td>Le code source et le projet <code>qt_widget.pro</code>.</td></tr>
   <tr><td><code>tests/</code></td><td>Tests unitaires Qt Test et programme de vérifications (chapitre 7).</td></tr>
   <tr><td><code>docs/</code></td><td>Ce rapport, ses diagrammes et captures, les tests manuels, les notes de conception.</td></tr>
@@ -833,17 +822,11 @@ contient pas Qt, pour vérifier qu'aucune bibliothèque ne manque.</p>
 <h1 id="manuel"><span class="num">6</span>Manuel d'utilisation</h1>
 
 <h2>6.1 Installation</h2>
-<p>Deux façons de lancer l'application :</p>
-<ol>
-  <li><b>Sans rien installer</b> (Windows 64 bits) : ouvrir le dossier <code>executable/Cashflood/</code>
-  du dépôt et double-cliquer sur <code>Cashflood.exe</code>.</li>
-  <li><b>Depuis les sources</b> : installer Qt 5.12.12 avec le kit MinGW 7.3 (32 ou 64 bits) et le
-  module Qt Charts, ouvrir <code>qt_widget/qt_widget.pro</code> dans Qt Creator, choisir le kit,
-  compiler et lancer (Ctrl+R).</li>
-</ol>
+<p>Installer Qt 5.12.12 avec le kit MinGW 7.3 (32 ou 64 bits) et le module Qt Charts, ouvrir
+<code>qt_widget/qt_widget.pro</code> dans Qt Creator, choisir le kit, compiler et lancer (Ctrl+R).</p>
 <p>Au premier lancement, la base <code>cashflood.db</code> est créée dans le dossier de données de
 l'utilisateur (sous Windows : <code>%APPDATA%\Cashflood</code>), avec quatorze catégories par défaut et
-les cours de bourse fournis. Les deux façons de lancer partagent cette base.</p>
+les cours de bourse fournis.</p>
 
 <h2>6.2 Prise en main</h2>
 <p>La barre de gauche donne accès aux huit écrans de gestion (Ctrl+1 à Ctrl+8) ; le bouton
@@ -1053,7 +1036,6 @@ souris et le résultat attendu pour chacun. Il couvre tous les cas d'utilisation
   <li>L'affichage sur un écran à mise à l'échelle (125 % ou 150 %) n'a pas été vérifié. Qt 5.12 n'active pas cette mise à l'échelle par défaut, et quand on l'active il arrondit 150 % à 200 %, ce qui agrandit trop l'interface.</li>
   <li>L'application n'existe qu'en français.</li>
   <li>L'annulation porte sur les actions de l'écran Transactions ; un virement créé depuis l'écran Comptes, les comptes, budgets et échéances ne s'annulent pas.</li>
-  <li>La version prête à lancer est en 64 bits ; en 32 bits, il faut compiler depuis les sources.</li>
   <li>Le budget est mensuel ; pas de budget hebdomadaire ou annuel.</li>
 </ul>
 <h2>Perspectives</h2>
