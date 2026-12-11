@@ -1,40 +1,56 @@
 # Ca$hfl00d
 
-Application de bureau de gestion de budget personnel, projet du groupe 17.
-C++17, Qt 5.12 (Widgets, SQL, Charts) et SQLite.
+Application de bureau de gestion de budget personnel, projet du groupe 17 (IFRI).
+C++17, Qt 5.12 (Widgets, SQL, Charts, Test) et SQLite.
 
 ## Fonctionnalités
 
 - Comptes (Mobile Money, espèces, épargne, banque), soldes et patrimoine,
   archivage, virements entre comptes.
-- Transactions : saisie, recherche, filtres, export et import CSV.
-- Catégories et budgets mensuels avec alerte de dépassement.
-- Échéances récurrentes et repérage des dépenses régulières.
+- Transactions : saisie, recherche, filtres, export et import CSV,
+  annuler et rétablir (Ctrl+Z, Ctrl+Y).
+- Catégories et budgets mensuels, alerte avant de dépasser un plafond.
+- Échéances récurrentes, calendrier, repérage des dépenses régulières.
 - Objectifs d'épargne et simulateur (intérêts composés, inflation).
-- Tableau de bord du mois et rapport mensuel en PDF.
-- Thème clair et thème sombre.
+- Bourse : huit titres avec leurs cours de 2019 à 2026 fournis avec
+  l'application, positions, plus-value en F CFA, graphique en chandeliers.
+- Tableau de bord du mois, solde prévu, rapport mensuel en PDF.
+- Paramètres : sept thèmes, animations, sauvegarde et restauration,
+  données d'exemple, réinitialisation.
 
-## Compiler et lancer
+Le rapport (section 1.4) classe tout ce qui était demandé, ce qui est fait
+et ce qui a été ajouté.
+
+## Lancer
+
+Sans rien installer (Windows 64 bits) : double-cliquer sur
+`executable/Cashflood/Cashflood.exe`. Voir `executable/LISEZMOI.txt`.
+
+Depuis les sources :
 
 1. Installer Qt 5.12.12 avec un kit MinGW 7.3 (32 ou 64 bits) et Qt Charts.
 2. Ouvrir `qt_widget/qt_widget.pro` dans Qt Creator, choisir le kit.
 3. Compiler et lancer (Ctrl+R).
 
-La base `cashflood.db` est créée au premier lancement dans le dossier de
-données de l'utilisateur (`%APPDATA%\Cashflood` sous Windows).
+La base `cashflood.db` et le fichier `reglages.ini` sont créés au premier
+lancement dans le dossier de données de l'utilisateur (`%APPDATA%\Cashflood`
+sous Windows). Les deux façons de lancer partagent cette base.
 
 ## Vérifier
 
-- Vérifications automatiques : ouvrir `tests/verifications/verifications.pro`,
-  compiler et lancer. Le programme affiche chaque contrôle et renvoie le
-  nombre d'échecs.
-- Tests à la souris : `docs/tests-manuels.md`.
+Ouvrir `tests/tests.pro` dans Qt Creator, qui contient deux projets :
+
+- `unitaires` : tests Qt Test (24 fonctions), sur une base temporaire.
+- `verifications` : 42 contrôles des règles métier sur une base remplie.
+  Le programme affiche chaque contrôle et renvoie le nombre d'échecs.
+
+Tests à la souris : `docs/tests-manuels.md`.
 
 ## Documentation
 
 | Fichier | Contenu |
 |---|---|
-| `docs/rapport/Rapport-Cashflood-groupe17.pdf` | Rapport du projet : UML, conception, manuel, tests |
+| `docs/rapport/Rapport-Cashflood-groupe17.pdf` | Rapport du projet : bilan, UML, conception, manuel, tests |
 | `docs/interface-et-donnees.md` | Organisation du code, données, écrans |
 | `docs/lot1-modele-persistance.md` | Modèle et base de données (lot 1) |
 | `docs/etat-des-lieux.md` | Intégration des lots |
@@ -43,5 +59,5 @@ données de l'utilisateur (`%APPDATA%\Cashflood` sous Windows).
 
 ## Branches
 
-`integration` réunit le travail de tous les lots et sert de base. Partir de
-cette branche pour toute nouvelle modification.
+`main` est la branche rendue. `integration` a servi à réunir les lots ; elle
+est à jour avec `main`.

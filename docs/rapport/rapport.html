@@ -129,6 +129,9 @@ figcaption { font-size: 9pt; color: var(--gris); margin-top: 2mm; }
 .formule { font-family: Consolas, "Courier New", monospace; background: var(--gris-pale); padding: 2.5mm 4mm; margin: 2mm 0 4mm; font-size: 9.8pt; }
 .sans-coupure { break-inside: avoid; }
 .saut { break-before: page; }
+table.bilan td { padding: 1.4mm 2.5mm; }
+table.bilan tr.groupe td { background: var(--encre); color: #fff; font-weight: 600; padding: 1.8mm 2.5mm; }
+table.bilan td:nth-child(3) { color: var(--vert); font-weight: 600; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -151,7 +154,7 @@ figcaption { font-size: 9pt; color: var(--gris); margin-top: 2mm; }
       <tr><th>Encadrant</th><td>Armand ACCROMBESSI</td></tr>
       <tr><th>Établissement</th><td>IFRI</td></tr>
       <tr><th>Date de remise</th><td>11 décembre 2026</td></tr>
-      <tr><th>Dépôt</th><td><code>github.com/TheSavior7/projet_qt_groupe17</code>, branche <code>integration</code></td></tr>
+      <tr><th>Dépôt</th><td><code>github.com/TheSavior7/projet_qt_groupe17</code>, branche <code>main</code></td></tr>
     </table>
     <div class="bas">Environnement : Qt 5.12.12, compilateur MinGW 7.3 (32 et 64 bits), C++17, SQLite par le module Qt SQL.</div>
   </div>
@@ -162,14 +165,14 @@ figcaption { font-size: 9pt; color: var(--gris); margin-top: 2mm; }
   <h1 style="break-before:avoid">Sommaire</h1>
   <ol>
     <li><span class="n">1</span><a href="#introduction">Introduction</a>
-      <ol><li>Contexte et objectif</li><li>Périmètre demandé</li><li>Organisation de l'équipe</li></ol></li>
+      <ol><li>Contexte et objectif</li><li>Périmètre demandé</li><li>Organisation de l'équipe</li><li><a href="#bilan">Bilan : ce qui était demandé, ce qui est fait, ce qui est ajouté</a></li></ol></li>
     <li><span class="n">2</span><a href="#analyse">Analyse : cas d'utilisation</a>
       <ol><li>Vue d'ensemble</li><li>Diagrammes par domaine</li><li>Scénarios détaillés</li></ol></li>
     <li><span class="n">3</span><a href="#conception">Conception</a>
       <ol><li>Diagrammes de classes</li><li>Diagrammes de séquence</li><li>Schéma de la base de données</li></ol></li>
     <li><span class="n">4</span><a href="#architecture">Architecture et choix techniques</a></li>
     <li><span class="n">5</span><a href="#realisation">Réalisation</a>
-      <ol><li>Fonctionnalités du sujet</li><li>Fonctionnalités supplémentaires</li></ol></li>
+      <ol><li>Fonctionnalités du sujet</li><li>Ajouts fonctionnels</li><li>Ajouts visuels</li><li>Livraison : exécutable et dépôt</li></ol></li>
     <li><span class="n">6</span><a href="#manuel">Manuel d'utilisation</a></li>
     <li><span class="n">7</span><a href="#tests">Tests et validation</a></li>
     <li><span class="n">8</span><a href="#difficultes">Difficultés rencontrées</a></li>
@@ -205,14 +208,15 @@ du rapport.</p>
   <tr><td>Tableau de bord et application</td><td>Voir la situation du mois en un coup d'œil ; ouvrir ou créer la base au lancement ; tout réinitialiser.</td><td>S1 à S3</td></tr>
 </table>
 <p>Au-delà de ce périmètre, l'équipe a ajouté des fonctionnalités inspirées des applications de suivi
-de patrimoine : virements entre comptes, archivage, échéances récurrentes, objectifs d'épargne avec
-simulateur, rapport mensuel en PDF et échange de fichiers CSV. Elles sont décrites en
-<a href="#supplementaires">section 5.2</a>.</p>
+de patrimoine : virements entre comptes, échéances récurrentes, objectifs d'épargne, suivi boursier,
+rapport mensuel en PDF, sauvegarde, sept thèmes et une version prête à lancer. La
+<a href="#bilan">section 1.4</a> les recense toutes et indique où les voir.</p>
 
 <h2>1.3 Organisation de l'équipe</h2>
 <p>Le travail a été découpé en quatre lots, chacun confié à un membre et développé sur sa propre
 branche. Les branches ont ensuite été réunies par fusion Git sur la branche <code>integration</code>,
-en conservant l'historique et l'auteur de chaque commit.</p>
+en conservant l'historique et l'auteur de chaque commit, puis sur <code>main</code>, la branche
+rendue.</p>
 <table>
   <tr><th style="width:12mm">Lot</th><th>Contenu</th><th style="width:40mm">Membre</th><th style="width:36mm">Compte Git</th></tr>
   <tr><td class="code">1</td><td>Modèle et persistance : base SQLite, schéma, migrations, réinitialisation, filtre de recherche, interface d'agrégation. Intégration des lots, fenêtre principale, écrans, thème, fonctionnalités supplémentaires.</td><td>Duvalier SEWADE</td><td>Drakenarl</td></tr>
@@ -224,6 +228,62 @@ en conservant l'historique et l'auteur de chaque commit.</p>
 communes (solde calculé et non stocké, refus de supprimer un compte ou une catégorie utilisés, nom des
 tables). Ces décisions ont permis à chacun d'avancer sur son lot sans attendre les autres.</p>
 
+<h2 id="bilan" class="saut">1.4 Bilan : ce qui était demandé, ce qui est fait, ce qui est ajouté</h2>
+<p>Ce tableau est le point d'entrée du rapport. Chaque ligne dit où voir l'élément dans
+l'application et où il est décrit. Il est classé en cinq groupes : A, le sujet ; B, les ajouts
+fonctionnels ; C, les ajouts visuels ; D, la livraison et la qualité ; E, ce qui n'a pas été fait.</p>
+<table class="bilan">
+  <tr><th>Élément</th><th style="width:52mm">Où le voir dans l'application</th><th style="width:24mm">Cas</th><th style="width:22mm">Rapport</th></tr>
+  <tr class="groupe"><td colspan="4">A. Demandé par le sujet : tout est fait</td></tr>
+  <tr><td>Comptes : créer, modifier, supprimer, ordonner, solde et patrimoine</td><td>Écran Comptes</td><td>C1 à C5</td><td>2.2, 6.4</td></tr>
+  <tr><td>Transactions : saisir, modifier, supprimer, rechercher et filtrer</td><td>Écran Transactions</td><td>T1 à T4</td><td>2.2, 6.5</td></tr>
+  <tr><td>Catégories : gérer la liste, total sur une période</td><td>Écran Catégories</td><td>K1 à K5</td><td>2.2, 6.10</td></tr>
+  <tr><td>Budgets : plafond mensuel sur plusieurs catégories, suivi, dépassement</td><td>Écran Budgets</td><td>B1 à B5</td><td>2.2, 6.7</td></tr>
+  <tr><td>Tableau de bord du mois</td><td>Écran Tableau de bord</td><td>S3</td><td>2.2, 6.3</td></tr>
+  <tr><td>Base créée au premier lancement, réinitialisation</td><td>Au lancement ; Paramètres, onglet Données</td><td>S1, S2</td><td>2.2, 6.11</td></tr>
+
+  <tr class="groupe"><td colspan="4">B. Ajouts fonctionnels</td></tr>
+  <tr><td>Virements entre comptes, exclus des revenus et dépenses</td><td>Comptes, bouton Virement</td><td>V1</td><td>5.2, 6.4</td></tr>
+  <tr><td>Archivage d'un compte qu'on n'utilise plus</td><td>Comptes, bouton Archiver</td><td>A1</td><td>5.2, 6.4</td></tr>
+  <tr><td>Catégorie proposée d'après la description</td><td>Fenêtre de saisie d'une transaction</td><td>T5</td><td>5.2, 6.5</td></tr>
+  <tr><td>Annuler et rétablir une saisie, une modification ou une suppression</td><td>Ctrl+Z, Ctrl+Y ; bouton Annuler du message</td><td>T6</td><td>5.2, 6.5</td></tr>
+  <tr><td>Échéances récurrentes, rattrapage au démarrage, repérage des dépenses qui reviennent</td><td>Écran Échéances</td><td>E1 à E5</td><td>5.2, 6.6</td></tr>
+  <tr><td>Calendrier des échéances</td><td>Échéances, bouton Calendrier</td><td>E6</td><td>5.2, 6.6</td></tr>
+  <tr><td>Alerte avant de dépasser un budget, pendant la saisie</td><td>Fenêtre de saisie d'une dépense</td><td>B6</td><td>5.2, 6.7</td></tr>
+  <tr><td>Objectifs d'épargne et simulateur (intérêts composés, inflation)</td><td>Écran Objectifs</td><td>O1 à O4</td><td>5.2, 6.8</td></tr>
+  <tr><td>Suivi boursier : huit titres, cours de 2019 à 2026, positions, plus-value en F CFA</td><td>Écran Bourse</td><td>P1 à P6</td><td>5.2, 6.9</td></tr>
+  <tr><td>Patrimoine sur douze mois, solde prévu en fin de mois</td><td>Tableau de bord</td><td>S5</td><td>5.2, 6.3</td></tr>
+  <tr><td>Rapport mensuel en PDF, sommaire cliquable</td><td>Tableau de bord, bouton Rapport PDF</td><td>R1</td><td>5.2</td></tr>
+  <tr><td>Export et import CSV</td><td>Transactions, boutons Exporter et Importer</td><td>X1 à X3</td><td>5.2, 6.5</td></tr>
+  <tr><td>Sauvegarde et restauration de la base</td><td>Paramètres, onglet Données</td><td>G3 à G5</td><td>5.2, 6.11</td></tr>
+  <tr><td>Données d'exemple pour découvrir l'application</td><td>Accueil d'une base vide ; Paramètres, onglet Données</td><td>G6</td><td>5.2, 6.2</td></tr>
+
+  <tr class="groupe"><td colspan="4">C. Ajouts visuels</td></tr>
+  <tr><td>Charte propre : police Outfit, icônes dessinées, cartes, couleurs par rôle</td><td>Tous les écrans</td><td></td><td>4.2, 5.3</td></tr>
+  <tr><td>Sept thèmes, trois clairs et quatre sombres, dont cinq aux noms de lieux du Bénin, avec aperçu</td><td>Paramètres, onglet Personnalisation</td><td>G1</td><td>5.3, 6.11</td></tr>
+  <tr><td>Écran d'ouverture animé, animations désactivables</td><td>Au lancement ; Paramètres</td><td>G2</td><td>5.3</td></tr>
+  <tr><td>Icône de l'application</td><td>Barre des tâches, fichier exécutable</td><td></td><td>5.3</td></tr>
+  <tr><td>Graphiques du tableau de bord : barres, anneau, courbe du patrimoine</td><td>Tableau de bord</td><td></td><td>6.3</td></tr>
+  <tr><td>Graphique boursier en chandeliers, volumes, moyennes mobiles, survol</td><td>Écran Bourse</td><td></td><td>5.2, 6.9</td></tr>
+  <tr><td>Accueil d'une base vide, messages avec bouton Annuler</td><td>Tableau de bord vide ; bas de la fenêtre</td><td></td><td>6.2, 6.5</td></tr>
+  <tr><td>Barre latérale, Paramètres en bas, raccourcis Ctrl+1 à Ctrl+9</td><td>Toute l'application</td><td></td><td>6.2</td></tr>
+
+  <tr class="groupe"><td colspan="4">D. Livraison et qualité</td></tr>
+  <tr><td>Version prête à lancer sous Windows, sans installer Qt</td><td>Dossier <code>executable/</code> du dépôt</td><td></td><td>5.4, 6.1</td></tr>
+  <tr><td>Tests unitaires Qt Test : 24 fonctions, 32 et 64 bits</td><td>Dossier <code>tests/unitaires/</code></td><td></td><td>7.1</td></tr>
+  <tr><td>Programme de 42 vérifications sur une base neuve</td><td>Dossier <code>tests/verifications/</code></td><td></td><td>7.2</td></tr>
+  <tr><td>Tests manuels écran par écran</td><td><code>docs/tests-manuels.md</code></td><td></td><td>7.4</td></tr>
+  <tr><td>Diagrammes UML : cas d'utilisation, classes, séquences, schéma</td><td><code>docs/rapport/diagrammes/</code></td><td></td><td>2, 3</td></tr>
+  <tr><td>Compilation sans erreur ni avertissement en 32 et 64 bits</td><td>Qt Creator, kits MinGW 7.3</td><td></td><td>7</td></tr>
+
+  <tr class="groupe"><td colspan="4">E. Non fait, ou écarté volontairement</td></tr>
+  <tr><td>Protection par mot de passe et chiffrement du fichier</td><td colspan="3">Écarté : hors du sujet, et un mot de passe perdu rendrait les données illisibles.</td></tr>
+  <tr><td>Plusieurs devises pour les comptes</td><td colspan="3">Écarté : les comptes restent en F CFA. Seuls les cours de bourse sont convertis.</td></tr>
+  <tr><td>Photo d'un reçu jointe à une transaction</td><td colspan="3">Écarté pour garder une base légère.</td></tr>
+  <tr><td>Cours de bourse mis à jour par Internet</td><td colspan="3">Non fait : les cours sont fournis avec l'application jusqu'au 27 octobre 2026 ; l'import CSV permet de les compléter.</td></tr>
+  <tr><td>Version anglaise, mise à l'échelle des écrans haute densité</td><td colspan="3">Non fait ; voir la section 9.</td></tr>
+</table>
+
 <!-- ============================== 2. Analyse ============================== -->
 <h1 id="analyse"><span class="num">2</span>Analyse : cas d'utilisation</h1>
 <p class="chapeau">L'application n'a qu'un acteur humain, l'utilisateur, qui gère ses propres
@@ -231,8 +291,8 @@ finances. Un second acteur, le démarrage de l'application, déclenche le passag
 arrivées à terme.</p>
 
 <h2>2.1 Vue d'ensemble</h2>
-<p>Les cas d'utilisation sont regroupés en neuf paquets. Les codes en gris renvoient aux diagrammes
-détaillés qui suivent.</p>
+<p>Les cas d'utilisation sont regroupés en onze paquets. Les codes renvoient aux diagrammes
+détaillés qui suivent. Les paquets Bourse, Paramètres et Annuler, rétablir sont les plus récents.</p>
 <figure><img class="diagramme" src="diagrammes/cu-ensemble.svg">
 <figcaption>Figure 1. Paquets de cas d'utilisation</figcaption></figure>
 
@@ -264,6 +324,7 @@ détaillés qui suivent.</p>
   <tr><td class="code">X1</td><td>Exporter les transactions affichées dans un fichier CSV lisible par un tableur.</td></tr>
   <tr><td class="code">X2</td><td>Importer des transactions depuis un fichier CSV.</td></tr>
   <tr><td class="code">X3</td><td>Écarter les lignes déjà présentes et rejeter les lignes invalides, avec un bilan (inclus dans X2).</td></tr>
+  <tr><td class="code">T6</td><td>Annuler la dernière saisie, modification ou suppression de transaction (Ctrl+Z ; après une suppression, le message affiché porte aussi un bouton Annuler), puis la rétablir (Ctrl+Y). Jusqu'à cinquante actions sont gardées.</td></tr>
 </table>
 
 <h3>Catégories</h3>
@@ -288,6 +349,7 @@ détaillés qui suivent.</p>
   <tr><td class="code">B3</td><td>Supprimer un budget.</td></tr>
   <tr><td class="code">B4</td><td>Suivre, mois par mois, la somme dépensée dans les catégories du budget.</td></tr>
   <tr><td class="code">B5</td><td>Signaler le dépassement : la barre passe à l'orange à 80 % du plafond, au rouge au-delà.</td></tr>
+  <tr><td class="code">B6</td><td>Avertir avant d'enregistrer une dépense qui ferait dépasser un budget : la fenêtre de saisie indique le budget, le montant déjà dépensé et le dépassement, et laisse revoir le montant ou confirmer.</td></tr>
 </table>
 
 <h3>Échéances</h3>
@@ -300,6 +362,7 @@ détaillés qui suivent.</p>
   <tr><td class="code">E3</td><td>À l'ouverture, créer les transactions des échéances dont la date est passée, en rattrapant les dates manquées.</td></tr>
   <tr><td class="code">E4</td><td>Repérer dans l'historique les dépenses qui reviennent : même description, même montant à 5 % près, dans au moins trois mois différents sur les six derniers.</td></tr>
   <tr><td class="code">E5</td><td>Transformer une dépense repérée en échéance, formulaire prérempli (étend E4).</td></tr>
+  <tr><td class="code">E6</td><td>Voir les échéances d'un mois dans un calendrier, avec les entrées et sorties prévues.</td></tr>
 </table>
 
 <h3>Objectifs d'épargne</h3>
@@ -313,17 +376,45 @@ détaillés qui suivent.</p>
   <tr><td class="code">O4</td><td>Simuler une épargne placée : capital de départ, versement mensuel, rendement, inflation, durée.</td></tr>
 </table>
 
+<h3>Bourse</h3>
+<figure><img class="diagramme" src="diagrammes/cu-bourse.svg">
+<figcaption>Figure 8. Cas d'utilisation du suivi boursier</figcaption></figure>
+<table>
+  <tr><th class="code">Cas</th><th>Description</th></tr>
+  <tr><td class="code">P1</td><td>Consulter les cours d'un titre sur un mois, six mois, un an, cinq ans ou toute la période, en chandeliers avec les volumes et deux moyennes mobiles.</td></tr>
+  <tr><td class="code">P2</td><td>Ajouter une position : titre, quantité, prix d'achat, frais, date d'achat. Le prix de clôture du jour choisi est proposé.</td></tr>
+  <tr><td class="code">P3</td><td>Modifier ou supprimer une position.</td></tr>
+  <tr><td class="code">P4</td><td>Suivre la valeur du portefeuille, le coût de revient et la plus-value latente, en montant et en pourcentage.</td></tr>
+  <tr><td class="code">P5</td><td>Convertir un prix en dollars ou en euros en F CFA, au taux du jour concerné (inclus dans P2 et P4).</td></tr>
+  <tr><td class="code">P6</td><td>Importer les cours d'un titre depuis un fichier CSV pour compléter ou prolonger l'historique.</td></tr>
+</table>
+
+<h3>Paramètres</h3>
+<figure><img class="diagramme" src="diagrammes/cu-parametres.svg">
+<figcaption>Figure 9. Cas d'utilisation des paramètres</figcaption></figure>
+<table>
+  <tr><th class="code">Cas</th><th>Description</th></tr>
+  <tr><td class="code">G1</td><td>Choisir l'un des sept thèmes ; il s'applique tout de suite et est retenu au prochain lancement.</td></tr>
+  <tr><td class="code">G2</td><td>Activer ou couper les animations (écran d'ouverture, graphiques).</td></tr>
+  <tr><td class="code">G3</td><td>Sauvegarder toute la base dans un fichier choisi, sur une clé USB par exemple.</td></tr>
+  <tr><td class="code">G4</td><td>Restaurer une sauvegarde. Le fichier est d'abord contrôlé (c'est bien une base Ca$hfl00d).</td></tr>
+  <tr><td class="code">G5</td><td>Copier la base actuelle dans le dossier des sauvegardes automatiques avant de la remplacer (inclus dans G4).</td></tr>
+  <tr><td class="code">G6</td><td>Charger des données d'exemple (comptes, six mois de transactions, budgets, échéances, objectif, trois positions). Possible seulement sur une base vide.</td></tr>
+  <tr><td class="code">S2</td><td>Réinitialiser : tout effacer, après confirmation, et revenir aux catégories par défaut.</td></tr>
+</table>
+
 <h3>Tableau de bord, rapport et application</h3>
 <figure><img class="diagramme" src="diagrammes/cu-tableau-application.svg">
-<figcaption>Figure 8. Cas d'utilisation transverses</figcaption></figure>
+<figcaption>Figure 10. Cas d'utilisation transverses</figcaption></figure>
 <table>
   <tr><th class="code">Cas</th><th>Description</th></tr>
   <tr><td class="code">S1</td><td>Lancer l'application : la base est ouverte, ou créée avec les catégories par défaut au premier lancement. Les anciennes bases reçoivent les colonnes et tables ajoutées depuis.</td></tr>
-  <tr><td class="code">S2</td><td>Réinitialiser : tout effacer, après confirmation, et revenir aux catégories par défaut.</td></tr>
-  <tr><td class="code">S3</td><td>Consulter le tableau de bord d'un mois : patrimoine, revenus, dépenses, taux d'épargne, budgets, graphiques, échéances à venir.</td></tr>
-  <tr><td class="code">S4</td><td>Passer du thème clair au thème sombre ; le choix est retenu.</td></tr>
+  <tr><td class="code">S3</td><td>Consulter le tableau de bord d'un mois : patrimoine (comptes et placements), revenus, dépenses, taux d'épargne, budgets, graphiques, échéances à venir.</td></tr>
+  <tr><td class="code">S5</td><td>Voir le solde prévu en fin de mois : patrimoine actuel plus les échéances à venir d'ici la fin du mois (inclus dans S3).</td></tr>
   <tr><td class="code">R1</td><td>Exporter le rapport d'un mois en PDF.</td></tr>
 </table>
+<p class="discret">Le cas S4 des versions précédentes (basculer entre thème clair et sombre) est
+remplacé par G1.</p>
 
 <h2 class="saut">2.3 Scénarios détaillés</h2>
 <p>Les cas les plus riches en règles sont décrits ci-dessous sous forme de scénarios.</p>
@@ -392,18 +483,24 @@ l'entité (les données), son gestionnaire (l'accès à la base) et son écran.<
 
 <h2>3.1 Diagrammes de classes</h2>
 <p><b>Modèle.</b> Les entités sont de simples classes de valeur, sans accès à la base. Les relations
-entre elles passent par des identifiants, comme dans le schéma relationnel (figure 9).</p>
+entre elles passent par des identifiants, comme dans le schéma relationnel (figure 11).</p>
 <p><b>Gestionnaires et services.</b> Chaque gestionnaire lit et écrit une table.
 <code>GestionnaireTransaction</code> réalise l'interface <code>IAgregateurTransactions</code> : les
-catégories et les budgets lui demandent des sommes sans dépendre de sa classe concrète (figure 10).</p>
-<p><b>Interface.</b> <code>MainWindow</code> possède les gestionnaires et les sept pages ; chaque page
-ouvre ses fenêtres de saisie (figure 11).</p>
+catégories et les budgets lui demandent des sommes sans dépendre de sa classe concrète (figure 12).</p>
+<p><b>Interface.</b> <code>MainWindow</code> possède les gestionnaires, l'historique d'annulation et
+les neuf pages ; chaque page ouvre ses fenêtres de saisie (figure 13).</p>
+<p><b>Bourse.</b> <code>GestionnaireBourse</code> charge les cours fournis avec l'application, gère
+les positions et calcule leur valorisation en F CFA. <code>GestionCompte</code> reçoit de lui une
+fonction qui donne la valeur du portefeuille à une date : le patrimoine inclut les placements sans
+que le module des comptes dépende de celui de la bourse (figure 14).</p>
+<p><b>Ajouts transverses.</b> L'historique d'annulation, les thèmes, les paramètres, l'écran
+d'ouverture, le calendrier et les données d'exemple (figure 15).</p>
 <h2>3.2 Diagrammes de séquence</h2>
 <p>Quatre scénarios montrent le parcours d'une action à travers les couches : la saisie d'une
-transaction (figure 12), le virement et ses deux écritures dans une même transaction SQL (figure 13),
-le passage des échéances au démarrage (figure 14) et l'export du rapport PDF (figure 15).</p>
+transaction (figure 16), le virement et ses deux écritures dans une même transaction SQL (figure 17),
+le passage des échéances au démarrage (figure 18) et l'export du rapport PDF (figure 19).</p>
 <h2 class="saut">3.3 Schéma de la base de données</h2>
-<p>Sept tables (figure 16). Les clés étrangères sont vérifiées par SQLite
+<p>Dix tables (figure 20) : sept pour la gestion du budget, trois pour la bourse. Les clés étrangères sont vérifiées par SQLite
 (<code>PRAGMA foreign_keys = ON</code>) : une catégorie ou un compte utilisés ne peuvent pas
 disparaître (<code>RESTRICT</code>), et supprimer un budget supprime ses liens vers les catégories
 (<code>CASCADE</code>). Les montants sont toujours positifs (<code>CHECK</code>) ; le sens est donné
@@ -416,32 +513,41 @@ par le type.</p>
   <tr><td><code>budget</code>, <code>budget_categorie</code></td><td>Budgets mensuels et catégories qu'ils couvrent (relation plusieurs à plusieurs).</td></tr>
   <tr><td><code>echeance</code></td><td>Transactions récurrentes : fréquence, prochaine date, active ou suspendue.</td></tr>
   <tr><td><code>objectif</code></td><td>Objectifs d'épargne, rattachés au compte qui sert à les suivre.</td></tr>
+  <tr><td><code>titre</code></td><td>Les huit titres suivis : symbole, nom, place de cotation, devise.</td></tr>
+  <tr><td><code>cours</code></td><td>Une bougie par titre et par jour : ouverture, plus haut, plus bas, clôture, volume. Clé primaire (titre, date) ; supprimer un titre supprime ses cours (<code>CASCADE</code>).</td></tr>
+  <tr><td><code>position</code></td><td>Les achats de l'utilisateur : quantité, prix d'achat, frais, date. Un titre détenu ne peut pas être supprimé (<code>RESTRICT</code>).</td></tr>
 </table>
 
 <div class="paysage"><h3>Diagrammes de classes : Modèle</h3>
 <figure><img class="diagramme" src="diagrammes/classes-modele.svg">
-<figcaption>Figure 9. Entités du modèle et énumérations</figcaption></figure></div>
+<figcaption>Figure 11. Entités du modèle et énumérations</figcaption></figure></div>
 <div class="paysage"><h3>Gestionnaires et services</h3>
 <figure><img class="diagramme" src="diagrammes/classes-gestion.svg">
-<figcaption>Figure 10. Couche d'accès aux données et services</figcaption></figure></div>
+<figcaption>Figure 12. Couche d'accès aux données et services</figcaption></figure></div>
 <div class="paysage"><h3>Interface</h3>
 <figure><img class="diagramme" src="diagrammes/classes-interface.svg">
-<figcaption>Figure 11. Fenêtre principale, écrans et fenêtres de saisie</figcaption></figure></div>
+<figcaption>Figure 13. Fenêtre principale, écrans et fenêtres de saisie</figcaption></figure></div>
+<div class="paysage"><h3>Bourse</h3>
+<figure><img class="diagramme" src="diagrammes/classes-bourse.svg">
+<figcaption>Figure 14. Cours, positions, valorisation et graphique</figcaption></figure></div>
+<div class="paysage"><h3>Ajouts transverses</h3>
+<figure><img class="diagramme" src="diagrammes/classes-ajouts.svg">
+<figcaption>Figure 15. Annulation, thèmes, paramètres, ouverture, calendrier, données d'exemple</figcaption></figure></div>
 <div class="paysage"><h3>Diagrammes de séquence : Saisie d'une transaction (T1)</h3>
 <figure><img class="diagramme" src="diagrammes/seq-transaction.svg">
-<figcaption>Figure 12. Saisie d'une transaction, de la fenêtre à la base</figcaption></figure></div>
+<figcaption>Figure 16. Saisie d'une transaction, de la fenêtre à la base</figcaption></figure></div>
 <div class="paysage"><h3>Virement entre comptes (V1)</h3>
 <figure><img class="diagramme" src="diagrammes/seq-virement.svg">
-<figcaption>Figure 13. Les deux écritures d'un virement dans une même transaction SQL</figcaption></figure></div>
+<figcaption>Figure 17. Les deux écritures d'un virement dans une même transaction SQL</figcaption></figure></div>
 <div class="paysage"><h3>Passage des échéances au démarrage (E3)</h3>
 <figure><img class="diagramme" src="diagrammes/seq-echeances.svg">
-<figcaption>Figure 14. Rattrapage des échéances arrivées à terme</figcaption></figure></div>
+<figcaption>Figure 18. Rattrapage des échéances arrivées à terme</figcaption></figure></div>
 <div class="paysage"><h3>Export du rapport mensuel (R1)</h3>
 <figure><img class="diagramme" src="diagrammes/seq-rapport.svg">
-<figcaption>Figure 15. Composition et écriture du rapport PDF</figcaption></figure></div>
+<figcaption>Figure 19. Composition et écriture du rapport PDF</figcaption></figure></div>
 <div class="paysage"><h3>Base de données : Schéma relationnel</h3>
 <figure><img class="diagramme" src="diagrammes/schema-base.svg">
-<figcaption>Figure 16. Schéma relationnel</figcaption></figure></div>
+<figcaption>Figure 20. Schéma relationnel</figcaption></figure></div>
 
 <!-- ============================== 4. Architecture ============================== -->
 <h1 id="architecture"><span class="num">4</span>Architecture et choix techniques</h1>
@@ -454,16 +560,18 @@ dossier. Un fichier porte le nom de sa classe.</p>
   <tr><th style="width:32mm">Dossier</th><th>Contenu</th></tr>
   <tr><td><code>donnees/</code></td><td><code>BaseDeDonnees</code>, <code>FiltreTransaction</code>, <code>IAgregateurTransactions</code></td></tr>
   <tr><td><code>comptes/</code></td><td><code>Compte</code>, <code>TypeCompte</code>, <code>GestionCompte</code>, <code>ComptesWidget</code>, <code>DialogAjouterCompte</code></td></tr>
-  <tr><td><code>transactions/</code></td><td><code>Transaction</code>, <code>TypeTransaction</code>, <code>GestionnaireTransaction</code>, <code>TransactionsWidget</code>, <code>DialogTransaction</code>, <code>DialogVirement</code></td></tr>
+  <tr><td><code>transactions/</code></td><td><code>Transaction</code>, <code>TypeTransaction</code>, <code>GestionnaireTransaction</code>, <code>HistoriqueTransactions</code>, <code>TransactionsWidget</code>, <code>DialogTransaction</code>, <code>DialogVirement</code></td></tr>
   <tr><td><code>categories/</code></td><td><code>Categorie</code>, <code>GestionnaireCategories</code>, <code>CategoriesWidget</code></td></tr>
   <tr><td><code>budgets/</code></td><td><code>Budget</code>, <code>GestionnaireBudgets</code>, <code>BudgetsWidget</code></td></tr>
-  <tr><td><code>echeances/</code></td><td><code>Echeance</code>, <code>GestionnaireEcheances</code>, <code>EcheancesWidget</code>, <code>DialogEcheance</code></td></tr>
+  <tr><td><code>echeances/</code></td><td><code>Echeance</code>, <code>GestionnaireEcheances</code>, <code>EcheancesWidget</code>, <code>DialogEcheance</code>, <code>CalendrierEcheances</code></td></tr>
   <tr><td><code>objectifs/</code></td><td><code>Objectif</code>, <code>GestionnaireObjectifs</code>, <code>Simulateur</code>, <code>ObjectifsWidget</code>, <code>DialogObjectif</code></td></tr>
   <tr><td><code>echanges/</code></td><td><code>EchangeCsv</code></td></tr>
   <tr><td><code>rapport/</code></td><td><code>RapportMensuel</code>, <code>LiensPdf</code></td></tr>
   <tr><td><code>tableau_bord/</code></td><td><code>TableauBordWidget</code></td></tr>
-  <tr><td><code>interface/</code></td><td><code>Theme</code> (couleurs, feuille de style, icônes), <code>Format</code> (montants et dates en français)</td></tr>
-  <tr><td><code>ressources/</code></td><td>Icônes SVG et police Outfit (licence SIL Open Font License)</td></tr>
+  <tr><td><code>bourse/</code></td><td><code>Titre</code>, <code>Position</code>, <code>GestionnaireBourse</code>, <code>BourseWidget</code>, <code>GraphiqueCours</code>, <code>DialogPosition</code></td></tr>
+  <tr><td><code>parametres/</code></td><td><code>ParametresWidget</code> (avec l'aperçu des thèmes), <code>DonneesExemple</code></td></tr>
+  <tr><td><code>interface/</code></td><td><code>Theme</code> (sept palettes, feuille de style, icônes, réglages), <code>Format</code> (montants et dates en français), <code>EcranOuverture</code></td></tr>
+  <tr><td><code>ressources/</code></td><td>Icônes SVG, icône de l'application, police Outfit (licence SIL Open Font License), et dans <code>marches/</code> les cours journaliers des huit titres au format CSV</td></tr>
 </table>
 
 <h2>4.2 Décisions de conception</h2>
@@ -518,8 +626,43 @@ l'ajoute si besoin : une base créée par une version précédente s'ouvre sans 
 <h3>Apparence centralisée</h3>
 <p>Les widgets ne fixent aucune couleur. Ils portent un rôle (propriété <code>role</code> : titre,
 carte, chiffre, primaire, danger) et la feuille de style générée par <code>Theme</code> fait le reste,
-en thème clair comme en thème sombre. Les montants et les dates passent tous par <code>Format</code>
+dans chacun des sept thèmes. Les montants et les dates passent tous par <code>Format</code>
 (<code>12 000 F CFA</code>, <code>8 décembre 2026</code>).</p>
+
+<h3>Le portefeuille entre dans le patrimoine sans dépendance entre modules</h3>
+<p><code>GestionCompte</code> ne connaît pas la bourse. <code>MainWindow</code> lui passe, par
+<code>brancherPlacements</code>, une fonction qui renvoie la valeur du portefeuille à une date. Le
+patrimoine du tableau de bord, sa courbe sur douze mois et le rapport PDF comptent ainsi les
+placements, et le module des comptes reste testable seul.</p>
+
+<h3>Des cours fournis avec l'application</h3>
+<p>Les cours des huit titres sont des fichiers CSV intégrés aux ressources Qt. Au premier lancement,
+<code>chargerCoursIntegres()</code> les copie dans la table <code>cours</code> ; aux lancements
+suivants, il ne refait rien. L'application fonctionne donc sans connexion, et l'import CSV permet de
+prolonger un historique.</p>
+
+<h3>Annuler par des fonctions inverses</h3>
+<p>Chaque saisie, modification ou suppression enregistre une <code>Action</code> qui porte deux
+fonctions : celle qui défait et celle qui refait. Une suppression annulée recrée la transaction, qui
+reçoit un nouvel identifiant ; un objet <code>Identite</code> partagé suit ce changement pour que les
+actions suivantes visent la bonne ligne.</p>
+
+<h3>Une animation est une fonction du temps</h3>
+<p>L'écran d'ouverture se dessine par <code>dessiner(peintre, t)</code>, où <code>t</code> est le
+temps écoulé : rien ne dépend d'un état accumulé image après image. L'option de lancement
+<code>--ouverture=1.2</code> fige l'écran à 1,2 seconde, ce qui a permis de vérifier chaque instant
+sur une capture.</p>
+
+<h3>Réglages dans un fichier à côté de la base</h3>
+<p>Le thème et le choix des animations sont écrits dans <code>reglages.ini</code>, dans le même
+dossier que la base. Sans nom d'organisation, <code>QSettings</code> n'écrivait rien ; en donner un
+aurait déplacé le dossier de la base des utilisateurs existants.</p>
+
+<h3>Sauvegarde cohérente</h3>
+<p>La sauvegarde utilise <code>VACUUM INTO</code> de SQLite, qui écrit une copie cohérente même
+pendant que la base est ouverte. La restauration contrôle d'abord que le fichier est une base
+Ca$hfl00d, copie la base actuelle en sécurité, puis la remplace ; si la copie échoue, l'ancienne base
+est remise.</p>
 
 <!-- ============================== 5. Réalisation ============================== -->
 <h1 id="realisation"><span class="num">5</span>Réalisation</h1>
@@ -532,10 +675,10 @@ en thème clair comme en thème sombre. Les montants et les dates passent tous p
   <tr><td>Catégories</td><td>Création, modification, suppression protégée, couleur, nombre de transactions, total sur une période. Quatorze catégories par défaut.</td><td>Fait</td></tr>
   <tr><td>Budgets</td><td>Plafond mensuel sur plusieurs catégories, consommation du mois choisi, barre de progression avec seuils à 80 % et 100 %.</td><td>Fait</td></tr>
   <tr><td>Tableau de bord</td><td>Patrimoine, revenus et dépenses du mois, taux d'épargne, budgets en dépassement, six derniers mois, dépenses par catégorie, dernières transactions, navigation de mois en mois.</td><td>Fait</td></tr>
-  <tr><td>Application</td><td>Base créée au premier lancement dans le dossier de données de l'utilisateur, réinitialisation avec confirmation.</td><td>Fait</td></tr>
+  <tr><td>Application</td><td>Base créée au premier lancement dans le dossier de données de l'utilisateur, réinitialisation avec confirmation (Paramètres, onglet Données).</td><td>Fait</td></tr>
 </table>
 
-<h2 id="supplementaires">5.2 Fonctionnalités supplémentaires</h2>
+<h2 id="supplementaires">5.2 Ajouts fonctionnels</h2>
 <p>Ces ajouts répondent à des besoins concrets constatés en utilisant l'application. Pour le suivi du
 patrimoine dans le temps, l'équipe s'est inspirée des applications d'agrégation patrimoniale comme
 Finary. Les formules financières s'appuient sur les sources citées en <a href="#references">section 10</a>.</p>
@@ -575,9 +718,52 @@ Bénin pour ajuster cette valeur.</p>
 d'épargne des ménages défini par l'INSEE comme le rapport entre l'épargne brute et le revenu
 disponible brut.</p>
 
-<h3>Patrimoine sur douze mois</h3>
+<h3>Patrimoine sur douze mois et solde prévu</h3>
 <p>Une courbe du tableau de bord montre le patrimoine à la fin de chacun des douze derniers mois,
-recalculé à partir des transactions.</p>
+recalculé à partir des transactions et de la valeur du portefeuille boursier à chaque date. Sous le
+patrimoine, une ligne donne le solde prévu à la fin du mois : le patrimoine actuel, plus les revenus
+et moins les dépenses des échéances qui tombent d'ici là (S5).</p>
+
+<h3>Suivi boursier</h3>
+<p>L'écran Bourse suit huit titres : quatre actions américaines (Apple, Microsoft, Nvidia,
+Coca-Cola), deux indices (S&amp;P 500 et DAX 40), l'or et le cours de l'euro en dollars. Leurs cours
+journaliers, de janvier 2019 à octobre 2026 (environ 2 000 séances par titre), sont fournis avec
+l'application : ceux des actions proviennent de Yahoo Finance, ceux des indices, de l'or et de l'euro
+de la plateforme MetaTrader 5. Aucune connexion n'est nécessaire.</p>
+<p>L'utilisateur enregistre ses achats (P2) ; l'application en déduit le coût de revient, la valeur
+au dernier cours connu et la plus-value latente (P4). Tout est exprimé en F CFA. Le franc CFA a une
+parité fixe avec l'euro, garantie par la BCEAO ; le dollar s'en déduit par le cours de l'euro en
+dollars du jour concerné :</p>
+<div class="formule">1 EUR = 655,957 F CFA<br>
+1 USD = 655,957 / (cours de clôture EUR/USD du jour) F CFA<br>
+coût de revient = quantité × prix d'achat × taux du jour d'achat + frais (en F CFA)<br>
+plus-value = quantité × dernier cours × taux de ce jour − coût de revient</div>
+<p>Le graphique est dessiné par l'application elle-même (<code>GraphiqueCours</code>) : chandeliers
+verts et rouges, volumes en bas, moyennes mobiles sur 20 et 50 bougies, prix de revient en pointillé,
+dernier cours à droite et détail d'une séance au survol. Sur cinq ans et sur toute la période, les
+séances sont regroupées par semaine pour rester lisibles. La valeur du portefeuille entre dans le
+patrimoine du tableau de bord et du rapport.</p>
+
+<h3>Annuler et rétablir</h3>
+<p>Une suppression faite par erreur se rattrape : le message qui confirme l'action porte un bouton
+Annuler, et Ctrl+Z ou Ctrl+Y défont ou refont les cinquante dernières saisies, modifications et
+suppressions faites sur l'écran Transactions, y compris la suppression d'un virement (T6).</p>
+
+<h3>Alerte avant de dépasser un budget</h3>
+<p>Le suivi des budgets du sujet constate un dépassement après coup. La fenêtre de saisie prévient
+avant : si la dépense ferait passer un budget au-delà de son plafond, elle l'indique, avec la somme
+déjà dépensée, et laisse corriger le montant ou confirmer (B6).</p>
+
+<h3>Calendrier des échéances</h3>
+<p>L'écran Échéances peut afficher le mois sous forme de calendrier : chaque échéance apparaît à sa
+date, en vert pour une entrée et en rouge pour une sortie, avec le total prévu du mois (E6).</p>
+
+<h3>Sauvegarde, restauration et données d'exemple</h3>
+<p>Dans les Paramètres, onglet Données : sauvegarder la base dans un fichier, la restaurer (la base
+actuelle est d'abord mise à l'abri dans un dossier de sauvegardes automatiques), ouvrir le dossier de
+la base, tout réinitialiser. Sur une base vide, des données d'exemple (quatre comptes, six mois de
+transactions, trois budgets, quatre échéances, un objectif, trois positions en bourse) permettent de
+découvrir l'application en un clic.</p>
 
 <h3>Rapport mensuel en PDF</h3>
 <p>Le bouton Rapport PDF compose un document de cinq pages signé Ca$hfl00d : l'essentiel du mois en
@@ -586,8 +772,8 @@ dépenses, les budgets, les comptes, les échéances du mois suivant et un lexiq
 cliquable : Qt écrit les liens internes comme des adresses web, la classe <code>LiensPdf</code> les
 réécrit en liens de navigation dans le fichier par une mise à jour incrémentale du PDF.</p>
 <div class="deux">
-  <figure><img class="capture" src="captures/rapport-1.png"><figcaption>Figure 17. Couverture et sommaire du rapport</figcaption></figure>
-  <figure><img class="capture" src="captures/rapport-2.png"><figcaption>Figure 18. L'essentiel du mois et le patrimoine</figcaption></figure>
+  <figure><img class="capture" src="captures/rapport-1.png"><figcaption>Figure 21. Couverture et sommaire du rapport</figcaption></figure>
+  <figure><img class="capture" src="captures/rapport-2.png"><figcaption>Figure 22. L'essentiel du mois et le patrimoine</figcaption></figure>
 </div>
 
 <h3>Échange CSV</h3>
@@ -599,41 +785,89 @@ guillemets quand ils contiennent un séparateur.</p>
 <ul>
   <li>Complétion des descriptions déjà utilisées et catégorie proposée automatiquement (T5).</li>
   <li>Bouton Ses transactions sur l'écran Comptes : la liste s'ouvre filtrée sur ce compte.</li>
-  <li>Thème clair et thème sombre, choix retenu d'un lancement à l'autre.</li>
-  <li>Raccourcis : Ctrl+1 à Ctrl+7 pour les écrans, Ctrl+N pour un nouvel élément, Suppr pour supprimer la ligne choisie.</li>
+  <li>Raccourcis : Ctrl+1 à Ctrl+9 pour les écrans (Ctrl+9 et Ctrl+virgule pour les Paramètres), Ctrl+N pour un nouvel élément, Suppr pour supprimer la ligne choisie, Ctrl+Z et Ctrl+Y pour annuler et rétablir.</li>
 </ul>
+
+<h2>5.3 Ajouts visuels</h2>
+<h3>Une charte commune</h3>
+<p>L'application a sa propre identité : la police Outfit, embarquée dans l'exécutable, des icônes
+dessinées en SVG pour la barre latérale et les boutons, des cartes à coins arrondis et une couleur
+d'accent par thème. Aucun écran ne fixe de couleur : chacun porte des rôles, et le thème choisi
+fournit les couleurs. Les montants s'affichent avec une espace entre les milliers
+(<code>3 191 564 F CFA</code>).</p>
+
+<h3>Sept thèmes</h3>
+<p>Ca$hfl00d (le thème d'origine) et Nuit, sa version sombre, sont accompagnés de cinq thèmes aux noms
+de lieux du Bénin : Ouidah (sable et terre cuite) et Grand-Popo (ciel et bleu marine), clairs ;
+Ganvié (lagune de nuit), Abomey (bordeaux et or) et Atacora (graphite et lime), sombres. Chaque
+palette a été contrôlée : le texte et les boutons atteignent le contraste de 4,5 pour 1 recommandé
+par les règles d'accessibilité WCAG, ce que vérifie un test unitaire.</p>
+<figure><img class="capture" src="captures/planche-themes.png" style="width:100%"><figcaption>Figure 23. Le tableau de bord dans les sept thèmes : Ca$hfl00d, Nuit, Ouidah, Ganvié (en haut), Abomey, Grand-Popo, Atacora (en bas)</figcaption></figure>
+
+<h3>Écran d'ouverture et icône</h3>
+<p>Au lancement, le nom Ca$hfl00d s'inscrit dans une pastille, qui s'ouvre ensuite sur le tableau
+de bord ; l'ensemble dure 2,6 secondes et se coupe dans les Paramètres. L'application a aussi sa
+propre icône, visible dans la barre des tâches et sur le fichier exécutable.</p>
+<figure><img class="capture" src="captures/planche-ouverture.png" style="width:100%"><figcaption>Figure 24. Écran d'ouverture à 0,5 s, 1,2 s, 2,2 s et 2,45 s</figcaption></figure>
+
+<h2 id="livraison">5.4 Livraison : exécutable et dépôt</h2>
+<p>En plus du projet Qt Creator, le dépôt contient une version prête à lancer sous Windows, pour
+essayer l'application sans installer Qt :</p>
+<table>
+  <tr><th style="width:62mm">Chemin dans le dépôt</th><th>Contenu</th></tr>
+  <tr><td><code>executable/Cashflood/Cashflood.exe</code></td><td>L'application compilée en 64 bits, mode release. Un double-clic suffit.</td></tr>
+  <tr><td><code>executable/Cashflood/</code></td><td>Les bibliothèques Qt et MinGW nécessaires, rassemblées par l'outil <code>windeployqt</code> de Qt (31 Mo).</td></tr>
+  <tr><td><code>executable/LISEZMOI.txt</code></td><td>Mode d'emploi en quelques lignes.</td></tr>
+</table>
+<p>La version lancée ainsi utilise la même base que celle compilée dans Qt Creator, dans
+<code>%APPDATA%\Cashflood</code>. Elle a été lancée sur une session dont le chemin de recherche ne
+contient pas Qt, pour vérifier qu'aucune bibliothèque ne manque.</p>
+<table>
+  <tr><th style="width:62mm">Autres dossiers</th><th>Contenu</th></tr>
+  <tr><td><code>qt_widget/</code></td><td>Le code source et le projet <code>qt_widget.pro</code>.</td></tr>
+  <tr><td><code>tests/</code></td><td>Tests unitaires Qt Test et programme de vérifications (chapitre 7).</td></tr>
+  <tr><td><code>docs/</code></td><td>Ce rapport, ses diagrammes et captures, les tests manuels, les notes de conception.</td></tr>
+</table>
 
 <!-- ============================== 6. Manuel ============================== -->
 <h1 id="manuel"><span class="num">6</span>Manuel d'utilisation</h1>
 
 <h2>6.1 Installation</h2>
+<p>Deux façons de lancer l'application :</p>
 <ol>
-  <li>Installer Qt 5.12.12 avec le kit MinGW 7.3 (32 ou 64 bits) et le module Qt Charts.</li>
-  <li>Ouvrir <code>qt_widget/qt_widget.pro</code> dans Qt Creator et choisir le kit.</li>
-  <li>Compiler et lancer (Ctrl+R).</li>
+  <li><b>Sans rien installer</b> (Windows 64 bits) : ouvrir le dossier <code>executable/Cashflood/</code>
+  du dépôt et double-cliquer sur <code>Cashflood.exe</code>.</li>
+  <li><b>Depuis les sources</b> : installer Qt 5.12.12 avec le kit MinGW 7.3 (32 ou 64 bits) et le
+  module Qt Charts, ouvrir <code>qt_widget/qt_widget.pro</code> dans Qt Creator, choisir le kit,
+  compiler et lancer (Ctrl+R).</li>
 </ol>
 <p>Au premier lancement, la base <code>cashflood.db</code> est créée dans le dossier de données de
-l'utilisateur (sous Windows : <code>%APPDATA%\Cashflood</code>), avec quatorze catégories par défaut.</p>
+l'utilisateur (sous Windows : <code>%APPDATA%\Cashflood</code>), avec quatorze catégories par défaut et
+les cours de bourse fournis. Les deux façons de lancer partagent cette base.</p>
 
 <h2>6.2 Prise en main</h2>
-<p>La barre de gauche donne accès aux sept écrans. En bas, deux boutons : changer de thème et
-réinitialiser les données. Les messages de l'application apparaissent quelques secondes en bas de la
-fenêtre.</p>
+<p>La barre de gauche donne accès aux huit écrans de gestion (Ctrl+1 à Ctrl+8) ; le bouton
+Paramètres, en bas, ouvre le neuvième (Ctrl+9). Après chaque action, un message apparaît quelques
+secondes en bas de la fenêtre ; après une suppression, il porte un bouton Annuler.</p>
+<p>Sur une base vide, le tableau de bord propose de créer un premier compte, ou d'essayer
+l'application avec des données d'exemple.</p>
+<figure><img class="capture" src="captures/vide-accueil.png" style="width:80%"><figcaption>Figure 25. Accueil d'une base vide (ici dans le thème Nuit)</figcaption></figure>
 <div class="encadre"><p>Ordre conseillé pour démarrer : créer ses comptes avec leur solde actuel,
 saisir quelques transactions, créer les échéances du loyer et du salaire, puis fixer un ou deux
 budgets.</p></div>
 
 <h2>6.3 Tableau de bord</h2>
-<figure><img class="capture" src="captures/clair-1.png" style="width:100%"><figcaption>Figure 19. Tableau de bord</figcaption></figure>
+<figure><img class="capture" src="captures/clair-1.png" style="width:100%"><figcaption>Figure 26. Tableau de bord</figcaption></figure>
 <p>Les flèches à côté du mois passent au mois précédent ou suivant. La première rangée résume le mois :
-patrimoine total, revenus, dépenses et taux d'épargne, nombre de budgets dépassés. Viennent ensuite
-l'évolution des six derniers mois, la répartition des dépenses par catégorie, les dernières
-transactions (Tout voir ouvre l'écran Transactions) et les budgets du mois (Gérer ouvre l'écran
-Budgets). Le bouton Rapport PDF exporte le rapport du mois affiché.</p>
-<figure><img class="capture" src="captures/clair-1bas.png" style="width:100%"><figcaption>Figure 20. Bas du tableau de bord : patrimoine sur douze mois et échéances à venir</figcaption></figure>
+patrimoine total (comptes et placements) avec le solde prévu en fin de mois, revenus, dépenses et taux
+d'épargne, nombre de budgets dépassés. Viennent ensuite l'évolution des six derniers mois, la
+répartition des dépenses par catégorie, les dernières transactions (Tout voir ouvre l'écran
+Transactions) et les budgets du mois (Gérer ouvre l'écran Budgets). Le bouton Rapport PDF exporte le
+rapport du mois affiché.</p>
+<figure><img class="capture" src="captures/clair-1bas.png" style="width:100%"><figcaption>Figure 27. Bas du tableau de bord : patrimoine sur douze mois et échéances à venir</figcaption></figure>
 
 <h2>6.4 Comptes</h2>
-<figure><img class="capture" src="captures/clair-2.png" style="width:100%"><figcaption>Figure 21. Écran des comptes</figcaption></figure>
+<figure><img class="capture" src="captures/clair-2.png" style="width:100%"><figcaption>Figure 28. Écran des comptes</figcaption></figure>
 <ul>
   <li><b>Nouveau compte</b> (Ctrl+N) : nom, type et solde initial.</li>
   <li><b>Modifier</b>, <b>Monter</b>, <b>Descendre</b> : agissent sur la ligne choisie.</li>
@@ -643,56 +877,109 @@ Budgets). Le bouton Rapport PDF exporte le rapport du mois affiché.</p>
   <li><b>Supprimer</b> (Suppr) : possible seulement pour un compte sans transaction ; sinon l'application propose de l'archiver.</li>
 </ul>
 <div class="deux">
-  <figure><img class="capture" src="captures/clair-dlg-virement.png"><figcaption>Figure 22. Fenêtre de virement</figcaption></figure>
-  <figure><img class="capture" src="captures/clair-dlg-transaction.png"><figcaption>Figure 23. Fenêtre de saisie d'une transaction</figcaption></figure>
+  <figure><img class="capture" src="captures/clair-dlg-virement.png"><figcaption>Figure 29. Fenêtre de virement</figcaption></figure>
+  <figure><img class="capture" src="captures/clair-dlg-transaction.png"><figcaption>Figure 30. Fenêtre de saisie d'une transaction</figcaption></figure>
 </div>
 
 <h2>6.5 Transactions</h2>
-<figure><img class="capture" src="captures/clair-3.png" style="width:100%"><figcaption>Figure 24. Écran des transactions</figcaption></figure>
+<figure><img class="capture" src="captures/clair-3.png" style="width:100%"><figcaption>Figure 31. Écran des transactions</figcaption></figure>
 <ul>
-  <li><b>Nouvelle transaction</b> (Ctrl+N) : choisir Dépense ou Revenu en haut de la fenêtre, puis le montant, la date, le compte et la description. Si la description a déjà servi, la catégorie habituelle est choisie pour vous ; vous pouvez la changer.</li>
+  <li><b>Nouvelle transaction</b> (Ctrl+N) : choisir Dépense ou Revenu en haut de la fenêtre, puis le montant, la date, le compte et la description. Si la description a déjà servi, la catégorie habituelle est choisie pour vous ; vous pouvez la changer. Si la dépense fait dépasser un budget, la fenêtre le signale avant d'enregistrer.</li>
   <li><b>Filtres</b> : recherche dans les descriptions, type, période, compte, catégorie, montant minimum et maximum. Effacer les filtres revient à la liste complète. Les totaux en bas portent sur la liste affichée, virements exclus.</li>
   <li><b>Modifier</b> (double-clic) et <b>Supprimer</b> (Suppr). Un virement ne se modifie pas : supprimez-le et refaites-le. Supprimer l'une de ses moitiés supprime l'autre.</li>
+  <li><b>Annuler</b> (Ctrl+Z) et <b>Rétablir</b> (Ctrl+Y) : défont et refont les dernières saisies, modifications et suppressions. Dans un champ de saisie, Ctrl+Z garde son rôle habituel.</li>
   <li><b>Exporter</b> : enregistre la liste affichée en CSV. <b>Importer</b> : ajoute les transactions d'un fichier CSV aux colonnes <code>Date;Description;Catégorie;Compte;Type;Montant</code>, puis affiche un bilan.</li>
 </ul>
+<figure><img class="capture" src="captures/clair-3-annulable.png" style="width:100%"><figcaption>Figure 32. Après une suppression : le message en bas de la fenêtre propose de l'annuler</figcaption></figure>
 
 <h2>6.6 Échéances</h2>
-<figure><img class="capture" src="captures/clair-4.png" style="width:100%"><figcaption>Figure 25. Écran des échéances</figcaption></figure>
+<figure><img class="capture" src="captures/clair-4.png" style="width:100%"><figcaption>Figure 33. Écran des échéances</figcaption></figure>
 <p><b>Nouvelle échéance</b> : type, montant, description, compte, catégorie, fréquence (chaque semaine,
 chaque mois, chaque année) et prochaine date. Le jour venu, la transaction est ajoutée à l'ouverture
 de l'application. <b>Suspendre</b> arrête une échéance sans la supprimer. La carte Dépenses qui
 reviennent liste ce que l'application a repéré dans l'historique ; <b>En faire une échéance</b> ouvre
-le formulaire prérempli.</p>
+le formulaire prérempli. Le bouton <b>Calendrier</b> affiche les échéances du mois à leur date ; les
+flèches changent de mois.</p>
+<figure><img class="capture" src="captures/clair-4-calendrier.png" style="width:100%"><figcaption>Figure 34. Les échéances en calendrier</figcaption></figure>
 
 <h2>6.7 Budgets</h2>
-<figure><img class="capture" src="captures/clair-5.png" style="width:100%"><figcaption>Figure 26. Écran des budgets</figcaption></figure>
+<figure><img class="capture" src="captures/clair-5.png" style="width:100%"><figcaption>Figure 35. Écran des budgets</figcaption></figure>
 <p>Dans le formulaire Nouveau budget, saisir un nom, un plafond et cocher les catégories visées, puis
 Créer. La liste montre, pour le mois choisi en haut, le plafond, la somme dépensée et une barre qui
 passe à l'orange à 80 % et au rouge au-delà du plafond.</p>
 
 <h2>6.8 Objectifs</h2>
-<figure><img class="capture" src="captures/clair-6.png" style="width:100%"><figcaption>Figure 27. Écran des objectifs et simulateur</figcaption></figure>
+<figure><img class="capture" src="captures/clair-6.png" style="width:100%"><figcaption>Figure 36. Écran des objectifs et simulateur</figcaption></figure>
 <p><b>Nouvel objectif</b> : nom, montant visé, date et compte suivi. Choisissez un compte réservé à
 cette épargne : l'avancement est son solde. La liste donne le pourcentage atteint, le temps restant et
 la somme à mettre de côté chaque mois. Le simulateur, en bas, se met à jour à chaque changement de
 valeur.</p>
 
-<h2>6.9 Catégories</h2>
-<figure><img class="capture" src="captures/clair-7.png" style="width:100%"><figcaption>Figure 28. Écran des catégories</figcaption></figure>
+<h2>6.9 Bourse</h2>
+<figure><img class="capture" src="captures/clair-7.png" style="width:100%"><figcaption>Figure 37. Écran de la bourse</figcaption></figure>
+<p>En haut, trois chiffres : la valeur du portefeuille, la plus-value latente et la date du dernier
+cours connu, avec les taux du dollar et de l'euro ce jour-là. À gauche, les huit titres avec leur
+dernier cours et la variation du jour ; un clic affiche le graphique du titre. Les boutons 1M, 6M, 1A,
+5A et Tout changent la période ; la case du bas affiche ou masque les moyennes mobiles ; le survol
+donne le détail d'une séance.</p>
+<ul>
+  <li><b>Nouvelle position</b> : titre, quantité, date d'achat, prix d'achat (le cours de clôture de ce jour est proposé) et frais. Le résumé convertit le tout en F CFA.</li>
+  <li><b>Modifier</b>, <b>Supprimer</b> : agissent sur la position choisie dans le tableau Portefeuille.</li>
+  <li><b>Importer des cours</b> : ajoute les cours d'un titre depuis un fichier CSV aux colonnes <code>date;ouverture;haut;bas;cloture;volume</code>.</li>
+</ul>
+<div class="deux">
+  <figure><img class="capture" src="captures/dlg-position.png"><figcaption>Figure 38. Fenêtre d'une position</figcaption></figure>
+  <figure><img class="capture" src="captures/bourse-periode-1827.png"><figcaption>Figure 39. Le même titre sur cinq ans, séances regroupées par semaine</figcaption></figure>
+</div>
+
+<h2>6.10 Catégories</h2>
+<figure><img class="capture" src="captures/clair-8.png" style="width:100%"><figcaption>Figure 40. Écran des catégories</figcaption></figure>
 <p>Le formulaire Nouvelle catégorie demande un nom, un type et une couleur. Choisir une catégorie
 dans la liste permet de la modifier ou de la supprimer (refusé si elle est utilisée) et de calculer
 son total entre deux dates. Les deux catégories de virement sont réservées et ne se modifient pas.</p>
 
-<h2>6.10 Thème sombre et réinitialisation</h2>
-<figure><img class="capture" src="captures/sombre-1.png" style="width:100%"><figcaption>Figure 29. Tableau de bord en thème sombre</figcaption></figure>
-<p>Le bouton de thème, en bas de la barre latérale, bascule entre clair et sombre. Réinitialiser les
-données efface tout après confirmation et recrée les catégories par défaut ; cette action est
-définitive.</p>
+<h2>6.11 Paramètres</h2>
+<p>Le bouton Paramètres, en bas de la barre latérale (Ctrl+9 ou Ctrl+virgule), ouvre trois onglets.</p>
+<ul>
+  <li><b>Personnalisation</b> : cliquer sur l'aperçu d'un thème l'applique tout de suite ; il est retenu au prochain lancement. La case Mouvement active ou coupe les animations.</li>
+  <li><b>Données</b> : Sauvegarder (choisir un fichier), Restaurer (choisir une sauvegarde ; la base actuelle est d'abord copiée dans le dossier des sauvegardes automatiques), Charger l'exemple (base vide seulement), Réinitialiser (efface tout après confirmation, définitif) et l'emplacement de la base avec un bouton pour ouvrir son dossier.</li>
+  <li><b>À propos</b> : version, équipe, encadrant, origine des cours de bourse.</li>
+</ul>
+<div class="deux">
+  <figure><img class="capture" src="captures/clair-9.png"><figcaption>Figure 41. Paramètres, onglet Personnalisation</figcaption></figure>
+  <figure><img class="capture" src="captures/clair-9-donnees.png"><figcaption>Figure 42. Paramètres, onglet Données</figcaption></figure>
+</div>
 
 <!-- ============================== 7. Tests ============================== -->
 <h1 id="tests"><span class="num">7</span>Tests et validation</h1>
 
-<h2>7.1 Vérifications automatiques</h2>
+<p class="chapeau">Trois niveaux de tests : des tests unitaires Qt Test, un programme de
+vérifications sur une base remplie, et des captures de chaque écran relues une à une. Le projet
+<code>tests/tests.pro</code> ouvre les deux premiers dans Qt Creator.</p>
+
+<h2>7.1 Tests unitaires Qt Test</h2>
+<p>Le projet <code>tests/unitaires/unitaires.pro</code> utilise le module Qt Test. Chaque exécution
+crée une base dans un dossier temporaire, qui disparaît à la fin : la base de l'utilisateur n'est
+jamais touchée. Les 24 fonctions s'enchaînent sur la même base, de la base neuve à la
+réinitialisation.</p>
+<table>
+  <tr><th style="width:44mm">Fonctions</th><th>Ce qui est vérifié</th></tr>
+  <tr><td>baseNeuve, comptes, transactions, archivage, categories</td><td>Catégories par défaut, création et refus des saisies invalides, solde calculé, ordre des comptes, archivage sans effet sur le patrimoine, suppression refusée d'un compte ou d'une catégorie utilisés.</td></tr>
+  <tr><td>virements, saisieAssistee</td><td>Deux moitiés liées, exclues des dépenses, suppression conjointe ; catégorie habituelle d'une description.</td></tr>
+  <tr><td>historique</td><td>Annuler puis rétablir une saisie, une modification et une suppression ; l'identifiant change à la recréation et les actions suivantes visent la bonne ligne.</td></tr>
+  <tr><td>echeances, soldePrevu</td><td>Rattrapage des dates manquées, pas de doublon au second passage, repérage des dépenses régulières, flux prévus jusqu'à la fin du mois.</td></tr>
+  <tr><td>budgets, alerteAvantDepassement</td><td>Consommation d'un mois, dépassement, alerte quand une dépense ferait dépasser un plafond et silence sinon.</td></tr>
+  <tr><td>echangeCsv, objectifsEtSimulateur, rapportPdf</td><td>Export et réimport sans doublon, rejets motivés ; somme mensuelle d'un objectif, intérêts composés, équation de Fisher ; fichier PDF valide.</td></tr>
+  <tr><td>bourseCours, bourseDevises</td><td>Huit titres chargés une seule fois, plus de 1 900 séances pour Apple, dernier cours connu un dimanche ; 1 EUR = 655,957 F CFA, dollar déduit du cours EUR/USD du jour.</td></tr>
+  <tr><td>bourseValorisation, bourseImport</td><td>Coût de revient, valeur, plus-value, portefeuille ajouté au patrimoine et nul avant la date d'achat ; import CSV qui garde les lignes valides et rejette les autres.</td></tr>
+  <tr><td>graphiqueCours</td><td>Regroupement des séances par semaine, moyenne mobile.</td></tr>
+  <tr><td>formatDesMontants, themes</td><td>Espace des milliers visible dans la police ; sept thèmes, contraste d'au moins 4,5 pour 1 entre texte et fond, et sur les boutons.</td></tr>
+  <tr><td>sauvegardeEtRestauration, reinitialisationEtExemple</td><td>Sauvegarde puis restauration avec copie de sécurité, refus d'un fichier qui n'est pas une base Ca$hfl00d ; données d'exemple refusées sur une base non vide, réinitialisation (les cours de bourse restent), puis chargement de l'exemple : quatre comptes, trois budgets, trois positions.</td></tr>
+</table>
+<div class="encadre"><p><b>Résultat :</b> 26 résultats réussis sur 26 (les 24 fonctions, plus
+l'initialisation et le nettoyage), 0 échec, avec les kits MinGW 7.3 32 bits et 64 bits.</p></div>
+
+<h2>7.2 Programme de vérifications</h2>
 <p>Le projet <code>tests/verifications/verifications.pro</code> compile les sources de l'application
 dans un programme console. Il crée une base neuve dans un dossier temporaire, la remplit (quatre
 comptes, douze mois d'opérations, virements, budgets) et contrôle les règles métier. Il ne touche pas
@@ -711,15 +998,29 @@ comptes, douze mois d'opérations, virements, budgets) et contrôle les règles 
   <tr><td>Rapport</td><td>Export et en-tête du fichier PDF.</td></tr>
   <tr><td>Réinitialisation</td><td>Plus de compte ni de transaction, catégories de virement recréées.</td></tr>
 </table>
-<div class="encadre"><p><b>Résultat :</b> 42 vérifications, 0 échec, avec Qt 5.12.12 et MinGW 7.3
-32 bits. L'application compile sans erreur ni avertissement avec les kits 32 et 64 bits.</p></div>
+<div class="encadre"><p><b>Résultat :</b> 42 vérifications, 0 échec, avec Qt 5.12.12 et MinGW 7.3.
+L'application, les tests et les vérifications compilent sans erreur ni avertissement avec les kits
+32 et 64 bits.</p></div>
 
-<h2>7.2 Vérification visuelle</h2>
-<p>Les sept écrans et les quatre fenêtres de saisie ont été rendus sur une base de démonstration, en
-thème clair et en thème sombre, et relus un par un : soldes, totaux, budgets dépassés, graphiques et
-pages du rapport affichent les valeurs attendues. Les captures du manuel en sont issues.</p>
+<h2>7.3 Vérification visuelle</h2>
+<p>Un petit programme charge les données d'exemple, ouvre la fenêtre principale et enregistre une
+image de chaque écran : les neuf écrans en thème clair et en thème Nuit, trois écrans dans chacun des
+cinq autres thèmes, les fenêtres de saisie, les pages du rapport PDF, l'écran d'ouverture à neuf
+instants, et le parcours supprimer, annuler, rétablir. Chaque image a été relue. Les captures de ce
+rapport en sont issues.</p>
+<p>Cette relecture a trouvé deux défauts que les tests ne voyaient pas :</p>
+<ul>
+  <li>L'espace des milliers ne s'affichait pas : Qt 5.12 utilise en français une espace fine
+  insécable que la police Outfit ne contient pas, et les montants s'écrivaient collés
+  (<code>3191564 F CFA</code>). <code>Format::nombre</code> la remplace par une espace insécable
+  ordinaire ; un test unitaire le vérifie désormais.</li>
+  <li>Le tableau de bord pouvait fermer l'application quand ses graphiques étaient mis à jour pendant
+  leur animation (après une annulation, par exemple) : Qt Charts animait une série déjà supprimée.
+  Chaque mise à jour remplace maintenant le graphique entier, l'ancien étant détruit une fois son
+  travail fini. Le parcours a été rejoué cinq fois avec les animations, sans incident.</li>
+</ul>
 
-<h2>7.3 Tests manuels</h2>
+<h2>7.4 Tests manuels</h2>
 <p>Le fichier <code>docs/tests-manuels.md</code> décrit, écran par écran, les gestes à rejouer à la
 souris et le résultat attendu pour chacun. Il couvre tous les cas d'utilisation de la section 2.</p>
 
@@ -733,6 +1034,11 @@ souris et le résultat attendu pour chacun. Il couvre tous les cas d'utilisation
   <tr><td>Identifiants des comptes</td><td>Les comptes gardés en mémoire avaient tous l'identifiant -1, ce qui empêchait d'enregistrer une transaction. La base attribue désormais les identifiants (<code>AUTOINCREMENT</code>).</td></tr>
   <tr><td>Rapport PDF trop long</td><td>La mise en page du texte ne se faisait pas à la même résolution que le dessin : le rapport débordait sur sept à huit pages. La résolution de mise en page est fixée à 72 points par pouce, le rapport tient en cinq pages.</td></tr>
   <tr><td>Liens du sommaire inactifs</td><td>Qt écrit les ancres internes comme des liens web, que les lecteurs PDF n'ouvrent pas. <code>LiensPdf</code> les remplace par des liens de navigation, en ajoutant une mise à jour à la fin du fichier sans réécrire le reste.</td></tr>
+  <tr><td>Montants sans espace des milliers</td><td>Le caractère utilisé par Qt 5.12 pour séparer les milliers en français est absent de la police Outfit. Il est remplacé dans <code>Format::nombre</code>, par lequel passent tous les montants, les axes des graphiques et les cours.</td></tr>
+  <tr><td>Fermeture inattendue du tableau de bord</td><td>Qt Charts animait une série supprimée pendant une mise à jour. Chaque graphique est désormais remplacé en entier et l'ancien détruit plus tard (<code>deleteLater</code>).</td></tr>
+  <tr><td>Réglages jamais enregistrés</td><td><code>QSettings</code> sans nom d'organisation n'écrit rien sous Windows, et en donner un aurait déplacé la base. Les réglages sont écrits dans un fichier <code>reglages.ini</code> à côté de la base.</td></tr>
+  <tr><td>Annuler une suppression</td><td>La transaction recréée reçoit un nouvel identifiant, ce qui cassait les actions suivantes de l'historique. Un identifiant partagé (<code>Identite</code>) est mis à jour à chaque recréation.</td></tr>
+  <tr><td>Prix en dollars et en euros</td><td>Les comptes sont en F CFA. La conversion passe par la parité fixe avec l'euro et le cours EUR/USD de chaque jour, fourni avec les autres cours ; un week-end ou un jour férié, le dernier cours connu est utilisé.</td></tr>
   <tr><td>Fichier de configuration de Qt Creator versionné</td><td><code>qt_widget.pro.user</code> contient les chemins de chaque machine et créait un conflit à chaque récupération. Il est retiré du dépôt et ignoré.</td></tr>
 </table>
 
@@ -740,17 +1046,23 @@ souris et le résultat attendu pour chacun. Il couvre tous les cas d'utilisation
 <h1 id="limites"><span class="num">9</span>Limites et perspectives</h1>
 <h2>Limites connues</h2>
 <ul>
-  <li>Une seule devise, le franc CFA ; pas de conversion.</li>
+  <li>Les comptes sont tous en francs CFA ; seuls les cours de bourse sont convertis.</li>
+  <li>Les cours de bourse s'arrêtent fin octobre 2026 ; les prolonger demande un import CSV.</li>
   <li>Un seul utilisateur par base, sans mot de passe ni chiffrement du fichier.</li>
   <li>Les échéances ne sont passées qu'à l'ouverture de l'application : laissée ouverte plusieurs jours, elle attend le prochain lancement.</li>
-  <li>L'affichage sur un écran à mise à l'échelle (125 % ou 150 %) n'a pas été vérifié ; Qt 5.12 n'active pas cette mise à l'échelle par défaut.</li>
+  <li>L'affichage sur un écran à mise à l'échelle (125 % ou 150 %) n'a pas été vérifié. Qt 5.12 n'active pas cette mise à l'échelle par défaut, et quand on l'active il arrondit 150 % à 200 %, ce qui agrandit trop l'interface.</li>
+  <li>L'application n'existe qu'en français.</li>
+  <li>L'annulation porte sur les actions de l'écran Transactions ; un virement créé depuis l'écran Comptes, les comptes, budgets et échéances ne s'annulent pas.</li>
+  <li>La version prête à lancer est en 64 bits ; en 32 bits, il faut compiler depuis les sources.</li>
   <li>Le budget est mensuel ; pas de budget hebdomadaire ou annuel.</li>
 </ul>
 <h2>Perspectives</h2>
 <ul>
-  <li>Sauvegarde et restauration de la base en un clic.</li>
   <li>Import des relevés Mobile Money dans leur format d'origine.</li>
-  <li>Plusieurs devises avec taux de change.</li>
+  <li>Mise à jour des cours de bourse par Internet, quand une connexion est disponible.</li>
+  <li>Comptes en plusieurs devises, avec les taux déjà utilisés pour la bourse.</li>
+  <li>Annulation étendue aux comptes, budgets et échéances.</li>
+  <li>Version anglaise, grâce aux outils de traduction de Qt (Qt Linguist).</li>
   <li>Protection de l'accès par mot de passe.</li>
   <li>Budgets reportant le reste non dépensé sur le mois suivant.</li>
 </ul>
@@ -763,8 +1075,12 @@ souris et le résultat attendu pour chacun. Il couvre tous les cas d'utilisation
   <li>Institut national de la statistique et de la démographie du Bénin (INStaD). Indice harmonisé des prix à la consommation. <code>instad.bj</code></li>
   <li>Institut national de la statistique et des études économiques (INSEE). Définition du taux d'épargne des ménages. <code>insee.fr</code></li>
   <li>Finary, application d'agrégation et de suivi de patrimoine, source d'inspiration pour le suivi du patrimoine dans le temps. <code>finary.com</code></li>
-  <li>The Qt Company. Documentation de Qt 5.12 : Qt Widgets, Qt SQL, Qt Charts, QPdfWriter. <code>doc.qt.io/qt-5.12</code></li>
-  <li>SQLite. Documentation : clés étrangères, <code>PRAGMA table_info</code>, transactions. <code>sqlite.org/docs.html</code></li>
+  <li>BCEAO. Parité fixe du franc CFA avec l'euro : 1 euro = 655,957 francs CFA. <code>bceao.int</code></li>
+  <li>Yahoo Finance. Historique des cours journaliers des actions Apple, Microsoft, Nvidia et Coca-Cola. <code>finance.yahoo.com</code></li>
+  <li>MetaQuotes. Plateforme MetaTrader 5 : historique journalier du S&amp;P 500, du DAX 40, de l'or et du cours EUR/USD. <code>metatrader5.com</code></li>
+  <li>The Qt Company. Documentation de Qt 5.12 : Qt Widgets, Qt SQL, Qt Charts, Qt Test, QPdfWriter, QSettings. <code>doc.qt.io/qt-5.12</code></li>
+  <li>W3C. <i>Web Content Accessibility Guidelines</i> 2.1 : rapport de contraste minimal de 4,5 pour 1. <code>w3.org/TR/WCAG21</code></li>
+  <li>SQLite. Documentation : clés étrangères, <code>PRAGMA table_info</code>, transactions, <code>VACUUM INTO</code>. <code>sqlite.org/docs.html</code></li>
   <li>Object Management Group. <i>Unified Modeling Language</i>, version 2.5.1. Notation des diagrammes.</li>
   <li>Adobe. <i>PDF Reference</i>, sixième édition : mise à jour incrémentale, actions GoTo et destinations nommées.</li>
 </ol>

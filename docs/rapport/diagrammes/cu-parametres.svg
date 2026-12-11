@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="586" viewBox="0 0 800 586">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="160.0" y="28.0" width="610.0" height="478.0" rx="6" fill="#fcfdfd" stroke="#3d4650" stroke-width="1.2"/>
+<text x="174.0" y="50.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="600">Paramètres</text>
+<ellipse cx="70.0" cy="227.0" rx="9.0" ry="9.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="70.0" y1="236.0" x2="70.0" y2="263.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="55.0" y1="245.0" x2="85.0" y2="245.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="70.0" y1="263.0" x2="58.0" y2="281.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="70.0" y1="263.0" x2="82.0" y2="281.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="70.0" y="297.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle" fill="#1f2328" font-weight="600">Utilisateur</text>
+<ellipse cx="312.5" cy="92.0" rx="73.5" ry="21.5" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="312.5" y="89.5" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">G1</text>
+<text x="312.5" y="102.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Choisir un thème</text>
+<ellipse cx="312.5" cy="158.0" rx="76.5" ry="28.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="312.5" y="149.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">G2</text>
+<text x="312.5" y="162.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Activer ou couper</text>
+<text x="312.5" y="175.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">les animations</text>
+<ellipse cx="312.5" cy="224.0" rx="94.3" ry="21.5" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="312.5" y="221.5" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">G3</text>
+<text x="312.5" y="234.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Sauvegarder les données</text>
+<ellipse cx="312.5" cy="290.0" rx="97.3" ry="21.5" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="312.5" y="287.5" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">G4</text>
+<text x="312.5" y="300.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Restaurer une sauvegarde</text>
+<ellipse cx="312.5" cy="356.0" rx="82.4" ry="28.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="312.5" y="347.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">G6</text>
+<text x="312.5" y="360.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Charger les données</text>
+<text x="312.5" y="373.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">d'exemple</text>
+<ellipse cx="312.5" cy="422.0" rx="100.2" ry="21.5" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="312.5" y="419.5" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">S2</text>
+<text x="312.5" y="432.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Réinitialiser les données</text>
+<ellipse cx="617.5" cy="257.0" rx="94.3" ry="28.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="617.5" y="248.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">G5</text>
+<text x="617.5" y="261.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Copier la base actuelle</text>
+<text x="617.5" y="274.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">avant de la remplacer</text>
+<line x1="92.0" y1="242.0" x2="251.7" y2="104.1" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="242.0" x2="241.0" y2="168.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="242.0" x2="218.5" y2="225.7" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="242.0" x2="217.4" y2="285.4" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="242.0" x2="239.3" y2="343.1" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="242.0" x2="234.8" y2="408.4" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="409.2" y1="287.7" x2="523.7" y2="260.0" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
+<path d="M515.8,266.1 L523.7,260.0 L513.9,258.2" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="435.3" y="264.8" width="62.4" height="13.0" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="466.5" y="274.8" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#4a5560">&lt;&lt;include&gt;&gt;</text>
+<path d="M160,514 h425.91 l12,12 v28 h-437.91 Z" fill="#fbf7e6" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M585.9100000000001,514 v12 h12" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="169.0" y="531.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#3a3a3a">G6 n'est possible que sur une base vide. Les réglages (thème, animations)</text>
+<text x="169.0" y="545.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#3a3a3a">sont enregistrés dans reglages.ini, à côté de la base.</text>
+</svg>

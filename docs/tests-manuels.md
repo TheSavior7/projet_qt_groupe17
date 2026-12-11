@@ -7,7 +7,7 @@ notez à côté ce qui s'est affiché à la place.
 Les tests se suivent : les données créées dans une partie servent aux suivantes. Faites-les
 dans l'ordre, en une ou plusieurs séances.
 
-Durée estimée : 1 h 30.
+Durée estimée : 2 h 15.
 
 ## 0. Préparation
 
@@ -19,23 +19,27 @@ Durée estimée : 1 h 30.
   `cashflood-sauvegarde.db` (taper `%APPDATA%\Cashflood` dans la barre d'adresse de
   l'Explorateur).
 - [ ] **0.3** Lancer l'application (Ctrl+R).
-  *Attendu :* la fenêtre s'ouvre sur le tableau de bord avec le message Bienvenue sur
-  Ca$hfl00d et un bouton Créer un compte. Le fichier `cashflood.db` a été recréé.
+  *Attendu :* l'écran d'ouverture s'affiche environ trois secondes : le nom Ca$hfl00d
+  s'inscrit dans une pastille, qui s'ouvre sur le tableau de bord. Celui-ci affiche le message
+  Bienvenue sur Ca$hfl00d avec les boutons Créer un compte et Essayer avec des données
+  d'exemple (ne pas cliquer ce dernier ici). Le fichier `cashflood.db` a été recréé.
 
 ## 1. Navigation et apparence
 
 - [ ] **1.1** Cliquer sur chaque entrée de la barre de gauche, de haut en bas.
-  *Attendu :* sept écrans dans cet ordre : Tableau de bord, Comptes, Transactions,
-  Échéances, Budgets, Objectifs, Catégories. L'entrée active est mise en évidence.
-- [ ] **1.2** Appuyer sur Ctrl+1, puis Ctrl+2, jusqu'à Ctrl+7.
-  *Attendu :* chaque raccourci ouvre l'écran correspondant.
+  *Attendu :* huit écrans dans cet ordre : Tableau de bord, Comptes, Transactions,
+  Échéances, Budgets, Objectifs, Bourse, Catégories ; puis Paramètres, seul en bas de la
+  barre. L'entrée active est mise en évidence.
+- [ ] **1.2** Appuyer sur Ctrl+1, puis Ctrl+2, jusqu'à Ctrl+9, puis Ctrl+virgule.
+  *Attendu :* chaque raccourci ouvre l'écran correspondant ; Ctrl+9 et Ctrl+virgule ouvrent
+  les Paramètres.
 - [ ] **1.3** Survoler une entrée de la barre.
-  *Attendu :* une bulle indique son raccourci (Ctrl+1 à Ctrl+7).
-- [ ] **1.4** Cliquer sur le bouton de thème en bas de la barre de gauche.
+  *Attendu :* une bulle indique son raccourci.
+- [ ] **1.4** Paramètres, onglet Personnalisation : cliquer sur l'aperçu Nuit.
   *Attendu :* toute l'application passe en thème sombre, textes lisibles partout. Parcourir
-  les sept écrans pour le vérifier.
+  les écrans pour le vérifier.
 - [ ] **1.5** Fermer l'application et la relancer.
-  *Attendu :* elle s'ouvre en thème sombre (le choix est retenu). Revenir au thème clair.
+  *Attendu :* elle s'ouvre en thème Nuit (le choix est retenu). Revenir au thème Ca$hfl00d.
 - [ ] **1.6** Agrandir puis réduire la fenêtre.
   *Attendu :* les écrans s'adaptent, rien n'est coupé ni superposé.
 
@@ -339,12 +343,14 @@ Durée estimée : 1 h 30.
 
 ## 15. Réinitialisation (S2)
 
-- [ ] **15.1** Cliquer Réinitialiser les données en bas de la barre de gauche, puis Annuler.
+Faire d'abord la partie 21 (sauvegarde), qui a besoin des données saisies jusqu'ici.
+
+- [ ] **15.1** Paramètres, onglet Données, cliquer Réinitialiser, puis Annuler.
   *Attendu :* rien n'est effacé.
 - [ ] **15.2** Recommencer et cliquer Tout effacer.
-  *Attendu :* plus aucun compte, transaction, budget, échéance ni objectif ; les 14 catégories
-  par défaut et les 2 catégories de virement sont là ; le tableau de bord affiche le message
-  de bienvenue.
+  *Attendu :* plus aucun compte, transaction, budget, échéance, objectif ni position ; les 14
+  catégories par défaut et les 2 catégories de virement sont là ; les cours de bourse sont
+  toujours là ; le tableau de bord affiche le message de bienvenue.
 
 ## 16. Mise à jour d'une ancienne base (S1)
 
@@ -359,6 +365,107 @@ Durée estimée : 1 h 30.
 - [ ] **17.1** Ouvrir `tests/verifications/verifications.pro` dans Qt Creator, même kit,
   compiler et lancer.
   *Attendu :* la console affiche 42 lignes OK et "42 vérifications, 0 échec(s)".
+- [ ] **17.2** Ouvrir `tests/unitaires/unitaires.pro`, compiler et lancer.
+  *Attendu :* la console se termine par "Totals: 26 passed, 0 failed".
+
+## 18. Annuler et rétablir (T6)
+
+- [ ] **18.1** Écran Transactions, supprimer une transaction et confirmer.
+  *Attendu :* en bas de la fenêtre, le message Transaction supprimée porte un bouton Annuler.
+- [ ] **18.2** Cliquer Annuler avant que le message disparaisse.
+  *Attendu :* la transaction revient, avec le même montant, la même date et la même catégorie ;
+  le solde du compte revient aussi.
+- [ ] **18.3** Appuyer sur Ctrl+Y.
+  *Attendu :* la transaction est de nouveau supprimée.
+- [ ] **18.4** Ctrl+Z, puis Ctrl+Z encore.
+  *Attendu :* la suppression est annulée, puis l'action d'avant (saisie ou modification) l'est
+  aussi ; un message dit à chaque fois ce qui a été annulé.
+- [ ] **18.5** Supprimer un virement, puis Ctrl+Z.
+  *Attendu :* les deux moitiés reviennent, toujours liées.
+- [ ] **18.6** Cliquer dans le champ de recherche, taper un mot, appuyer sur Ctrl+Z.
+  *Attendu :* seul le texte du champ est annulé ; aucune transaction ne change.
+
+## 19. Alerte de budget et calendrier (B6, E6)
+
+- [ ] **19.1** Avec le budget Vie courante (partie 8), saisir une dépense Alimentation qui le
+  fait dépasser.
+  *Attendu :* avant d'enregistrer, la fenêtre indique le budget concerné, la somme déjà
+  dépensée et le dépassement ; on peut revenir au montant ou confirmer.
+- [ ] **19.2** Saisir une petite dépense qui ne dépasse rien.
+  *Attendu :* aucune alerte.
+- [ ] **19.3** Écran Échéances, cliquer Calendrier.
+  *Attendu :* le mois en cours s'affiche ; chaque échéance est à sa date, en vert pour une
+  entrée, en rouge pour une sortie ; le jour même est encadré ; les flèches changent de mois.
+- [ ] **19.4** Cliquer Liste.
+  *Attendu :* retour à la liste des échéances.
+
+## 20. Bourse (P1 à P6)
+
+- [ ] **20.1** Ouvrir l'écran Bourse.
+  *Attendu :* huit titres à gauche, avec dernier cours et variation du jour ; en haut, la date
+  du dernier cours connu et les taux du dollar et de l'euro.
+- [ ] **20.2** Cliquer sur Apple, puis sur chaque bouton 1M, 6M, 1A, 5A, Tout.
+  *Attendu :* le graphique en chandeliers change de période ; sur 5A et Tout les bougies sont
+  plus larges (une par semaine) ; le pourcentage de la période change.
+- [ ] **20.3** Survoler le graphique.
+  *Attendu :* une bulle donne la date, l'ouverture, la clôture, le plus haut, le plus bas et la
+  variation de la séance.
+- [ ] **20.4** Décocher puis cocher Moyennes mobiles.
+  *Attendu :* les deux courbes disparaissent puis reviennent.
+- [ ] **20.5** Nouvelle position : Apple, quantité 2, une date d'achat en 2024.
+  *Attendu :* le prix d'achat proposé est la clôture de ce jour-là ; le résumé donne le coût en
+  F CFA. Enregistrer.
+  *Attendu :* la position apparaît dans le Portefeuille avec sa valeur et sa plus-value ; la
+  carte Valeur du portefeuille l'inclut ; un pointillé marque le prix de revient sur le
+  graphique d'Apple.
+- [ ] **20.6** Tableau de bord.
+  *Attendu :* le patrimoine total a augmenté de la valeur du portefeuille.
+- [ ] **20.7** Modifier la quantité de la position, puis la supprimer.
+  *Attendu :* la valeur suit ; la suppression demande confirmation.
+- [ ] **20.8** Importer des cours : créer un fichier `SONATEL.csv` avec l'en-tête
+  `date;ouverture;haut;bas;cloture;volume` et deux lignes de cours, cliquer Importer des
+  cours, choisir le fichier, garder le symbole SONATEL proposé, devise XOF.
+  *Attendu :* le message 2 cours importés pour SONATEL ; le titre apparaît dans la liste et
+  son graphique s'affiche.
+- [ ] **20.9** Importer un fichier sans aucune ligne valide.
+  *Attendu :* refus avec un message qui explique pourquoi.
+
+## 21. Sauvegarde et restauration (G3 à G5)
+
+- [ ] **21.1** Paramètres, onglet Données, Sauvegarder, enregistrer `essai-sauvegarde.db`
+  sur le Bureau.
+  *Attendu :* message de confirmation ; le fichier existe.
+- [ ] **21.2** Créer un compte `Après sauvegarde`.
+- [ ] **21.3** Restaurer, choisir `essai-sauvegarde.db`, confirmer.
+  *Attendu :* le compte Après sauvegarde a disparu ; tout le reste est là.
+- [ ] **21.4** Restaurer et choisir un fichier qui n'est pas une base (un `.txt` renommé).
+  *Attendu :* refus avec un message ; les données ne changent pas.
+- [ ] **21.5** Cliquer Ouvrir le dossier.
+  *Attendu :* l'Explorateur s'ouvre sur le dossier de la base ; un sous-dossier de
+  sauvegardes automatiques contient la copie faite avant la restauration.
+
+## 22. Thèmes, animations, données d'exemple (G1, G2, G6)
+
+- [ ] **22.1** Paramètres, Personnalisation : cliquer tour à tour sur les sept aperçus.
+  *Attendu :* chaque thème s'applique aussitôt ; textes et chiffres restent lisibles ; le
+  thème actif porte la mention Actif.
+- [ ] **22.2** Décocher la case des animations, relancer l'application.
+  *Attendu :* plus d'écran d'ouverture. Recocher.
+- [ ] **22.3** Après la réinitialisation (partie 15), tableau de bord, cliquer Essayer avec des
+  données d'exemple.
+  *Attendu :* quatre comptes, six mois de transactions, trois budgets, des échéances, un
+  objectif et trois positions en bourse.
+- [ ] **22.4** Paramètres, Données.
+  *Attendu :* le bouton Charger l'exemple est inactif (la base n'est plus vide).
+- [ ] **22.5** Paramètres, À propos.
+  *Attendu :* version, équipe, encadrant, origine des cours.
+
+## 23. Version prête à lancer
+
+- [ ] **23.1** Fermer Qt Creator. Dans l'Explorateur, ouvrir `executable/Cashflood/` et
+  double-cliquer sur `Cashflood.exe`.
+  *Attendu :* l'application s'ouvre sans message d'erreur sur une bibliothèque manquante, avec
+  les mêmes données que la version lancée depuis Qt Creator.
 
 ## Bilan
 
@@ -382,3 +489,9 @@ Durée estimée : 1 h 30.
 | 15. Réinitialisation | | |
 | 16. Ancienne base | | |
 | 17. Vérifications automatiques | | |
+| 18. Annuler et rétablir | | |
+| 19. Alerte de budget et calendrier | | |
+| 20. Bourse | | |
+| 21. Sauvegarde et restauration | | |
+| 22. Thèmes, animations, exemple | | |
+| 23. Version prête à lancer | | |

@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="700" height="600" viewBox="0 0 700 600">
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="682" viewBox="0 0 700 682">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<rect x="160.0" y="28.0" width="390.0" height="492.0" rx="6" fill="#fcfdfd" stroke="#3d4650" stroke-width="1.2"/>
+<rect x="160.0" y="28.0" width="390.0" height="574.0" rx="6" fill="#fcfdfd" stroke="#3d4650" stroke-width="1.2"/>
 <text x="174.0" y="50.0" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="start" fill="#1f2328" font-weight="600">Échéances</text>
-<ellipse cx="70.0" cy="234.0" rx="9.0" ry="9.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
-<line x1="70.0" y1="243.0" x2="70.0" y2="270.0" stroke="#3d4650" stroke-width="1.2"/>
-<line x1="55.0" y1="252.0" x2="85.0" y2="252.0" stroke="#3d4650" stroke-width="1.2"/>
-<line x1="70.0" y1="270.0" x2="58.0" y2="288.0" stroke="#3d4650" stroke-width="1.2"/>
-<line x1="70.0" y1="270.0" x2="82.0" y2="288.0" stroke="#3d4650" stroke-width="1.2"/>
-<text x="70.0" y="304.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle" fill="#1f2328" font-weight="600">Utilisateur</text>
+<ellipse cx="70.0" cy="275.0" rx="9.0" ry="9.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="70.0" y1="284.0" x2="70.0" y2="311.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="55.0" y1="293.0" x2="85.0" y2="293.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="70.0" y1="311.0" x2="58.0" y2="329.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="70.0" y1="311.0" x2="82.0" y2="329.0" stroke="#3d4650" stroke-width="1.2"/>
+<text x="70.0" y="345.0" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle" fill="#1f2328" font-weight="600">Utilisateur</text>
 <ellipse cx="365.0" cy="92.0" rx="79.5" ry="21.5" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
 <text x="365.0" y="89.5" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">E1</text>
 <text x="365.0" y="102.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Créer une échéance</text>
@@ -23,24 +23,29 @@
 <text x="365.0" y="329.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">E5</text>
 <text x="365.0" y="342.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Transformer une dépense</text>
 <text x="365.0" y="355.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">répétée en échéance</text>
-<ellipse cx="365.0" cy="420.0" rx="85.4" ry="28.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
-<text x="365.0" y="411.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">E3</text>
-<text x="365.0" y="424.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Passer les échéances</text>
-<text x="365.0" y="437.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">arrivées à terme</text>
-<rect x="591.0" y="248.0" width="68.0" height="44.0" rx="0" fill="#f5f7f9" stroke="#3d4650" stroke-width="1.2"/>
-<text x="625.0" y="262.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#4a5560">&lt;&lt;acteur&gt;&gt;</text>
-<text x="625.0" y="278.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="600">Démarrage</text>
-<line x1="92.0" y1="249.0" x2="296.1" y2="102.7" stroke="#3d4650" stroke-width="1.2"/>
-<line x1="92.0" y1="249.0" x2="276.9" y2="181.4" stroke="#3d4650" stroke-width="1.2"/>
-<line x1="92.0" y1="249.0" x2="279.6" y2="255.3" stroke="#3d4650" stroke-width="1.2"/>
-<line x1="92.0" y1="249.0" x2="275.3" y2="329.3" stroke="#3d4650" stroke-width="1.2"/>
-<line x1="585.0" y1="262.0" x2="434.4" y2="403.7" stroke="#3d4650" stroke-width="1.2"/>
+<ellipse cx="365.0" cy="420.0" rx="79.5" ry="28.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="365.0" y="411.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">E6</text>
+<text x="365.0" y="424.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Voir les échéances</text>
+<text x="365.0" y="437.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">dans un calendrier</text>
+<ellipse cx="365.0" cy="502.0" rx="85.4" ry="28.0" fill="#ffffff" stroke="#3d4650" stroke-width="1.2"/>
+<text x="365.0" y="493.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#5b6b2a" font-weight="600">E3</text>
+<text x="365.0" y="506.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">Passer les échéances</text>
+<text x="365.0" y="519.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328">arrivées à terme</text>
+<rect x="591.0" y="289.0" width="68.0" height="44.0" rx="0" fill="#f5f7f9" stroke="#3d4650" stroke-width="1.2"/>
+<text x="625.0" y="303.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#4a5560">&lt;&lt;acteur&gt;&gt;</text>
+<text x="625.0" y="319.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="600">Démarrage</text>
+<line x1="92.0" y1="290.0" x2="300.7" y2="104.6" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="290.0" x2="280.9" y2="184.9" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="290.0" x2="280.3" y2="259.5" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="290.0" x2="272.1" y2="333.2" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="92.0" y1="290.0" x2="293.3" y2="408.0" stroke="#3d4650" stroke-width="1.2"/>
+<line x1="585.0" y1="303.0" x2="428.3" y2="483.2" stroke="#3d4650" stroke-width="1.2"/>
 <line x1="365.0" y1="310.0" x2="365.0" y2="284.0" stroke="#3d4650" stroke-width="1.2" stroke-dasharray="5,4"/>
 <path d="M369.1,293.1 L365.0,284.0 L360.9,293.1" fill="none" stroke="#3d4650" stroke-width="1.2"/>
 <rect x="336.4" y="288.0" width="57.3" height="13.0" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
 <text x="365.0" y="298.0" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" text-anchor="middle" fill="#4a5560">&lt;&lt;extend&gt;&gt;</text>
-<path d="M160,528 h448.59000000000003 l12,12 v28 h-460.59000000000003 Z" fill="#fbf7e6" stroke="#3d4650" stroke-width="1.2"/>
-<path d="M608.59,528 v12 h12" fill="none" stroke="#3d4650" stroke-width="1.2"/>
-<text x="169.0" y="545.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#3a3a3a">E3 est déclenché à l'ouverture de l'application : chaque échéance active dont</text>
-<text x="169.0" y="559.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#3a3a3a">la date est passée crée ses transactions, en rattrapant les dates manquées.</text>
+<path d="M160,610 h448.59000000000003 l12,12 v28 h-460.59000000000003 Z" fill="#fbf7e6" stroke="#3d4650" stroke-width="1.2"/>
+<path d="M608.59,610 v12 h12" fill="none" stroke="#3d4650" stroke-width="1.2"/>
+<text x="169.0" y="627.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#3a3a3a">E3 est déclenché à l'ouverture de l'application : chaque échéance active dont</text>
+<text x="169.0" y="641.0" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#3a3a3a">la date est passée crée ses transactions, en rattrapant les dates manquées.</text>
 </svg>
