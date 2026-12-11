@@ -8,10 +8,17 @@ namespace
 const QLocale francais(QLocale::French, QLocale::France);
 }
 
+QString Format::nombre(double valeur, int decimales)
+{
+    // Qt sépare les milliers par une espace fine insécable, absente de la police Outfit :
+    // elle s'affichait sans largeur. L'espace insécable ordinaire garde les chiffres groupés.
+    return francais.toString(valeur, 'f', decimales).replace(QChar(0x202F), QChar(0x00A0));
+}
+
 QString Format::montant(double valeur)
 {
     // Le franc CFA n'a pas de centimes
-    return francais.toString(qRound64(valeur)) + " F CFA";
+    return nombre(qRound64(valeur)) + " F CFA";
 }
 
 QString Format::montantSigne(double valeur, TypeTransaction type)

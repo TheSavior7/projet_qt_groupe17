@@ -4,6 +4,7 @@
 #include "BaseDeDonnees.h"
 #include "DonneesExemple.h"
 #include "EchangeCsv.h"
+#include "Format.h"
 #include "GestionCompte.h"
 #include "GestionnaireBourse.h"
 #include "GestionnaireBudgets.h"
@@ -430,6 +431,15 @@ private slots:
         QFile lecture(pdf);
         QVERIFY(lecture.open(QIODevice::ReadOnly));
         QCOMPARE(lecture.read(5), QByteArray("%PDF-"));
+    }
+
+    void formatDesMontants()
+    {
+        // Les milliers sont séparés par une espace insécable que la police sait afficher
+        const QString insecable(QChar(0x00A0));
+        QCOMPARE(Format::montant(1234567.4), "1" + insecable + "234" + insecable + "567 F CFA");
+        QCOMPARE(Format::nombre(5321.456, 2), "5" + insecable + "321,46");
+        QVERIFY(!Format::montant(-25000).contains(QChar(0x202F)));
     }
 
     void themes()

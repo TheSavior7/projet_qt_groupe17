@@ -62,17 +62,34 @@ void vider(QLayout *disposition)
 }
 
 // Graphique sans fond ni marges : la carte qui l'entoure fait le cadre
-QChartView *vueGraphique()
+QChart *nouveauGraphique()
 {
     auto *graphique = new QChart;
     graphique->setBackgroundVisible(false);
     graphique->setMargins(QMargins(0, 8, 0, 0));
     graphique->layout()->setContentsMargins(0, 0, 0, 0);
     graphique->legend()->hide();
-    graphique->setAnimationOptions(QChart::SeriesAnimations);
+    graphique->setAnimationOptions(Theme::animations() ? QChart::SeriesAnimations : QChart::NoAnimation);
     graphique->setAnimationDuration(450);
+    return graphique;
+}
 
-    auto *vue = new QChartView(graphique);
+// Chaque mise à jour repart d'un graphique neuf. Retirer les séries d'un graphique dont
+// l'animation tourne encore faisait planter Qt Charts quand les données changeaient pendant
+// l'animation (une suppression suivie d'une annulation, par exemple). L'ancien graphique,
+// intact, est détruit au retour dans la boucle d'événements.
+QChart *remplacerGraphique(QChartView *vue)
+{
+    QChart *ancien = vue->chart();
+    vue->setChart(nouveauGraphique());
+    if (ancien)
+        ancien->deleteLater();
+    return vue->chart();
+}
+
+QChartView *vueGraphique()
+{
+    auto *vue = new QChartView(nouveauGraphique());
     vue->setRenderHint(QPainter::Antialiasing);
     vue->setStyleSheet("background: transparent;");
     vue->setFrameShape(QFrame::NoFrame);
@@ -507,8 +524,7 @@ void TableauBordWidget::majDonut()
     }
     std::sort(parts.begin(), parts.end(), [](const Part &a, const Part &b) { return a.montant > b.montant; });
 
-    QChart *graphique = m_vueDonut->chart();
-    graphique->removeAllSeries();
+    QChart *graphique = remplacerGraphique(m_vueDonut);
     vider(m_legendeDonut);
 
     const bool vide = parts.isEmpty();
@@ -564,10 +580,7 @@ void TableauBordWidget::majDonut()
 void TableauBordWidget::majBarres()
 {
     const Couleurs &c = Theme::couleurs();
-    QChart *graphique = m_vueBarres->chart();
-    graphique->removeAllSeries();
-    for (QAbstractAxis *axe : graphique->axes())
-        graphique->removeAxis(axe);
+    QChart *graphique = remplacerGraphique(m_vueBarres);
 
     auto *revenus = new QBarSet("Revenus");
     auto *depenses = new QBarSet("Dépenses");
@@ -623,13 +636,12 @@ void TableauBordWidget::majBarres()
                 break;
         }
     }
-    const QLocale locale(QLocale::French);
     auto *axeMontants = new QCategoryAxis;
     axeMontants->setLabelsPosition(QCategoryAxis::AxisLabelsPositionOnValue);
     axeMontants->setRange(0, pas * 4);
     axeMontants->setStartValue(0);
     for (int i = 0; i <= 4; i++)
-        axeMontants->append(locale.toString(qRound64(pas * i)), pas * i);
+        axeMontants->append(Format::nombre(pas * i), pas * i);
     axeMontants->setLabelsFont(police);
     axeMontants->setLabelsColor(c.gris);
     axeMontants->setGridLinePen(QPen(c.bordure, 1, Qt::DashLine));
@@ -746,14 +758,11 @@ void TableauBordWidget::majDernieres()
 void TableauBordWidget::majPatrimoine()
 {
     const Couleurs &c = Theme::couleurs();
-    QChart *graphique = m_vuePatrimoine->chart();
-    graphique->removeAllSeries();
-    for (QAbstractAxis *axe : graphique->axes())
-        graphique->removeAxis(axe);
+    QChart *graphique = remplacerGraphique(m_vuePatrimoine);
 
     // Douze points, un par fin de mois, jusqu'au mois affiché
-    auto *ligne = new QLineSeries;
-    auto *base = new QLineSeries;
+    auto *ligne = new QLineSeries(graphique);   // portées par l'aire, détruites avec le graphique
+    auto *base = new QLineSeries(graphique);
     QStringList noms;
     QList<QDate> fins;
     double minimum = 0;
@@ -818,7 +827,7 @@ void TableauBordWidget::majPatrimoine()
     axeMontants->setRange(bas, bas + pas * 4);
     axeMontants->setStartValue(bas);
     for (int i = 0; i <= 4; i++)
-        axeMontants->append(francais.toString(qRound64(bas + pas * i)), bas + pas * i);
+        axeMontants->append(Format::nombre(bas + pas * i), bas + pas * i);
     axeMontants->setLabelsFont(police);
     axeMontants->setLabelsColor(c.gris);
     axeMontants->setGridLinePen(QPen(c.bordure, 1, Qt::DashLine));

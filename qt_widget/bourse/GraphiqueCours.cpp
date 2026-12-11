@@ -18,7 +18,7 @@ const double MARGE_HAUT = 12;
 QString prix(double valeur)
 {
     const int decimales = valeur >= 1000 ? 0 : (valeur >= 10 ? 2 : 4);
-    return QLocale(QLocale::French).toString(valeur, 'f', decimales);
+    return Format::nombre(valeur, decimales);
 }
 
 // Pas arrondi pour les graduations : 1, 2 ou 5 fois une puissance de dix

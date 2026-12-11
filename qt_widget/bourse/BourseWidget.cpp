@@ -34,7 +34,7 @@ QString pourcent(double valeur, bool signe = true)
 QString prix(double valeur, const QString &devise)
 {
     const int decimales = valeur >= 1000 ? 0 : (valeur >= 10 ? 2 : 4);
-    return QLocale(QLocale::French).toString(valeur, 'f', decimales) + " " + devise;
+    return Format::nombre(valeur, decimales) + " " + devise;
 }
 
 QFrame *carte(QWidget *parent)

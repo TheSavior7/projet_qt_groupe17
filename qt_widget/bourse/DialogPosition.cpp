@@ -124,7 +124,7 @@ void DialogPosition::majResume()
     const double total = m_quantite->value() * m_prix->value() * taux + m_frais->value();
     QString texte = "Coût de revient : " + Format::montant(total);
     if (titre->devise != "XOF")
-        texte += QString("  (1 %1 = %2 F CFA ce jour-là)")
+        texte += QString(" (1 %1 = %2 F CFA ce jour-là)")
                      .arg(titre->devise, QLocale(QLocale::French).toString(taux, 'f', 2));
     m_resume->setText(texte);
 }

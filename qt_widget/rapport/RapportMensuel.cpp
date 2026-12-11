@@ -241,7 +241,7 @@ QImage RapportMensuel::courbePatrimoine(const QDate &mois) const
         p.drawLine(QPointF(zone.left(), y), QPointF(zone.right(), y));
         p.setPen(QColor(gris));
         p.drawText(QRectF(0, y - 22, zone.left() - 18, 44), Qt::AlignRight | Qt::AlignVCenter,
-                   francais.toString(qRound64(valeur)));
+                   Format::nombre(valeur));
     }
 
     QPainterPath ligne;
