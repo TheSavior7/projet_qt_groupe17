@@ -3,16 +3,19 @@
 
 #include <QColor>
 #include <QIcon>
+#include <QList>
 #include <QString>
 
 class QApplication;
 class QLabel;
 class QWidget;
 
-// Les couleurs de l'application. Chaque couleur a un seul rôle :
+// Les couleurs d'un thème. Chaque couleur a un seul rôle :
 // encre pour le texte, gris pour le texte secondaire, bleu pour la sélection
-// et le focus, lime pour la carte du patrimoine, vert pour l'argent qui entre,
-// rouge pour un budget dépassé ou une action destructrice.
+// et le focus (l'accent du thème, pas toujours bleu), lime pour la carte du
+// patrimoine, vert pour l'argent qui entre, rouge pour un budget dépassé ou
+// une action destructrice. surAccent et surLime sont les textes posés sur
+// l'accent et sur la carte du patrimoine.
 struct Couleurs
 {
     QColor fond;
@@ -26,15 +29,34 @@ struct Couleurs
     QColor vert;
     QColor orange;
     QColor rouge;
+    QColor surAccent;
+    QColor surLime;
+};
+
+// Un thème proposé dans Paramètres, Personnalisation
+struct DefinitionTheme
+{
+    QString id;
+    QString nom;
+    QString phrase;
+    bool sombre;
+    Couleurs couleurs;
 };
 
 class Theme
 {
 public:
     static void charger(QApplication &app);
-    static void basculer(QApplication &app);
+    static void basculer(QApplication &app);          // passe du thème clair au thème nuit
+    static void choisir(QApplication &app, const QString &id);
     static bool estSombre();
     static const Couleurs &couleurs();
+    static const QList<DefinitionTheme> &themes();
+    static QString themeActuel();
+
+    // Les animations (écran de chargement, fondus) peuvent être coupées dans les paramètres
+    static bool animations();
+    static void activerAnimations(bool actives);
 
     // Icône SVG des ressources, peinte dans la couleur demandée
     static QIcon icone(const QString &nom, const QColor &couleur);
@@ -54,7 +76,7 @@ private:
     static void appliquer(QApplication &app);
     static QString feuilleDeStyle(const Couleurs &c);
 
-    static bool m_sombre;
+    static int m_index;
 };
 
 #endif // THEME_H

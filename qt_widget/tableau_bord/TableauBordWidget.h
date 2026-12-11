@@ -33,6 +33,7 @@ public:
 signals:
     void demanderPage(int index);   // les boutons Tout voir et Gérer ouvrent un autre écran
     void message(const QString &texte);
+    void demanderExemple();
 
 public slots:
     void rafraichir();
@@ -71,6 +72,7 @@ private:
 
     QLabel *m_patrimoine;
     QLabel *m_nombreComptes;
+    QLabel *m_soldePrevu;
     QLabel *m_revenus;
     QLabel *m_depenses;
     QLabel *m_net;

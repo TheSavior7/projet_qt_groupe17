@@ -1,6 +1,8 @@
 #include "DialogTransaction.h"
 #include "Categorie.h"
+#include "Format.h"
 #include "GestionCompte.h"
+#include "GestionnaireBudgets.h"
 #include "GestionnaireCategories.h"
 #include "GestionnaireTransaction.h"
 #include "Theme.h"
@@ -15,6 +17,8 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QVBoxLayout>
 
@@ -222,6 +226,41 @@ void DialogTransaction::enregistrer()
                             m_date->date(),
                             m_description->text().trimmed(),
                             typeChoisi());
+
+    // Prévenir avant d'enregistrer une dépense qui ferait dépasser un budget du mois
+    if (transaction.getType() == TypeTransaction::Depense) {
+        double dejaCompte = 0;
+        if (m_id > 0) {
+            const auto ancienne = m_transactions->trouver(m_id);
+            if (ancienne && ancienne->getCategorieId() == transaction.getCategorieId()
+                && ancienne->getType() == TypeTransaction::Depense
+                && ancienne->getDate().month() == transaction.getDate().month()
+                && ancienne->getDate().year() == transaction.getDate().year())
+                dejaCompte = ancienne->getMontant();
+        }
+        GestionnaireBudgets budgets(m_transactions);
+        const QList<AlerteBudget> alertes = budgets.alertesAvant(transaction.getCategorieId(), transaction.getMontant(),
+                                                                 transaction.getDate(), dejaCompte);
+        if (!alertes.isEmpty()) {
+            QStringList lignes;
+            for (const AlerteBudget &a : alertes)
+                lignes << QString("%1 : %2 sur %3, soit %4 %")
+                              .arg(a.nom, Format::montant(a.apres), Format::montant(a.plafond),
+                                   QLocale(QLocale::French).toString(a.apres / a.plafond * 100, 'f', 0));
+            QMessageBox boite(this);
+            boite.setIcon(QMessageBox::Warning);
+            boite.setWindowTitle("Budget dépassé");
+            boite.setText(alertes.size() > 1 ? "Cette dépense fait dépasser deux budgets ou plus."
+                                             : "Cette dépense fait dépasser un budget.");
+            boite.setInformativeText(lignes.join("\n") + "\n\nEnregistrer quand même ?");
+            QPushButton *oui = boite.addButton("Enregistrer quand même", QMessageBox::AcceptRole);
+            QPushButton *non = boite.addButton("Revoir le montant", QMessageBox::RejectRole);
+            boite.setDefaultButton(non);
+            boite.exec();
+            if (boite.clickedButton() != oui)
+                return;
+        }
+    }
 
     bool reussite = false;
     if (m_id > 0) {

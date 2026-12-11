@@ -27,5 +27,23 @@
         <file>icones/importer.svg</file>
         <file>icones/objectifs.svg</file>
         <file>icones/rapport.svg</file>
+        <file>icones/parametres.svg</file>
+        <file>icones/bourse.svg</file>
+        <file>icones/sauvegarder.svg</file>
+        <file>icones/restaurer.svg</file>
+        <file>icones/calendrier.svg</file>
+        <file>icones/annuler.svg</file>
+        <file>icones/retablir.svg</file>
+        <file>icones/exemple.svg</file>
+        <file>icones/info.svg</file>
+        <file>marches/titres.csv</file>
+        <file>marches/AAPL.csv</file>
+        <file>marches/MSFT.csv</file>
+        <file>marches/NVDA.csv</file>
+        <file>marches/KO.csv</file>
+        <file>marches/US500.csv</file>
+        <file>marches/DE40.csv</file>
+        <file>marches/XAUUSD.csv</file>
+        <file>marches/EURUSD.csv</file>
     </qresource>
 </RCC>

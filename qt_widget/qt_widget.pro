@@ -16,6 +16,8 @@ include(objectifs/objectifs.pri)
 include(echanges/echanges.pri)
 include(rapport/rapport.pri)
 include(tableau_bord/tableau_bord.pri)
+include(bourse/bourse.pri)
+include(parametres/parametres.pri)
 
 # La fenêtre principale réunit les écrans
 SOURCES +=     main.cpp     MainWindow.cpp

@@ -522,13 +522,33 @@ void TransactionsWidget::supprimer()
     if (boite.clickedButton() != oui)
         return;
 
+    // On garde de quoi la recréer : le bouton Annuler du message la remet en place
+    const std::optional<Transaction> autreMoitie = t->estVirement() ? m_transactions->trouver(t->getLienId())
+                                                                     : std::nullopt;
     if (!m_transactions->supprimerTransaction(id)) {
         QMessageBox::warning(this, "Suppression impossible", m_transactions->derniereErreur());
         return;
     }
     rafraichir();
     emit donneesModifiees();
-    emit message("Transaction supprimée");
+
+    GestionnaireTransaction *gestion = m_transactions;
+    const Transaction supprimee = *t;
+    emit messageAnnulable(supprimee.estVirement() ? "Virement supprimé" : "Transaction supprimée",
+                          [gestion, supprimee, autreMoitie]() {
+        if (supprimee.estVirement() && autreMoitie) {
+            const bool emise = supprimee.getType() == TypeTransaction::Depense;
+            const Transaction &sortie = emise ? supprimee : *autreMoitie;
+            const Transaction &entree = emise ? *autreMoitie : supprimee;
+            gestion->enregistrerVirement(sortie.getCompteId(), entree.getCompteId(), sortie.getMontant(),
+                                         sortie.getDate(), sortie.getDescription(),
+                                         sortie.getCategorieId(), entree.getCategorieId());
+        } else {
+            Transaction copie(supprimee.getCompteId(), supprimee.getCategorieId(), supprimee.getMontant(),
+                              supprimee.getDate(), supprimee.getDescription(), supprimee.getType());
+            gestion->enregistrerTransaction(copie);
+        }
+    });
 }
 
 void TransactionsWidget::filtrerSurCompte(int compteId)

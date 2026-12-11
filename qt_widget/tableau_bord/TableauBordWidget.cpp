@@ -136,7 +136,17 @@ QWidget *TableauBordWidget::construireVide()
     bouton->setProperty("role", "primaire");
     bouton->setCursor(Qt::PointingHandCursor);
     connect(bouton, &QPushButton::clicked, this, [this]() { emit demanderPage(1); });
-    contenu->addWidget(bouton, 0, Qt::AlignLeft);
+    // Pour découvrir l'application sans rien saisir : six mois d'exemple en un clic
+    auto *exemple = new QPushButton("Essayer avec des données d'exemple", accueil);
+    exemple->setCursor(Qt::PointingHandCursor);
+    exemple->setToolTip("Six mois de comptes, de transactions, de budgets et trois placements");
+    connect(exemple, &QPushButton::clicked, this, &TableauBordWidget::demanderExemple);
+    auto *boutons = new QHBoxLayout;
+    boutons->setSpacing(8);
+    boutons->addWidget(bouton);
+    boutons->addWidget(exemple);
+    boutons->addStretch(1);
+    contenu->addLayout(boutons);
 
     colonne->addWidget(accueil, 0, Qt::AlignHCenter);
     colonne->addStretch(2);
@@ -204,6 +214,9 @@ QWidget *TableauBordWidget::construireContenu()
     blocLime->addWidget(m_patrimoine);
     m_nombreComptes = Theme::texte("", "surLime", lime);
     blocLime->addWidget(m_nombreComptes);
+    m_soldePrevu = Theme::texte("", "surLime", lime);
+    m_soldePrevu->setToolTip("Patrimoine actuel plus les échéances prévues d'ici la fin du mois");
+    blocLime->addWidget(m_soldePrevu);
     lime->setMinimumHeight(176);
     grille->addWidget(lime, 0, 0);
 
@@ -438,6 +451,14 @@ void TableauBordWidget::majChiffres()
     const int nombre = m_comptes->consulterComptes().size();
     m_patrimoine->setText(Format::montant(m_comptes->totalActifs()));
     m_nombreComptes->setText(nombre == 1 ? "Sur 1 compte" : QString("Sur %1 comptes").arg(nombre));
+
+    // Prévision : ce que les échéances vont encore ajouter ou retirer d'ici la fin du mois en cours
+    const QDate aujourdhui = QDate::currentDate();
+    const QDate finMois(aujourdhui.year(), aujourdhui.month(), aujourdhui.daysInMonth());
+    const double flux = m_echeances->fluxPrevus(aujourdhui, finMois);
+    m_soldePrevu->setText(flux == 0.0 ? QString("Aucune échéance d'ici le %1").arg(Format::date(finMois))
+                                      : QString("Prévu au %1 : %2").arg(Format::date(finMois),
+                                                                        Format::montant(m_comptes->totalActifs() + flux)));
 
     const double revenus = totalMois(m_mois, TypeTransaction::Revenu);
     const double depenses = totalMois(m_mois, TypeTransaction::Depense);

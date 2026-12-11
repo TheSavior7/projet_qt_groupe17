@@ -1,5 +1,7 @@
 #include "BaseDeDonnees.h"
 #include "TypeTransaction.h"
+#include <QFile>
+#include <QFileInfo>
 #include <QSqlQuery>
 #include <QSqlError>
 #include <QStringList>
@@ -120,6 +122,35 @@ bool BaseDeDonnees::creerTables()
               " echeance TEXT NOT NULL,"
               " compte_id INTEGER NOT NULL,"
               " FOREIGN KEY(compte_id) REFERENCES compte(id) ON DELETE RESTRICT)"
+
+           // Bourse : un titre, ses cours journaliers et les positions détenues.
+           // Les prix sont dans la devise du titre ; la conversion en F CFA se fait à l'affichage.
+           << "CREATE TABLE IF NOT EXISTS titre ("
+              " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+              " symbole TEXT NOT NULL UNIQUE,"
+              " nom TEXT NOT NULL,"
+              " place TEXT NOT NULL,"
+              " devise TEXT NOT NULL)"
+
+           << "CREATE TABLE IF NOT EXISTS cours ("
+              " titre_id INTEGER NOT NULL,"
+              " date TEXT NOT NULL,"
+              " ouverture REAL NOT NULL,"
+              " haut REAL NOT NULL,"
+              " bas REAL NOT NULL,"
+              " cloture REAL NOT NULL,"
+              " volume REAL NOT NULL DEFAULT 0,"
+              " PRIMARY KEY(titre_id, date),"
+              " FOREIGN KEY(titre_id) REFERENCES titre(id) ON DELETE CASCADE)"
+
+           << "CREATE TABLE IF NOT EXISTS position ("
+              " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+              " titre_id INTEGER NOT NULL,"
+              " quantite REAL NOT NULL CHECK(quantite > 0),"
+              " prix_achat REAL NOT NULL CHECK(prix_achat > 0),"
+              " frais REAL NOT NULL DEFAULT 0,"
+              " date_achat TEXT NOT NULL,"
+              " FOREIGN KEY(titre_id) REFERENCES titre(id) ON DELETE RESTRICT)"
 
            << "CREATE INDEX IF NOT EXISTS idx_tr_compte ON transaction_(compte_id)"
            << "CREATE INDEX IF NOT EXISTS idx_tr_categorie ON transaction_(categorie_id)"
@@ -243,7 +274,8 @@ bool BaseDeDonnees::reinitialiser()
     // Ordre inverse des dépendances : une table est vidée avant celles qu'elle référence,
     // sinon les clés étrangères refusent la suppression
     QStringList ordre;
-    ordre << "budget_categorie" << "echeance" << "objectif" << "transaction_" << "budget"
+    // Les titres et leurs cours restent : ce sont des données de marché, pas celles de l'utilisateur
+    ordre << "budget_categorie" << "echeance" << "objectif" << "position" << "transaction_" << "budget"
           << "categorie" << "compte";
 
     db.transaction();
@@ -264,6 +296,91 @@ bool BaseDeDonnees::reinitialiser()
     }
 
     return insererCategoriesParDefaut() && insererCategoriesInternes();
+}
+
+bool BaseDeDonnees::estVide()
+{
+    QSqlQuery requete(db);
+    if (!requete.exec("SELECT (SELECT COUNT(*) FROM compte) + (SELECT COUNT(*) FROM transaction_)"
+                      " + (SELECT COUNT(*) FROM position)") || !requete.next())
+        return false;
+    return requete.value(0).toInt() == 0;
+}
+
+QString BaseDeDonnees::chemin() const
+{
+    return db.databaseName();
+}
+
+bool BaseDeDonnees::sauvegarder(const QString &destination)
+{
+    QFile::remove(destination);
+    // VACUUM INTO écrit une copie cohérente même pendant que la base est ouverte
+    QSqlQuery requete(db);
+    if (requete.exec("VACUUM INTO '" + QString(destination).replace("'", "''") + "'"))
+        return true;
+
+    // SQLite trop ancien pour VACUUM INTO : copie du fichier
+    if (QFile::copy(db.databaseName(), destination))
+        return true;
+    erreur = "La copie vers " + destination + " a échoué.";
+    return false;
+}
+
+bool BaseDeDonnees::estUneBaseCashflood(const QString &chemin, QString *raison)
+{
+    if (!QFileInfo::exists(chemin)) {
+        if (raison) *raison = "Le fichier n'existe pas.";
+        return false;
+    }
+    bool valide = false;
+    {
+        QSqlDatabase essai = QSqlDatabase::addDatabase("QSQLITE", "verification");
+        essai.setDatabaseName(chemin);
+        essai.setConnectOptions("QSQLITE_OPEN_READONLY");
+        if (essai.open()) {
+            QSqlQuery requete(essai);
+            if (requete.exec("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'"
+                             " AND name IN ('compte', 'categorie', 'transaction_')")
+                && requete.next())
+                valide = requete.value(0).toInt() == 3;
+            essai.close();
+        }
+    }
+    QSqlDatabase::removeDatabase("verification");
+    if (!valide && raison)
+        *raison = "Ce fichier n'est pas une sauvegarde de Ca$hfl00d.";
+    return valide;
+}
+
+bool BaseDeDonnees::restaurer(const QString &source, const QString &copieSecurite)
+{
+    QString raison;
+    if (!estUneBaseCashflood(source, &raison)) {
+        erreur = raison;
+        return false;
+    }
+    if (!sauvegarder(copieSecurite))
+        return false;
+
+    const QString actuel = db.databaseName();
+    fermer();
+    db = QSqlDatabase();   // plus aucune copie de la connexion, sinon Qt refuse de la retirer
+    QSqlDatabase::removeDatabase(QSqlDatabase::defaultConnection);
+
+    QFile::remove(actuel);
+    const bool copie = QFile::copy(source, actuel);
+    if (!copie)
+        QFile::copy(copieSecurite, actuel);   // on remet l'ancienne base plutôt que rien
+    QFile(actuel).setPermissions(QFile::ReadOwner | QFile::WriteOwner);
+
+    if (!ouvrir(actuel))
+        return false;
+    if (!copie) {
+        erreur = "La sauvegarde n'a pas pu être copiée ; la base précédente a été remise.";
+        return false;
+    }
+    return true;
 }
 
 QSqlDatabase &BaseDeDonnees::connexion()

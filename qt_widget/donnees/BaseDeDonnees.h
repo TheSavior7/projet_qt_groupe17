@@ -35,6 +35,15 @@ public:
     bool creerTables();
     bool insererCategoriesParDefaut();
     bool reinitialiser();
+    bool estVide();                      // aucun compte, aucune transaction
+
+    // Sauvegarde : une copie complète du fichier, faite base ouverte.
+    // Restauration : la base actuelle est d'abord copiée dans copieSecurite.
+    bool sauvegarder(const QString &destination);
+    bool restaurer(const QString &source, const QString &copieSecurite);
+    static bool estUneBaseCashflood(const QString &chemin, QString *raison = nullptr);
+    QString chemin() const;
+
     QSqlDatabase &connexion();
     void fermer();
 

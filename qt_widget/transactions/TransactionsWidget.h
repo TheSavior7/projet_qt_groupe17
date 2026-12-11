@@ -3,6 +3,7 @@
 
 #include <QHash>
 #include <QWidget>
+#include <functional>
 #include "Categorie.h"
 #include "FiltreTransaction.h"
 #include "GestionnaireCategories.h"
@@ -32,6 +33,7 @@ public:
 signals:
     void donneesModifiees();
     void message(const QString &texte);
+    void messageAnnulable(const QString &texte, std::function<void()> annuler);
 
 public slots:
     void rafraichir();          // relit la liste avec les filtres en cours

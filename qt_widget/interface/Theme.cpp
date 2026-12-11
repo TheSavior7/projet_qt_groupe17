@@ -13,43 +13,68 @@
 #include <QStyle>
 #include <QSvgRenderer>
 #include <QVBoxLayout>
+#include <algorithm>
 
-bool Theme::m_sombre = false;
+int Theme::m_index = 0;
 
 namespace {
 
-Couleurs couleursClaires()
+// Les réglages vont dans un fichier à côté de la base. QSettings sans nom d'organisation
+// n'écrit rien, et donner un nom d'organisation déplacerait le dossier de la base.
+QString cheminReglages()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/reglages.ini";
+}
+
+Couleurs palette(const char *fond, const char *surface, const char *survol, const char *bordure,
+                 const char *encre, const char *gris, const char *accent, const char *surAccent,
+                 const char *lime, const char *surLime, const char *vert, const char *orange,
+                 const char *rouge)
 {
     Couleurs c;
-    c.fond    = QColor("#F2F4FB");
-    c.surface = QColor("#FFFFFF");
-    c.survol  = QColor("#EBEEF7");
-    c.bordure = QColor("#E1E4EE");
-    c.encre   = QColor("#101014");
-    c.gris    = QColor("#6B6B76");
-    c.bleu    = QColor("#0F3EFA");
-    c.lime    = QColor("#C7EE30");
-    c.vert    = QColor("#13804B");
-    c.orange  = QColor("#B85E00");
-    c.rouge   = QColor("#D92D20");
+    c.fond = QColor(fond);
+    c.surface = QColor(surface);
+    c.survol = QColor(survol);
+    c.bordure = QColor(bordure);
+    c.encre = QColor(encre);
+    c.gris = QColor(gris);
+    c.bleu = QColor(accent);
+    c.surAccent = QColor(surAccent);
+    c.lime = QColor(lime);
+    c.surLime = QColor(surLime);
+    c.vert = QColor(vert);
+    c.orange = QColor(orange);
+    c.rouge = QColor(rouge);
     return c;
 }
 
-Couleurs couleursSombres()
+// Sept thèmes, chacun vérifié : le texte et le gris dépassent 4,5 de contraste
+// sur leur surface, comme le demandent les règles d'accessibilité WCAG
+QList<DefinitionTheme> construireThemes()
 {
-    Couleurs c;
-    c.fond    = QColor("#0E0F13");
-    c.surface = QColor("#17181E");
-    c.survol  = QColor("#20222A");
-    c.bordure = QColor("#2A2C36");
-    c.encre   = QColor("#F1F2F6");
-    c.gris    = QColor("#9A9CA8");
-    c.bleu    = QColor("#7B93FF");
-    c.lime    = QColor("#C7EE30");
-    c.vert    = QColor("#47C784");
-    c.orange  = QColor("#F0A445");
-    c.rouge   = QColor("#FF6B5E");
-    return c;
+    QList<DefinitionTheme> liste;
+    liste << DefinitionTheme{ "clair", "Ca$hfl00d", "Le thème d'origine, fond bleuté et accent océan", false,
+        palette("#F2F4FB", "#FFFFFF", "#EBEEF7", "#E1E4EE", "#101014", "#6B6B76", "#0F3EFA", "#FFFFFF",
+                "#C7EE30", "#101014", "#13804B", "#B85E00", "#D92D20") };
+    liste << DefinitionTheme{ "sombre", "Nuit", "Le même, pour le soir", true,
+        palette("#0E0F13", "#17181E", "#20222A", "#2A2C36", "#F1F2F6", "#9A9CA8", "#7B93FF", "#0E0F13",
+                "#C7EE30", "#101014", "#47C784", "#F0A445", "#FF6B5E") };
+    liste << DefinitionTheme{ "ouidah", "Ouidah", "Sable clair et terre cuite", false,
+        palette("#F4EFE6", "#FFFCF7", "#EEE6D8", "#E2D6C3", "#1F1A14", "#6A5F51", "#A8481F", "#FFFFFF",
+                "#E9B949", "#1F1A14", "#2E7D4F", "#9A5B00", "#B42318") };
+    liste << DefinitionTheme{ "grandpopo", "Grand-Popo", "Ciel d'océan et bleu marine", false,
+        palette("#EDF3F7", "#FFFFFF", "#E2EBF1", "#D3DFE7", "#0C1B26", "#506A7A", "#0A6C8F", "#FFFFFF",
+                "#9ED9EE", "#0C1B26", "#13804B", "#B85E00", "#D92D20") };
+    liste << DefinitionTheme{ "ganvie", "Ganvié", "La lagune de nuit, accent turquoise", true,
+        palette("#081416", "#0E1F22", "#15292D", "#1F363B", "#E6F0F1", "#8DA4A8", "#39C2C9", "#04191B",
+                "#B8E6D8", "#062024", "#4CCB8A", "#F0A445", "#FF6B5E") };
+    liste << DefinitionTheme{ "abomey", "Abomey", "Bordeaux profond et or", true,
+        palette("#140B0D", "#1D1215", "#28191D", "#3A2429", "#F6ECEE", "#B39CA1", "#E5A93D", "#1D1215",
+                "#E8C27A", "#1D1215", "#5BC98C", "#F2A65A", "#FF7A7A") };
+    liste << DefinitionTheme{ "atacora", "Atacora", "Graphite et lime", true,
+        palette("#0F1011", "#18191B", "#222326", "#2E3033", "#EEEEEC", "#9C9D9A", "#C7EE30", "#101014",
+                "#C7EE30", "#101014", "#5BC98C", "#F0A445", "#FF6B5E") };
+    return liste;
 }
 
 QString rgba(const QColor &couleur, double alpha)
@@ -80,16 +105,35 @@ QString copieColoree(const QString &nom, const QColor &couleur)
 
 } // namespace
 
+const QList<DefinitionTheme> &Theme::themes()
+{
+    static const QList<DefinitionTheme> liste = construireThemes();
+    return liste;
+}
+
 const Couleurs &Theme::couleurs()
 {
-    static const Couleurs claires = couleursClaires();
-    static const Couleurs sombres = couleursSombres();
-    return m_sombre ? sombres : claires;
+    return themes()[m_index].couleurs;
 }
 
 bool Theme::estSombre()
 {
-    return m_sombre;
+    return themes()[m_index].sombre;
+}
+
+QString Theme::themeActuel()
+{
+    return themes()[m_index].id;
+}
+
+bool Theme::animations()
+{
+    return QSettings(cheminReglages(), QSettings::IniFormat).value("theme/animations", true).toBool();
+}
+
+void Theme::activerAnimations(bool actives)
+{
+    QSettings(cheminReglages(), QSettings::IniFormat).setValue("theme/animations", actives);
 }
 
 void Theme::charger(QApplication &app)
@@ -103,17 +147,36 @@ void Theme::charger(QApplication &app)
     police.setHintingPreference(QFont::PreferVerticalHinting);
     app.setFont(police);
 
-    QSettings reglages;
-    m_sombre = reglages.value("theme/sombre", false).toBool();
+    // Les versions précédentes ne retenaient que clair ou sombre
+    QSettings reglages(cheminReglages(), QSettings::IniFormat);
+    QString id = reglages.value("theme/id").toString();
+    if (id.isEmpty())
+        id = reglages.value("theme/sombre", false).toBool() ? "sombre" : "clair";
+    m_index = 0;
+    for (int i = 0; i < themes().size(); i++) {
+        if (themes()[i].id == id)
+            m_index = i;
+    }
     appliquer(app);
 }
 
 void Theme::basculer(QApplication &app)
 {
-    m_sombre = !m_sombre;
-    QSettings reglages;
-    reglages.setValue("theme/sombre", m_sombre);
-    appliquer(app);
+    choisir(app, estSombre() ? "clair" : "sombre");
+}
+
+void Theme::choisir(QApplication &app, const QString &id)
+{
+    for (int i = 0; i < themes().size(); i++) {
+        if (themes()[i].id == id) {
+            m_index = i;
+            QSettings reglages(cheminReglages(), QSettings::IniFormat);
+            reglages.setValue("theme/id", id);
+            reglages.setValue("theme/sombre", estSombre());
+            appliquer(app);
+            return;
+        }
+    }
 }
 
 void Theme::appliquer(QApplication &app)
@@ -131,7 +194,7 @@ void Theme::appliquer(QApplication &app)
     palette.setColor(QPalette::ButtonText, c.encre);
     palette.setColor(QPalette::Button, c.surface);
     palette.setColor(QPalette::Highlight, c.bleu);
-    palette.setColor(QPalette::HighlightedText, QColor("#FFFFFF"));
+    palette.setColor(QPalette::HighlightedText, c.surAccent);
     palette.setColor(QPalette::PlaceholderText, c.gris);
     palette.setColor(QPalette::ToolTipBase, c.encre);
     palette.setColor(QPalette::ToolTipText, c.fond);
@@ -261,8 +324,8 @@ QLabel[role="sousTitre"] { color: @gris; font-size: 14px; }
 QLabel[role="etiquette"] { color: @gris; font-family: "Outfit Medium"; font-size: 13px; }
 QLabel[role="section"] { color: @encre; font-family: "Outfit SemiBold"; font-size: 16px; }
 QLabel[role="chiffre"] { color: @encre; font-family: "Outfit SemiBold"; font-size: 26px; }
-QLabel[role="chiffreGeant"] { color: #101014; font-family: "Outfit SemiBold"; font-size: 44px; }
-QLabel[role="surLime"] { color: #101014; font-family: "Outfit Medium"; font-size: 13px; }
+QLabel[role="chiffreGeant"] { color: @surLime; font-family: "Outfit SemiBold"; font-size: 44px; }
+QLabel[role="surLime"] { color: @surLime; font-family: "Outfit Medium"; font-size: 13px; }
 QLabel[role="positif"] { color: @vert; font-family: "Outfit Medium"; }
 QLabel[role="etiquetteForte"] { color: @encre; font-family: "Outfit Medium"; font-size: 14px; }
 QLabel[role="chiffreAlerte"] { color: @rouge; font-family: "Outfit SemiBold"; font-size: 26px; }
@@ -283,7 +346,7 @@ QPushButton:hover { border-color: @gris; background: @survol; }
 QPushButton:pressed { background: @bordure; }
 QPushButton:disabled { color: @grisPale; border-color: @bordure; background: @surface; }
 QPushButton[role="primaire"] { background: @encre; color: @fond; border: 1px solid @encre; padding: 9px 16px; }
-QPushButton[role="primaire"]:hover { background: @bleu; border-color: @bleu; color: #FFFFFF; }
+QPushButton[role="primaire"]:hover { background: @bleu; border-color: @bleu; color: @surAccent; }
 QPushButton[role="primaire"]:disabled { background: @bordure; border-color: @bordure; color: @gris; }
 QPushButton[role="danger"] { color: @rouge; border-color: @rougeBord; }
 QPushButton[role="danger"]:hover { background: @rougePale; border-color: @rouge; }
@@ -301,7 +364,7 @@ QToolButton:disabled { background: transparent; }
 /* Champs */
 QLineEdit, QComboBox, QDateEdit, QDoubleSpinBox, QSpinBox {
     background: @surface; border: 1px solid @bordure; border-radius: 9px;
-    padding: 0px 10px; min-height: 34px; selection-background-color: @bleu; selection-color: #FFFFFF;
+    padding: 0px 10px; min-height: 34px; selection-background-color: @bleu; selection-color: @surAccent;
 }
 QLineEdit:hover, QComboBox:hover, QDateEdit:hover, QDoubleSpinBox:hover { border-color: @gris; }
 QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QDoubleSpinBox:focus { border: 1px solid @bleu; }
@@ -356,11 +419,14 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 
 QGroupBox { border: 1px solid @bordure; border-radius: 12px; margin-top: 14px; padding: 14px 12px 10px 12px; background: @surface; font-family: "Outfit Medium"; }
 QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 4px; color: @gris; }
-QLabel#bulle { background: @encre; color: @fond; border-radius: 10px; padding: 10px 16px; font-family: "Outfit Medium"; font-size: 13px; }
+QWidget#bulle { background: @encre; border-radius: 10px; }
+QLabel#texteBulle { background: transparent; color: @fond; font-family: "Outfit Medium"; font-size: 13px; }
+QPushButton#annulerBulle { background: transparent; color: @fond; border: 1px solid @bulleBord; border-radius: 7px; padding: 4px 10px; min-height: 0px; }
+QPushButton#annulerBulle:hover { background: @bulleSurvol; }
 QToolTip { background: @encre; color: @fond; border: none; padding: 6px 8px; border-radius: 6px; }
 QCalendarWidget QWidget { alternate-background-color: @survol; }
 QCalendarWidget QToolButton { color: @encre; font-family: "Outfit Medium"; padding: 4px 8px; }
-QCalendarWidget QAbstractItemView:enabled { selection-background-color: @bleu; selection-color: #FFFFFF; }
+QCalendarWidget QAbstractItemView:enabled { selection-background-color: @bleu; selection-color: @surAccent; }
 QMenu { background: @surface; border: 1px solid @bordure; padding: 4px; border-radius: 8px; }
 QMenu::item { padding: 6px 18px; border-radius: 6px; }
 QMenu::item:selected { background: @bleuPale; }
@@ -368,16 +434,20 @@ QMenu::item:selected { background: @bleuPale; }
 
     QColor grisPale = c.gris;
     grisPale.setAlphaF(0.55);
-    const QColor bordureDouce = m_sombre ? c.bordure.darker(115) : c.bordure.lighter(104);
+    const QColor bordureDouce = estSombre() ? c.bordure.darker(115) : c.bordure.lighter(104);
 
     // Les noms les plus longs d'abord, pour que @bleu ne mange pas @bleuPale
-    qss.replace("@bleuPale", rgba(c.bleu, m_sombre ? 0.18 : 0.10));
-    qss.replace("@rougePale", rgba(c.rouge, m_sombre ? 0.16 : 0.08));
+    qss.replace("@bleuPale", rgba(c.bleu, estSombre() ? 0.18 : 0.10));
+    qss.replace("@rougePale", rgba(c.rouge, estSombre() ? 0.16 : 0.08));
     qss.replace("@rougeBord", rgba(c.rouge, 0.45));
     qss.replace("@grisPale", rgba(grisPale, grisPale.alphaF()));
     qss.replace("@bordureDouce", bordureDouce.name());
+    qss.replace("@bulleBord", rgba(c.fond, 0.4));
+    qss.replace("@bulleSurvol", rgba(c.fond, 0.14));
     qss.replace("@fleche", copieColoree("descendre", c.gris));
-    qss.replace("@coche", copieColoree("coche", QColor("#FFFFFF")));
+    qss.replace("@coche", copieColoree("coche", c.surAccent));
+    qss.replace("@surAccent", c.surAccent.name());
+    qss.replace("@surLime", c.surLime.name());
     qss.replace("@surface", c.surface.name());
     qss.replace("@survol", c.survol.name());
     qss.replace("@bordure", c.bordure.name());

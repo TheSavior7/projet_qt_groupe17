@@ -265,7 +265,7 @@ double GestionCompte::totalActifs() const
         m_erreur = "Impossible de calculer le total des actifs.";
         return 0.0;
     }
-    return q.value(0).toDouble();
+    return q.value(0).toDouble() + placementsAu(QDate::currentDate());
 }
 
 double GestionCompte::patrimoineAu(const QDate &date) const
@@ -280,7 +280,7 @@ double GestionCompte::patrimoineAu(const QDate &date) const
     q.addBindValue(date.toString(Qt::ISODate));
     if (!q.exec() || !q.next())
         return 0.0;
-    return q.value(0).toDouble();
+    return q.value(0).toDouble() + placementsAu(date);
 }
 
 double GestionCompte::soldeAu(int compteId, const QDate &date) const

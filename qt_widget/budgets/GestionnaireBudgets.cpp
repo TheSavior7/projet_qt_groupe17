@@ -209,3 +209,24 @@ bool GestionnaireBudgets::plafondDepasse(const Budget &b, int mois, int annee) c
 {
     return consommation(b, mois, annee) > b.getPlafond();
 }
+
+QList<AlerteBudget> GestionnaireBudgets::alertesAvant(int categorieId, double montant, const QDate &date,
+                                                     double dejaCompte) const
+{
+    QList<AlerteBudget> alertes;
+    for (const Budget &b : tous()) {
+        if (!b.getCategorieIds().contains(categorieId))
+            continue;
+        const double avant = consommation(b, date.month(), date.year()) - dejaCompte;
+        const double apres = avant + montant;
+        if (apres > b.getPlafond()) {
+            AlerteBudget a;
+            a.nom = b.getNom();
+            a.plafond = b.getPlafond();
+            a.avant = avant;
+            a.apres = apres;
+            alertes << a;
+        }
+    }
+    return alertes;
+}

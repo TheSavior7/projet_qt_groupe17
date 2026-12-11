@@ -255,3 +255,17 @@ QList<Recurrence> GestionnaireEcheances::detecter(const QDate &aujourdhui) const
               [](const Recurrence &a, const Recurrence &b) { return a.montant > b.montant; });
     return resultats;
 }
+
+double GestionnaireEcheances::fluxPrevus(const QDate &apres, const QDate &jusqua) const
+{
+    double total = 0;
+    for (const Echeance &e : toutes()) {
+        if (!e.estActive())
+            continue;
+        for (QDate d = e.getProchaineDate(); d.isValid() && d <= jusqua; d = e.dateSuivante(d)) {
+            if (d > apres)
+                total += e.getType() == TypeTransaction::Revenu ? e.getMontant() : -e.getMontant();
+        }
+    }
+    return total;
+}

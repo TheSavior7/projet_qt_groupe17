@@ -38,6 +38,10 @@ public:
 
     QList<Recurrence> detecter(const QDate &aujourdhui) const;
 
+    // Ce que les échéances actives vont ajouter (revenus) ou retirer (dépenses)
+    // entre le lendemain de apres et jusqua inclus
+    double fluxPrevus(const QDate &apres, const QDate &jusqua) const;
+
     QString derniereErreur() const { return m_erreur; }
 
 private:
