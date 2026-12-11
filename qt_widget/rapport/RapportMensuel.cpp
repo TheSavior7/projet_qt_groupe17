@@ -182,7 +182,7 @@ QString RapportMensuel::essentiel(const QDate &mois) const
     QString html = titrePartie("essentiel", 1, "L'essentiel du mois", echapper(phrase));
     html += "<table width=\"100%\" cellspacing=\"8\" cellpadding=\"0\"><tr>";
     html += carte(lime, "Patrimoine à la fin du mois", Format::montant(patrimoineFin),
-                  "Somme des soldes de tous les comptes", encre);
+                  "Soldes des comptes et valeur des placements", encre);
     html += carte(grisPale, "Taux d'épargne", taux, "Part des revenus qui n'a pas été dépensée",
                   epargne < 0 ? rouge : encre);
     html += "</tr><tr>";
@@ -282,7 +282,7 @@ QString RapportMensuel::patrimoine(const QDate &mois) const
     const double ilYAUnAn = m_comptes->patrimoineAu(mois.addMonths(-11).addDays(-1));
 
     QString html = titrePartie("patrimoine", 2, "Évolution du patrimoine",
-                               "La valeur de l'ensemble de vos comptes à la fin de chacun des douze derniers mois.");
+                               "La valeur de vos comptes et de vos placements à la fin de chacun des douze derniers mois.");
     html += "<p><img src=\"cashflood://patrimoine.png\" width=\"670\"/></p>";
     html += enTeteTableau({ "Repère", "Montant" }, { false, true });
     auto ligne = [](const QString &libelle, const QString &valeur, const QString &couleur) {
@@ -491,8 +491,9 @@ QString RapportMensuel::aVenir(const QDate &mois) const
 QString RapportMensuel::lexique() const
 {
     const QList<QPair<QString, QString>> definitions = {
-        { "Patrimoine", "La somme des soldes de tous vos comptes, archivés compris. Le solde d'un compte est son "
-                        "solde de départ, plus les revenus, moins les dépenses enregistrées." },
+        { "Patrimoine", "La somme des soldes de tous vos comptes, archivés compris, plus la valeur des titres "
+                        "en bourse au dernier cours connu. Le solde d'un compte est son solde de départ, "
+                        "plus les revenus, moins les dépenses enregistrées." },
         { "Revenus et dépenses", "L'argent entré et sorti pendant le mois. Un virement d'un compte à l'autre "
                                  "n'en fait pas partie : l'argent change de place sans être gagné ni dépensé." },
         { "Taux d'épargne", "Revenus moins dépenses, divisé par les revenus. C'est la part de ce que vous avez "
