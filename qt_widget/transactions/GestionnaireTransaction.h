@@ -31,6 +31,7 @@ public:
 
     // Saisie assistée : les descriptions déjà tapées, et la catégorie qui revient le plus pour l'une d'elles
     QStringList descriptionsConnues() const;
+    int dernierId() const;   // la dernière transaction enregistrée, pour l'historique d'annulation
     int categorieHabituelle(const QString &description, TypeTransaction type) const;
 
     // Somme des montants des transactions qui passent le filtre, lue dans la base.

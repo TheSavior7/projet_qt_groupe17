@@ -10,6 +10,7 @@
 #include "GestionnaireEcheances.h"
 #include "GestionnaireObjectifs.h"
 #include "GestionnaireBourse.h"
+#include "HistoriqueTransactions.h"
 #include <functional>
 
 class QButtonGroup;
@@ -51,6 +52,8 @@ private slots:
     void sauvegarder();
     void restaurer();
     void chargerExemple();
+    void annuler();
+    void retablir();
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -69,6 +72,7 @@ private:
     GestionnaireEcheances gestionEcheances;
     GestionnaireObjectifs gestionObjectifs;
     GestionnaireBourse gestionBourse;
+    HistoriqueTransactions historique;
 
     QStackedWidget *pile;
     QButtonGroup *groupeNav;

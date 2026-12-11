@@ -9,6 +9,7 @@
 #include "GestionnaireCategories.h"
 #include "GestionnaireTransaction.h"
 #include "GestionCompte.h"
+#include "HistoriqueTransactions.h"
 
 class QButtonGroup;
 class QComboBox;
@@ -34,6 +35,9 @@ signals:
     void donneesModifiees();
     void message(const QString &texte);
     void messageAnnulable(const QString &texte, std::function<void()> annuler);
+
+public:
+    void brancherHistorique(HistoriqueTransactions *historique) { m_historique = historique; }
 
 public slots:
     void rafraichir();          // relit la liste avec les filtres en cours
@@ -87,6 +91,7 @@ private:
     QLabel *m_totalRevenus;
     QLabel *m_totalDepenses;
     QLabel *m_totalSolde;
+    HistoriqueTransactions *m_historique = nullptr;
 };
 
 #endif // TRANSACTIONSWIDGET_H

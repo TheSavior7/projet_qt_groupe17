@@ -454,6 +454,34 @@ void TransactionsWidget::surSelection()
     m_boutonSupprimer->setToolTip(aide);
 }
 
+namespace {
+
+// Remet en base une transaction supprimée (les deux moitiés pour un virement) et rend son nouvel identifiant
+int recreer(GestionnaireTransaction *gestion, const Transaction &t, const std::optional<Transaction> &autreMoitie)
+{
+    bool ok = false;
+    if (t.estVirement() && autreMoitie) {
+        const bool emise = t.getType() == TypeTransaction::Depense;
+        const Transaction &sortie = emise ? t : *autreMoitie;
+        const Transaction &entree = emise ? *autreMoitie : t;
+        ok = gestion->enregistrerVirement(sortie.getCompteId(), entree.getCompteId(), sortie.getMontant(),
+                                          sortie.getDate(), sortie.getDescription(),
+                                          sortie.getCategorieId(), entree.getCategorieId());
+    } else {
+        Transaction copie(t.getCompteId(), t.getCategorieId(), t.getMontant(), t.getDate(),
+                          t.getDescription(), t.getType());
+        ok = gestion->enregistrerTransaction(copie);
+    }
+    return ok ? gestion->dernierId() : -1;
+}
+
+QString nomCourt(const Transaction &t)
+{
+    return t.getDescription().isEmpty() ? QString("la transaction") : t.getDescription();
+}
+
+} // namespace
+
 void TransactionsWidget::nouvelleTransaction()
 {
     if (m_comptes->comptesActifs().isEmpty())
@@ -464,6 +492,24 @@ void TransactionsWidget::nouvelleTransaction()
         dialogue.choisirCompte(m_compte->currentData().toInt());
     if (dialogue.exec() != QDialog::Accepted)
         return;
+    if (m_historique) {
+        const int id = m_transactions->dernierId();
+        const std::optional<Transaction> creee = m_transactions->trouver(id);
+        if (creee) {
+            HistoriqueTransactions *h = m_historique;
+            GestionnaireTransaction *g = m_transactions;
+            const HistoriqueTransactions::Identite identite = h->identite(id);
+            const Transaction copie = *creee;
+            h->enregistrer({ "Ajout de " + nomCourt(copie),
+                             [g, identite]() { return g->supprimerTransaction(*identite); },
+                             [g, h, identite, copie]() {
+                                 const int nouvel = recreer(g, copie, std::nullopt);
+                                 if (nouvel > 0)
+                                     h->renommer(identite, nouvel);
+                                 return nouvel > 0;
+                             } });
+        }
+    }
     rafraichir();
     emit donneesModifiees();
     emit message("Transaction enregistrée");
@@ -488,6 +534,22 @@ void TransactionsWidget::modifier()
     dialogue.modifier(*t);
     if (dialogue.exec() != QDialog::Accepted)
         return;
+    if (m_historique) {
+        const std::optional<Transaction> apres = m_transactions->trouver(id);
+        if (apres) {
+            GestionnaireTransaction *g = m_transactions;
+            const HistoriqueTransactions::Identite identite = m_historique->identite(id);
+            const Transaction avant = *t;
+            const Transaction nouvelle = *apres;
+            auto appliquer = [g, identite](Transaction version) {
+                version.setId(*identite);
+                return g->modifierTransaction(version);
+            };
+            m_historique->enregistrer({ "Modification de " + nomCourt(avant),
+                                        [appliquer, avant]() { return appliquer(avant); },
+                                        [appliquer, nouvelle]() { return appliquer(nouvelle); } });
+        }
+    }
     rafraichir();
     emit donneesModifiees();
     emit message("Transaction modifiée");
@@ -532,23 +594,24 @@ void TransactionsWidget::supprimer()
     rafraichir();
     emit donneesModifiees();
 
-    GestionnaireTransaction *gestion = m_transactions;
     const Transaction supprimee = *t;
+    if (!m_historique) {
+        emit message(supprimee.estVirement() ? "Virement supprimé" : "Transaction supprimée");
+        return;
+    }
+    GestionnaireTransaction *g = m_transactions;
+    HistoriqueTransactions *h = m_historique;
+    const HistoriqueTransactions::Identite identite = h->identite(id);
+    h->enregistrer({ "Suppression de " + nomCourt(supprimee),
+                     [g, h, identite, supprimee, autreMoitie]() {
+                         const int nouvel = recreer(g, supprimee, autreMoitie);
+                         if (nouvel > 0)
+                             h->renommer(identite, nouvel);
+                         return nouvel > 0;
+                     },
+                     [g, identite]() { return g->supprimerTransaction(*identite); } });
     emit messageAnnulable(supprimee.estVirement() ? "Virement supprimé" : "Transaction supprimée",
-                          [gestion, supprimee, autreMoitie]() {
-        if (supprimee.estVirement() && autreMoitie) {
-            const bool emise = supprimee.getType() == TypeTransaction::Depense;
-            const Transaction &sortie = emise ? supprimee : *autreMoitie;
-            const Transaction &entree = emise ? *autreMoitie : supprimee;
-            gestion->enregistrerVirement(sortie.getCompteId(), entree.getCompteId(), sortie.getMontant(),
-                                         sortie.getDate(), sortie.getDescription(),
-                                         sortie.getCategorieId(), entree.getCategorieId());
-        } else {
-            Transaction copie(supprimee.getCompteId(), supprimee.getCategorieId(), supprimee.getMontant(),
-                              supprimee.getDate(), supprimee.getDescription(), supprimee.getType());
-            gestion->enregistrerTransaction(copie);
-        }
-    });
+                          [h]() { h->annuler(); });
 }
 
 void TransactionsWidget::filtrerSurCompte(int compteId)

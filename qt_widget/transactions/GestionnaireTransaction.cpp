@@ -256,3 +256,9 @@ int GestionnaireTransaction::categorieHabituelle(const QString &description, Typ
         return q.value(0).toInt();
     return -1;
 }
+
+int GestionnaireTransaction::dernierId() const
+{
+    QSqlQuery q("SELECT COALESCE(MAX(id), 0) FROM transaction_");
+    return q.next() ? q.value(0).toInt() : 0;
+}

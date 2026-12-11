@@ -71,6 +71,7 @@ MainWindow::MainWindow(QWidget *parent, double instantOuverture)
     pageCategories = new CategoriesWidget(&gestionCategories, pile);
     pageEcheances = new EcheancesWidget(&gestionEcheances, &gestionCompte, &gestionCategories, pile);
     pageObjectifs = new ObjectifsWidget(&gestionObjectifs, &gestionCompte, pile);
+    pageTransactions->brancherHistorique(&historique);
     pageBourse = new BourseWidget(&gestionBourse, pile);
     pageParametres = new ParametresWidget(pile);
 
@@ -158,6 +159,11 @@ MainWindow::MainWindow(QWidget *parent, double instantOuverture)
         auto *raccourci = new QShortcut(QKeySequence(Qt::CTRL + Qt::Key_1 + i), this);
         connect(raccourci, &QShortcut::activated, this, [this, i]() { afficherPage(i); });
     }
+    // Annuler et rétablir la dernière action sur les transactions
+    // (dans un champ de saisie, Ctrl+Z reste celui du champ)
+    connect(new QShortcut(QKeySequence::Undo, this), &QShortcut::activated, this, &MainWindow::annuler);
+    connect(new QShortcut(QKeySequence::Redo, this), &QShortcut::activated, this, &MainWindow::retablir);
+    connect(new QShortcut(QKeySequence("Ctrl+Y"), this), &QShortcut::activated, this, &MainWindow::retablir);
     auto *virgule = new QShortcut(QKeySequence("Ctrl+,"), this);
     connect(virgule, &QShortcut::activated, this, [this]() { afficherPage(PAGE_PARAMETRES); });
 
@@ -329,6 +335,7 @@ void MainWindow::reinitialiser()
         QMessageBox::critical(this, "Réinitialisation impossible", base.derniereErreur());
         return;
     }
+    historique.vider();
     rafraichirTout();
     afficherPage(0);
     afficherMessage("Les données ont été effacées");
@@ -378,6 +385,7 @@ void MainWindow::restaurer()
         rafraichirTout();
         return;
     }
+    historique.vider();
     gestionBourse.chargerCoursIntegres();   // une sauvegarde d'avant la bourse n'a pas les cours
     gestionEcheances.appliquer(QDate::currentDate());
     rafraichirTout();
@@ -400,6 +408,30 @@ void MainWindow::chargerExemple()
         afficherPage(0);
         afficherMessage("Données d'exemple chargées : six mois, quatre comptes, trois placements");
     }
+}
+
+void MainWindow::annuler()
+{
+    QString libelle;
+    if (!historique.peutAnnuler()) {
+        afficherMessage("Rien à annuler");
+        return;
+    }
+    const bool ok = historique.annuler(&libelle);
+    rafraichirTout();
+    afficherMessage(ok ? "Annulé : " + libelle : "Impossible d'annuler : " + libelle);
+}
+
+void MainWindow::retablir()
+{
+    QString libelle;
+    if (!historique.peutRetablir()) {
+        afficherMessage("Rien à rétablir");
+        return;
+    }
+    const bool ok = historique.retablir(&libelle);
+    rafraichirTout();
+    afficherMessage(ok ? "Rétabli : " + libelle : "Impossible de rétablir : " + libelle);
 }
 
 void MainWindow::afficherMessage(const QString &texte, std::function<void()> annuler)
